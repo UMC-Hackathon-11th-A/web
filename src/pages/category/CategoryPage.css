@@ -1,0 +1,22 @@
+.category-page {
+  padding-block: 8px;
+}
+
+.category-page-list,
+.board-page-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.court-status {
+  margin: 24px 0 0;
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+
+.court-error {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}

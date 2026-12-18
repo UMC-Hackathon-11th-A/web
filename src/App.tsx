@@ -1,6 +1,8 @@
 import './App.css'
 
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
+import { BoardPage } from './pages/category/BoardPage'
+import { CategoryPage } from './pages/category/CategoryPage'
 import { HomePage } from './pages/home/HomePage'
 import { AppFrame } from './shared/components/AppFrame'
 import { StatusBar } from './shared/components/StatusBar'
@@ -16,11 +18,29 @@ const TAB_ROUTES: Record<TopNavTab, string> = {
 
 function App({ request }: { request?: typeof fetch }) {
   const pathname = window.location.pathname.replace(/\/$/, '') || '/'
+  const boardMatch = /^\/categories\/(\d+)$/.exec(pathname)
+  const boardCategoryId = boardMatch ? Number(boardMatch[1]) : null
   const activeTab =
-    (Object.keys(TAB_ROUTES) as TopNavTab[]).find(
-      (tab) => TAB_ROUTES[tab] === pathname,
-    ) ?? 'home'
+    boardCategoryId !== null
+      ? 'categories'
+      : ((Object.keys(TAB_ROUTES) as TopNavTab[]).find(
+          (tab) => TAB_ROUTES[tab] === pathname,
+        ) ?? 'home')
   const isHome = pathname === '/' || pathname === '/home'
+
+  function renderPage() {
+    if (isHome) return <HomePage request={request} />
+    if (pathname === '/categories') return <CategoryPage request={request} />
+    if (boardCategoryId !== null) {
+      return <BoardPage categoryId={boardCategoryId} request={request} />
+    }
+    return (
+      <div className="app-missing-page">
+        <p>아직 연결되지 않은 화면이에요.</p>
+        <a href="/">홈으로 돌아가기</a>
+      </div>
+    )
+  }
 
   function handleTabChange(tab: TopNavTab) {
     const target = TAB_ROUTES[tab]
@@ -32,7 +52,13 @@ function App({ request }: { request?: typeof fetch }) {
       mobileStatusBar={<StatusBar />}
       header={
         <div className="app-top-bar">
-          <TopBar>
+          <TopBar
+            onWrite={
+              boardCategoryId !== null
+                ? () => window.location.assign('/write')
+                : undefined
+            }
+          >
             <a
               href="/search"
               className="app-search-entry"
@@ -46,14 +72,7 @@ function App({ request }: { request?: typeof fetch }) {
       }
       navigation={<TopNav active={activeTab} onChange={handleTabChange} />}
     >
-      {isHome ? (
-        <HomePage request={request} />
-      ) : (
-        <div className="app-missing-page">
-          <p>아직 연결되지 않은 화면이에요.</p>
-          <a href="/">홈으로 돌아가기</a>
-        </div>
-      )}
+      {renderPage()}
     </AppFrame>
   )
 }

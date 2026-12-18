@@ -31,11 +31,10 @@
   inset-block: 16px 22px;
   left: 24px;
   box-sizing: border-box;
+  display: flex;
   width: calc(100% - 48px);
-  padding: 20px;
   overflow: hidden;
   border-radius: 20px;
-  background: white;
   pointer-events: none;
   transform: translate3d(
       calc(var(--peek-offset) + var(--shorts-drag-x, 0px)),
@@ -46,19 +45,8 @@
     scale(calc(0.94 + 0.06 * var(--peek-progress)));
 }
 
-.shorts-neighbor strong {
-  display: block;
-  margin-bottom: 12px;
-  color: var(--ui-strong);
-  font-size: 22px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.shorts-neighbor p {
-  color: var(--ui-muted);
-  font-size: 14px;
-  overflow-wrap: anywhere;
+.shorts-neighbor > .shorts-card {
+  height: 100%;
 }
 
 .shorts-neighbor[data-side='previous'] {

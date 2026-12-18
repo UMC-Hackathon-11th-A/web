@@ -17,18 +17,20 @@ interface ShortsPageProps {
 function Neighbor({
   side,
   trial,
+  request,
 }: {
   side: 'previous' | 'next'
   trial?: ShortTrial
+  request: typeof fetch
 }) {
   return (
-    <div className="shorts-neighbor" data-side={side} aria-hidden="true">
-      {trial && (
-        <>
-          <strong>{trial.title}</strong>
-          <p>{trial.contentPreview}</p>
-        </>
-      )}
+    <div
+      className="shorts-neighbor"
+      data-side={side}
+      aria-hidden="true"
+      inert
+    >
+      {trial && <ShortTrialCard trial={trial} request={request} />}
     </div>
   )
 }
@@ -64,8 +66,10 @@ export function ShortsPage({
       onPointerCancel={carousel.cancelGesture}
       onLostPointerCapture={carousel.cancelGesture}
     >
-      {previous && <Neighbor side="previous" trial={previous} />}
-      {hasNext && <Neighbor side="next" trial={next} />}
+      {previous && (
+        <Neighbor side="previous" trial={previous} request={request} />
+      )}
+      {hasNext && <Neighbor side="next" trial={next} request={request} />}
       {active ? (
         <div key={active.trialId} className="shorts-active-card">
           <ShortTrialCard

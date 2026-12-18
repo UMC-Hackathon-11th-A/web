@@ -1,4 +1,5 @@
 import chevronRight from '../../../assets/ui/2348f6997237141d.svg'
+import { AppLink } from '../../../shared/components/AppLink'
 import type { Category } from '../types/trial'
 import { CategoryIcon } from './CategoryIcon'
 
@@ -14,7 +15,7 @@ export function CategoryRow({ category }: { category: Category }) {
     .join(' · ')
 
   return (
-    <a
+    <AppLink
       className="group flex items-center gap-3 border-b border-ui-soft py-3 text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary min-[1024px]:py-[30px]"
       href={'/categories/' + category.categoryId}
     >
@@ -28,6 +29,6 @@ export function CategoryRow({ category }: { category: Category }) {
         </span>
       </span>
       <img className="block flex-none" src={chevronRight} alt="" />
-    </a>
+    </AppLink>
   )
 }

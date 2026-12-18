@@ -28,7 +28,7 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
     case 'categories':
       return <CategoryPage request={request} />
     case 'board':
-      return <BoardPage categoryId={route.categoryId} request={request} />
+      return <BoardPage key={route.categoryId} categoryId={route.categoryId} request={request} />
     case 'shorts':
       return (
         <RequireAuth>
@@ -46,6 +46,7 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
     case 'search':
       return (
         <SearchPage
+          key={route.keyword}
           keyword={route.keyword}
           initialSort={readTrialSort(route.sort)}
           request={request}

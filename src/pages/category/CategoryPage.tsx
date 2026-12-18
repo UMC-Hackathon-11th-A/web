@@ -1,37 +1,13 @@
-import { useEffect, useState } from 'react'
-import { getCategories, type ApiResult } from '../../features/court/api/courtApi'
 import { CategoryRow } from '../../features/court/components/CategoryRow'
+import { useCategories } from '../../features/court/hooks/useCategories'
 import {
   RetryMessage,
   StatusMessage,
 } from '../../shared/components/StatusMessage'
-import type { Category } from '../../features/court/types/trial'
-
-type CategoryState = ApiResult<Category[]> | { status: 'loading' }
 
 /** P-110 카테고리 분류 */
 export function CategoryPage({ request }: { request?: typeof fetch }) {
-  const [state, setState] = useState<CategoryState>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    getCategories(controller.signal, request)
-      .then((result) => {
-        if (!controller.signal.aborted) setState(result)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ status: 'failed' })
-      })
-
-    return () => controller.abort()
-  }, [attempt, request])
-
-  function handleRetry() {
-    setState({ status: 'loading' })
-    setAttempt((previous) => previous + 1)
-  }
+  const { state, retry } = useCategories(request)
 
   return (
     <section className="py-2" aria-label="카테고리">
@@ -42,7 +18,7 @@ export function CategoryPage({ request }: { request?: typeof fetch }) {
         <StatusMessage>카테고리를 보려면 로그인해 주세요.</StatusMessage>
       )}
       {(state.status === 'failed' || state.status === 'notFound') && (
-        <RetryMessage onRetry={handleRetry}>
+        <RetryMessage onRetry={retry}>
           카테고리를 불러오지 못했어요.
         </RetryMessage>
       )}

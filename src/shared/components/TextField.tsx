@@ -1,10 +1,9 @@
-import './TextField.css'
-
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import clearIcon from '../../assets/ui/6c12b6daf38387a3.svg'
 import errorIcon from '../../assets/ui/39ac07516b8a40db.svg'
 import successIcon from '../../assets/ui/5293b5f4ad6713ee.svg'
 import dropdownIcon from '../../assets/ui/b107b73bc7d390a7.svg'
+import { cn } from '../utils/cn'
 
 interface TextFieldProps extends ComponentPropsWithoutRef<'input'> {
   label: string
@@ -14,6 +13,15 @@ interface TextFieldProps extends ComponentPropsWithoutRef<'input'> {
   action?: ReactNode
   onClear?: () => void
   onExpand?: () => void
+}
+
+const ICON_BUTTON_CLASS =
+  'grid min-h-7 min-w-6 cursor-pointer place-items-center border-0 bg-transparent p-0'
+
+const HINT_STATE_CLASS = {
+  default: '',
+  error: 'text-ui-danger',
+  success: 'text-ui-primary-dark',
 }
 
 export function TextField({
@@ -26,7 +34,7 @@ export function TextField({
   onExpand,
   id,
   disabled,
-  className = '',
+  className,
   'aria-describedby': describedBy,
   ...props
 }: TextFieldProps) {
@@ -35,12 +43,22 @@ export function TextField({
   const hintId = inputId + '-hint'
 
   return (
-    <div className={'ui-text-field ' + className} data-state={state}>
-      <label htmlFor={inputId}>{label}</label>
-      <div className="ui-text-field-control" data-disabled={disabled}>
+    <div className={cn('grid gap-2 text-left text-ui-text', className)}>
+      <label className="text-[14px] font-semibold" htmlFor={inputId}>
+        {label}
+      </label>
+      <div
+        className={cn(
+          'flex min-h-12 items-center gap-2 rounded-[8px] border border-ui-border bg-ui-field px-3 py-0 focus-within:border-ui-primary focus-within:bg-white',
+          disabled && 'opacity-62',
+          state === 'error' &&
+            'border-ui-danger focus-within:border-ui-danger',
+        )}
+      >
         {leading}
         <input
           {...props}
+          className="min-w-0 flex-1 border-0 bg-transparent px-0 py-2.5 text-inherit inherit-font outline-none placeholder:text-ui-subtle"
           id={inputId}
           disabled={disabled}
           aria-invalid={state === 'error' || props['aria-invalid']}
@@ -50,31 +68,39 @@ export function TextField({
         />
         {onClear && (
           <button
+            className={ICON_BUTTON_CLASS}
             type="button"
             aria-label="입력 지우기"
             disabled={disabled}
             onClick={onClear}
           >
-            <img className="ui-icon" src={clearIcon} alt="" />
+            <img className="block flex-none" src={clearIcon} alt="" />
           </button>
         )}
         {onExpand && (
           <button
+            className={ICON_BUTTON_CLASS}
             type="button"
             aria-label={label + ' 선택 항목 열기'}
             disabled={disabled}
             onClick={onExpand}
           >
-            <img className="ui-icon" src={dropdownIcon} alt="" />
+            <img className="block flex-none" src={dropdownIcon} alt="" />
           </button>
         )}
         {action}
       </div>
       {hint && (
-        <span id={hintId} className="ui-text-field-hint">
+        <span
+          id={hintId}
+          className={cn(
+            'flex items-center gap-1 text-[12px] text-ui-muted',
+            HINT_STATE_CLASS[state],
+          )}
+        >
           {state !== 'default' && (
             <img
-              className="ui-icon"
+              className="block flex-none"
               src={state === 'error' ? errorIcon : successIcon}
               alt=""
             />

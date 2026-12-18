@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import eye from '../../assets/ui/62850f6aab5fac70.svg'
-import opinions from '../../assets/ui/7e17af63d2340191.svg'
-import { Button } from '../../shared/components/Button'
-import { ResultBar } from '../../shared/components/ResultBar'
-import { ShortformAction } from '../../shared/components/ShortformAction'
-import { VoteOption } from '../../shared/components/VoteOption'
-import { VsVote } from '../../shared/components/VsVote'
+import eye from '../../../assets/ui/62850f6aab5fac70.svg'
+import opinions from '../../../assets/ui/7e17af63d2340191.svg'
+import { Button } from '../../../shared/components/Button'
+import { ResultBar } from '../../../shared/components/ResultBar'
+import { ShortformAction } from '../../../shared/components/ShortformAction'
+import { VoteOption } from '../../../shared/components/VoteOption'
+import { VsVote } from '../../../shared/components/VsVote'
+import { cn } from '../../../shared/utils/cn'
 import {
   getShortDetail,
   shortErrorMessage,
@@ -14,7 +15,7 @@ import {
   type ShortDetail,
   type ShortOption,
   type ShortTrial,
-} from './shortsApi'
+} from '../api/shortsApi'
 
 export interface ShortsOpinionContext {
   trialId: number
@@ -26,7 +27,11 @@ interface ShortTrialCardProps {
   trial: ShortTrial
   request: typeof fetch
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
+  className?: string
 }
+
+const STATUS_CLASS = 'grid gap-2 text-[14px] text-ui-muted'
+const STAT_CLASS = 'ms-1.5 flex flex-wrap items-center gap-1'
 
 function VoteRows({
   detail,
@@ -38,7 +43,7 @@ function VoteRows({
   onVote: (id: number) => void
 }) {
   return (
-    <div className="shorts-vote-rows">
+    <div className="grid gap-2">
       {detail.options.map((option, index) =>
         detail.voted ? (
           <ResultBar
@@ -66,6 +71,7 @@ export function ShortTrialCard({
   trial,
   request,
   renderOpinions,
+  className,
 }: ShortTrialCardProps) {
   const [detail, setDetail] = useState<ShortDetail | null>(null)
   const [detailError, setDetailError] = useState('')
@@ -164,26 +170,35 @@ export function ShortTrialCard({
   const content = detail ?? trial
 
   return (
-    <article className="shorts-card">
-      <header className="shorts-card-header">
-        <h1>{content.title}</h1>
-        <div className="shorts-card-meta">
-          <span className="shorts-category">{content.categoryName}</span>
+    <article
+      className={cn(
+        'relative box-border grid w-full min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] rounded-[20px] bg-white p-5',
+        className,
+      )}
+    >
+      <header className="border-b border-ui-soft pb-4">
+        <h1 className="m-0 mb-2 inherit-font text-[22px] leading-[1.35] font-bold wrap-anywhere text-ui-strong">
+          {content.title}
+        </h1>
+        <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-ui-subtle">
+          <span className="font-semibold text-ui-muted">
+            {content.categoryName}
+          </span>
           <span aria-hidden="true">·</span>
           <span>{content.authorNickname}</span>
-          <span className="shorts-stat">
-            <img className="ui-icon" src={eye} alt="조회" />
+          <span className={STAT_CLASS}>
+            <img className="block flex-none" src={eye} alt="조회" />
             {content.viewCount.toLocaleString('ko-KR')}
           </span>
-          <span className="shorts-stat">
-            <img className="ui-icon" src={opinions} alt="의견" />
+          <span className={STAT_CLASS}>
+            <img className="block flex-none" src={opinions} alt="의견" />
             {trial.opinionCount.toLocaleString('ko-KR')}
           </span>
         </div>
       </header>
-      <div className="shorts-body">
+      <div className="box-border min-h-0 touch-pan-y overflow-y-auto overscroll-contain pt-4 pb-[18px] text-[14px] leading-[22px] wrap-anywhere whitespace-pre-wrap [mask-image:linear-gradient(black_calc(100%_-_14px),transparent)] [scrollbar-width:none]">
         {detailError ? (
-          <div className="shorts-status">
+          <div className={STATUS_CLASS}>
             <p role="status">{detailError}</p>
             <Button size="medium" variant="secondary" onClick={retryDetail}>
               다시 시도
@@ -193,7 +208,7 @@ export function ShortTrialCard({
           <p>{detail?.body ?? trial.contentPreview}</p>
         )}
       </div>
-      <footer className="shorts-card-footer">
+      <footer className="pt-1">
         {detail && options.length === 2 ? (
           <VsVote
             options={[
@@ -204,6 +219,7 @@ export function ShortTrialCard({
             selectedIndex={selectedIndex}
             disabled={voting}
             onVote={(index) => void handleVote(options[index].optionId)}
+            className="min-h-[112px] rounded-[12px]"
           />
         ) : detail && options.length > 0 ? (
           <VoteRows
@@ -212,18 +228,18 @@ export function ShortTrialCard({
             onVote={(id) => void handleVote(id)}
           />
         ) : !detailError ? (
-          <p role="status" className="shorts-status">
+          <p role="status" className={STATUS_CLASS}>
             재판을 불러오는 중이에요.
           </p>
         ) : null}
         {voteError && (
-          <p role="status" className="shorts-status">
+          <p role="status" className={STATUS_CLASS}>
             {voteError}
           </p>
         )}
       </footer>
       <ShortformAction
-        className="shorts-opinion-trigger"
+        className="absolute -right-1 -bottom-1 z-1 h-12 w-12 rounded-full bg-ui-primary-pale shadow-[0_2px_16px_#0000001f] [&>span]:hidden"
         label="의견 보기"
         disabled={!detail}
         title={'의견 ' + trial.opinionCount + '개'}
@@ -231,15 +247,15 @@ export function ShortTrialCard({
       />
       <dialog
         ref={dialogRef}
-        className="shorts-opinion-dialog"
+        className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007]"
         aria-label="의견"
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
-        <div className="shorts-opinion-sheet">
-          <header className="shorts-opinion-header">
-            <h2>의견</h2>
+        <div className="mx-auto box-border grid min-h-[min(320px,65svh)] max-w-[600px] content-start gap-3 px-5 pt-3 pb-6">
+          <header className="flex items-center justify-between gap-2">
+            <h2 className="m-0 text-[18px] text-ui-text">의견</h2>
             <Button
               size="medium"
               variant="ghost"
@@ -256,7 +272,7 @@ export function ShortTrialCard({
                 onVote={(id) => void handleVote(id)}
               />
               {voteError && (
-                <p role="status" className="shorts-status">
+                <p role="status" className={STATUS_CLASS}>
                   {voteError}
                 </p>
               )}
@@ -266,12 +282,12 @@ export function ShortTrialCard({
                   voted: detail.voted,
                   options,
                 }) ?? (
-                  <p role="status" className="shorts-status">
+                  <p role="status" className={STATUS_CLASS}>
                     의견 목록 연결을 준비 중이에요.
                   </p>
                 ))
               ) : (
-                <p role="status" className="shorts-status">
+                <p role="status" className={STATUS_CLASS}>
                   투표하면 의견을 볼 수 있어요.
                 </p>
               )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { getShortFeed, shortErrorMessage, type ShortTrial } from './shortsApi'
+import { getShortFeed, shortErrorMessage, type ShortTrial } from '../api/shortsApi'
 
 interface FeedState {
   trials: ShortTrial[]

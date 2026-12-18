@@ -10,6 +10,7 @@
 /* 루트 글자 크기가 18px이라 rem 대신 4px 단위로 간격을 맞춘다. 색은 shared/styles/tokens.css 변수를 쓴다. */
 @theme inline {
   --spacing: 4px;
+  --font-app: Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
   --color-ui-primary: var(--ui-primary);
   --color-ui-primary-dark: var(--ui-primary-dark);
   --color-ui-primary-pale: var(--ui-primary-pale);
@@ -28,6 +29,11 @@
 }
 
 @layer base {
+  /* 버튼·입력처럼 브라우저 기본 글꼴을 쓰는 요소가 부모 글꼴을 따르게 한다. base 층이라 글자 크기·굵기 클래스가 항상 이긴다. */
+  .inherit-font {
+    font: inherit;
+  }
+
   :root {
     --text: #6b6375;
     --text-h: #08060d;
@@ -74,10 +80,6 @@
       --shadow:
         rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
     }
-
-    #social .button-icon {
-      filter: invert(1) brightness(2);
-    }
   }
 
   #root {
@@ -87,7 +89,6 @@
     box-sizing: border-box;
   }
 
-  #root:has(> #center),
   #root:has(> .component-preview) {
     width: 1126px;
     max-width: 100%;
@@ -127,20 +128,5 @@
   }
   p {
     margin: 0;
-  }
-
-  code,
-  .counter {
-    font-family: var(--mono);
-    display: inline-flex;
-    border-radius: 4px;
-    color: var(--text-h);
-  }
-
-  code {
-    font-size: 15px;
-    line-height: 135%;
-    padding: 4px 8px;
-    background: var(--code-bg);
   }
 }

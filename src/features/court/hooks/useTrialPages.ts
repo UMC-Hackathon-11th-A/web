@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiResult } from '../api/courtApi'
-import type { TrialPage, TrialSummary } from '../types'
+import type { TrialPage, TrialSummary } from '../types/trial'
 
 export type TrialPagesState =
   | { status: 'loading' | 'unauthorized' | 'notFound' | 'failed' }

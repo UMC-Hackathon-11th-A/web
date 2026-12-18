@@ -1,4 +1,4 @@
-import './TopNav.css'
+import { cn } from '../utils/cn'
 
 export type TopNavTab = 'home' | 'categories' | 'shorts' | 'my'
 
@@ -17,17 +17,28 @@ interface TopNavProps {
 
 export function TopNav({ active, onChange }: TopNavProps) {
   return (
-    <nav className="ui-top-nav" aria-label="주요 메뉴">
-      {tabs.map(({ id, label }) => (
-        <button
-          key={id}
-          type="button"
-          aria-current={active === id ? 'page' : undefined}
-          onClick={() => onChange(id)}
-        >
-          {label}
-        </button>
-      ))}
+    <nav
+      className="grid grid-cols-4 border-b border-ui-border bg-white px-5"
+      aria-label="주요 메뉴"
+    >
+      {tabs.map(({ id, label }) => {
+        const isActive = active === id
+        return (
+          <button
+            key={id}
+            className={cn(
+              'relative min-h-10 min-w-0 cursor-pointer border-0 bg-transparent px-1 py-0 text-ui-muted inherit-font font-semibold',
+              isActive &&
+                'text-ui-strong after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-ui-primary',
+            )}
+            type="button"
+            aria-current={isActive ? 'page' : undefined}
+            onClick={() => onChange(id)}
+          >
+            {label}
+          </button>
+        )
+      })}
     </nav>
   )
 }

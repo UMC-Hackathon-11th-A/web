@@ -1,5 +1,3 @@
-import './VotePanel.css'
-
 import { Button } from './Button'
 import { ResultBar } from './ResultBar'
 import { VoteOption } from './VoteOption'
@@ -33,10 +31,10 @@ export function VotePanel({
   const selected = options.find((option) => option.id === selectedId)
   return (
     <section
-      className="ui-vote-panel"
+      className="grid min-w-0 gap-3"
       aria-label={showResult ? '투표 결과' : '투표 선택지'}
     >
-      <div className="ui-vote-panel-options">
+      <div className="grid gap-2">
         {options.map((option) =>
           showResult ? (
             <ResultBar
@@ -59,7 +57,7 @@ export function VotePanel({
         )}
       </div>
       {showResult && totalVotes !== undefined && (
-        <p className="ui-vote-panel-count">총 {totalVotes}명 참여</p>
+        <p className="m-0 text-right text-[12px] text-ui-muted">총 {totalVotes}명 참여</p>
       )}
       {!showResult && onVote && (
         <Button

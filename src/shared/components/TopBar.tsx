@@ -1,11 +1,10 @@
-import './TopBar.css'
-
 import { type ReactNode } from 'react'
 import logo from '../../assets/ui/860c203f2dea6d35.svg'
 import search from '../../assets/ui/c668bc1fd139a67a.svg'
 import back from '../../assets/ui/119440c878bb7b92.svg'
 import close from '../../assets/ui/17fa0809329afe9f.svg'
 import write from '../../assets/ui/b2d77fb4c619e3b7.svg'
+import { cn } from '../utils/cn'
 
 interface TopBarProps {
   variant?: 'brand' | 'back' | 'close'
@@ -16,7 +15,11 @@ interface TopBarProps {
   onWrite?: () => void
   children?: ReactNode
   action?: ReactNode
+  className?: string
 }
+
+const ICON_BUTTON_CLASS =
+  'grid h-10 w-8 cursor-pointer place-items-center border-0 bg-transparent p-0'
 
 export function TopBar({
   variant = 'brand',
@@ -27,38 +30,57 @@ export function TopBar({
   onWrite,
   children,
   action,
+  className,
 }: TopBarProps) {
   const hasBack = variant === 'back' && onBack
   const hasClose = variant === 'close' && onClose
 
   return (
-    <header className="ui-top-bar" data-variant={variant}>
+    <header
+      className={cn(
+        'box-border flex min-h-14 items-center gap-3 border-b border-ui-border bg-white px-4 py-0 text-ui-strong',
+        className,
+      )}
+    >
       {variant === 'brand' && (
-        <img
-          className="ui-icon ui-top-bar-logo"
-          src={logo}
-          alt="도파민 재판소"
-        />
+        <img className="block flex-none" src={logo} alt="도파민 재판소" />
       )}
       {(hasBack || hasClose) && (
         <button
+          className={ICON_BUTTON_CLASS}
           type="button"
           aria-label={hasBack ? '뒤로 가기' : '닫기'}
           onClick={hasBack || hasClose || undefined}
         >
-          <img className="ui-icon" src={hasBack ? back : close} alt="" />
+          <img
+            className="block flex-none"
+            src={hasBack ? back : close}
+            alt=""
+          />
         </button>
       )}
-      <div className="ui-top-bar-content">{children ?? title}</div>
+      <div className="min-w-0 flex-1 text-left text-[18px] leading-[1.3] font-bold">
+        {children ?? title}
+      </div>
       {action}
       {onSearch && (
-        <button type="button" aria-label="검색" onClick={onSearch}>
-          <img className="ui-icon" src={search} alt="" />
+        <button
+          className={ICON_BUTTON_CLASS}
+          type="button"
+          aria-label="검색"
+          onClick={onSearch}
+        >
+          <img className="block flex-none" src={search} alt="" />
         </button>
       )}
       {onWrite && (
-        <button type="button" aria-label="글쓰기" onClick={onWrite}>
-          <img className="ui-icon" src={write} alt="" />
+        <button
+          className={ICON_BUTTON_CLASS}
+          type="button"
+          aria-label="글쓰기"
+          onClick={onWrite}
+        >
+          <img className="block flex-none" src={write} alt="" />
         </button>
       )}
     </header>

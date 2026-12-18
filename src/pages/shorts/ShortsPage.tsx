@@ -1,17 +1,32 @@
-import './ShortsPage.css'
-
 import type { ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
-import { ShortTrialCard, type ShortsOpinionContext } from './ShortTrialCard'
-import type { ShortTrial } from './shortsApi'
-import { useShortCarousel } from './useShortCarousel'
-import { useShortFeed } from './useShortFeed'
+import type { ShortTrial } from '../../features/feed/api/shortsApi'
+import {
+  ShortTrialCard,
+  type ShortsOpinionContext,
+} from '../../features/feed/components/ShortTrialCard'
+import { useShortCarousel } from '../../features/feed/hooks/useShortCarousel'
+import { useShortFeed } from '../../features/feed/hooks/useShortFeed'
+import { cn } from '../../shared/utils/cn'
+
+const ARROW_CLASS =
+  'absolute top-1/2 z-2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-ui-soft bg-white p-0 shadow-[0_2px_8px_#0000001f] disabled:cursor-wait disabled:opacity-60'
 
 interface ShortsPageProps {
   request?: typeof fetch
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
+}
+
+// 슬라이드 중에는 transform을 부드럽게 이어 주고, 모션 줄이기 설정이면 옆 카드를 평면으로만 둔다.
+const SETTLING_CLASS =
+  'group-data-settling/stage:transition-[transform] group-data-settling/stage:duration-[var(--shorts-slide-time)] group-data-settling/stage:ease-[cubic-bezier(0.22,0.7,0.23,1)] motion-reduce:group-data-settling/stage:transition-none'
+
+const NEIGHBOR_SIDE_CLASS = {
+  previous:
+    '[--peek-offset:calc(-100%_-_var(--shorts-card-gap))] [--peek-progress:var(--shorts-progress-previous,0)] [--peek-angle:9deg]',
+  next: '[--peek-offset:calc(100%_+_var(--shorts-card-gap))] [--peek-progress:var(--shorts-progress-next,0)] [--peek-angle:-9deg]',
 }
 
 function Neighbor({
@@ -25,12 +40,17 @@ function Neighbor({
 }) {
   return (
     <div
-      className="shorts-neighbor"
-      data-side={side}
+      className={cn(
+        'pointer-events-none absolute top-4 bottom-[22px] left-6 box-border flex w-[calc(100%-48px)] overflow-hidden rounded-[20px] [transform:translate3d(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)),calc((1_-_var(--peek-progress))_*_10px),calc((var(--peek-progress)_-_1)_*_48px))_rotateY(calc((1_-_var(--peek-progress))_*_var(--peek-angle)))_scale(calc(0.94_+_0.06_*_var(--peek-progress)))] motion-reduce:[transform:translateX(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)))]',
+        NEIGHBOR_SIDE_CLASS[side],
+        SETTLING_CLASS,
+      )}
       aria-hidden="true"
       inert
     >
-      {trial && <ShortTrialCard trial={trial} request={request} />}
+      {trial && (
+        <ShortTrialCard trial={trial} request={request} className="h-full" />
+      )}
     </div>
   )
 }
@@ -57,7 +77,7 @@ export function ShortsPage({
 
   return (
     <section
-      className="shorts-page"
+      className="group/stage relative box-border flex h-[max(410px,calc(100svh-143px))] w-full min-w-0 touch-pan-y items-stretch overflow-clip bg-ui-border px-6 pt-4 pb-[22px] perspective-[900px] [--shorts-card-gap:12px] min-[600px]:h-[max(410px,calc(100svh-96px))] data-dragging:cursor-grabbing data-dragging:select-none"
       aria-label="숏폼"
       ref={carousel.stageRef}
       onPointerDown={carousel.handlePointerDown}
@@ -71,7 +91,14 @@ export function ShortsPage({
       )}
       {hasNext && <Neighbor side="next" trial={next} request={request} />}
       {active ? (
-        <div key={active.trialId} className="shorts-active-card">
+        <div
+          key={active.trialId}
+          data-active-card
+          className={cn(
+            'relative z-1 flex w-full min-w-0 [transform:translateX(var(--shorts-drag-x,0px))]',
+            SETTLING_CLASS,
+          )}
+        >
           <ShortTrialCard
             trial={active}
             request={request}
@@ -79,8 +106,8 @@ export function ShortsPage({
           />
         </div>
       ) : (
-        <div className="shorts-empty">
-          <p role="status">
+        <div className="grid w-full gap-2 self-center justify-items-center rounded-[20px] bg-white p-5 text-center text-[14px] text-ui-muted">
+          <p role="status" className="m-0">
             {feed.loading
               ? '숏폼을 불러오는 중이에요.'
               : feed.message || '아직 숏폼에 올라온 재판이 없어요.'}
@@ -94,29 +121,32 @@ export function ShortsPage({
       )}
       {hasPrevious && (
         <button
-          className="shorts-arrow shorts-arrow-prev"
+          className={cn(ARROW_CLASS, 'left-2')}
           type="button"
           aria-label="이전 재판"
           disabled={feed.paging}
           onClick={() => void carousel.move('previous')}
         >
-          <img className="ui-icon" src={previousIcon} alt="" />
+          <img className="block flex-none" src={previousIcon} alt="" />
         </button>
       )}
       {hasNext && (
         <button
-          className="shorts-arrow shorts-arrow-next"
+          className={cn(ARROW_CLASS, 'right-2')}
           type="button"
           aria-label="다음 재판"
           aria-busy={feed.paging}
           disabled={feed.paging}
           onClick={() => void carousel.move('next')}
         >
-          <img className="ui-icon" src={nextIcon} alt="" />
+          <img className="block flex-none" src={nextIcon} alt="" />
         </button>
       )}
       {active && feed.message && (
-        <p className="shorts-feed-message" role="status">
+        <p
+          className="absolute inset-x-11 top-auto bottom-3 z-2 m-0 rounded-[8px] bg-white px-2.5 py-1.5 text-center text-[14px] text-ui-muted"
+          role="status"
+        >
           {feed.message}
         </p>
       )}

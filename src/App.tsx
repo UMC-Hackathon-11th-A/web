@@ -1,101 +1,54 @@
-import './App.css'
-
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
+import { AppRoutes } from './app/routes/AppRoutes'
+import { getActiveTab, parseRoute, TAB_ROUTES } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
-import { readTrialSort } from './features/court/types'
-import { BoardPage } from './pages/category/BoardPage'
-import { CategoryPage } from './pages/category/CategoryPage'
-import { HomePage } from './pages/home/HomePage'
-import { SearchPage } from './pages/search/SearchPage'
-import { ShortsPage } from './pages/shorts/ShortsPage'
 import { AppFrame } from './shared/components/AppFrame'
 import { StatusBar } from './shared/components/StatusBar'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
 
-const TAB_ROUTES: Record<TopNavTab, string> = {
-  home: '/',
-  categories: '/categories',
-  shorts: '/shorts',
-  my: '/my',
-}
-
 function App({ request }: { request?: typeof fetch }) {
-  const pathname = window.location.pathname.replace(/\/$/, '') || '/'
-  const boardMatch = /^\/categories\/(\d+)$/.exec(pathname)
-  const boardCategoryId = boardMatch ? Number(boardMatch[1]) : null
-  const isSearch = pathname === '/search'
-  const searchParams = new URLSearchParams(window.location.search)
-  const searchKeyword = (searchParams.get('keyword') ?? '').trim()
-  // 검색은 전체 글이 대상이라 어느 탭에도 속하지 않는다 (Figma Top nav Active=None).
-  const activeTab: TopNavTab | undefined = isSearch
-    ? undefined
-    : boardCategoryId !== null
-      ? 'categories'
-      : ((Object.keys(TAB_ROUTES) as TopNavTab[]).find(
-          (tab) => TAB_ROUTES[tab] === pathname,
-        ) ?? 'home')
-  const isHome = pathname === '/' || pathname === '/home'
-
-  function renderPage() {
-    if (isHome) return <HomePage request={request} />
-    if (pathname === '/categories') return <CategoryPage request={request} />
-    if (boardCategoryId !== null) {
-      return <BoardPage categoryId={boardCategoryId} request={request} />
-    }
-    if (pathname === '/shorts') return <ShortsPage request={request} />
-    if (isSearch) {
-      return (
-        <SearchPage
-          keyword={searchKeyword}
-          initialSort={readTrialSort(searchParams.get('sort'))}
-          request={request}
-        />
-      )
-    }
-    return (
-      <div className="app-missing-page">
-        <p>아직 연결되지 않은 화면이에요.</p>
-        <a href="/">홈으로 돌아가기</a>
-      </div>
-    )
-  }
+  const route = parseRoute(window.location.pathname, window.location.search)
+  const isSearch = route.name === 'search'
 
   function handleTabChange(tab: TopNavTab) {
     const target = TAB_ROUTES[tab]
+    const pathname = window.location.pathname.replace(/\/$/, '') || '/'
     if (target !== pathname) window.location.assign(target)
   }
 
   return (
     <AppFrame
       mobileStatusBar={<StatusBar />}
+      bodyClassName={route.name === 'shorts' ? 'flex px-0' : undefined}
       header={
-        <div className="app-top-bar" data-search={isSearch || undefined}>
-          <TopBar
-            onWrite={
-              boardCategoryId !== null
-                ? () => window.location.assign('/write')
-                : undefined
-            }
-          >
-            {isSearch ? (
-              <TrialSearchField initialKeyword={searchKeyword} />
-            ) : (
-              <a
-                href="/search"
-                className="app-search-entry"
-                aria-label="재판 검색"
-              >
-                <img className="ui-icon" src={searchIcon} alt="" />
-                <span>검색어를 입력하세요</span>
-              </a>
-            )}
-          </TopBar>
-        </div>
+        <TopBar
+          className={isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5'}
+          onWrite={
+            route.name === 'board'
+              ? () => window.location.assign('/write')
+              : undefined
+          }
+        >
+          {isSearch ? (
+            <TrialSearchField initialKeyword={route.keyword} />
+          ) : (
+            <a
+              href="/search"
+              className="box-border flex min-h-10 items-center gap-2 rounded-[12px] bg-ui-field px-3.5 text-[16px] font-normal text-ui-subtle no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary"
+              aria-label="재판 검색"
+            >
+              <img className="block flex-none" src={searchIcon} alt="" />
+              <span>검색어를 입력하세요</span>
+            </a>
+          )}
+        </TopBar>
       }
-      navigation={<TopNav active={activeTab} onChange={handleTabChange} />}
+      navigation={
+        <TopNav active={getActiveTab(route)} onChange={handleTabChange} />
+      }
     >
-      {renderPage()}
+      <AppRoutes route={route} request={request} />
     </AppFrame>
   )
 }

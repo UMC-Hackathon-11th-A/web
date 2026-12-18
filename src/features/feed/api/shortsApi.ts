@@ -1,4 +1,4 @@
-import { apiUrl } from '../../shared/api/apiUrl'
+import { apiUrl } from '../../../shared/api/apiUrl'
 
 export interface ShortTrial {
   trialId: number

@@ -1,4 +1,4 @@
-import './ResultBar.css'
+import { cn } from '../utils/cn'
 
 interface ResultBarProps {
   label: string
@@ -18,18 +18,33 @@ export function ResultBar({
     : 0
 
   return (
-    <div className="ui-result-bar" data-mine={mine}>
+    <div
+      className={cn(
+        'relative isolate box-border flex min-h-10 items-center justify-between gap-2 overflow-hidden rounded-[8px] bg-ui-soft px-3 py-2 text-left text-[14px] text-ui-text',
+        mine && 'bg-ui-primary-pale',
+      )}
+    >
       <div
-        className="ui-result-bar-fill"
+        className={cn(
+          'absolute top-0 right-auto bottom-0 left-0 -z-1 bg-ui-border',
+          mine && 'bg-ui-primary-tint',
+        )}
         aria-hidden="true"
         style={{ width: value + '%' }}
       />
-      <span className="ui-result-bar-label">
+      <span className="flex flex-wrap items-center gap-1.5 wrap-anywhere">
         {label}
-        {mine && <span className="ui-result-bar-mine">내 선택</span>}
+        {mine && (
+          <span className="rounded-[4px] bg-ui-primary-pale px-[5px] py-0.5 text-[11px] font-bold whitespace-nowrap text-ui-primary-dark">
+            내 선택
+          </span>
+        )}
       </span>
-      <span className="ui-result-bar-number">
-        {Math.round(value)}%{count !== undefined && <small>{count}표</small>}
+      <span className="flex-none font-bold">
+        {Math.round(value)}%
+        {count !== undefined && (
+          <small className="ml-[5px] text-[11px] font-medium">{count}표</small>
+        )}
       </span>
     </div>
   )

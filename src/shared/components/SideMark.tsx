@@ -1,4 +1,4 @@
-import './SideMark.css'
+import { cn } from '../utils/cn'
 
 export function SideMark({
   letter,
@@ -8,7 +8,12 @@ export function SideMark({
   mine?: boolean
 }) {
   return (
-    <span className="ui-side-mark" data-mine={mine}>
+    <span
+      className={cn(
+        'inline-grid h-6 w-6 flex-none place-items-center rounded-[6px] bg-ui-soft text-[13px] font-bold text-ui-subtle',
+        mine && 'bg-ui-primary-tint text-ui-strong',
+      )}
+    >
       {letter}
     </span>
   )

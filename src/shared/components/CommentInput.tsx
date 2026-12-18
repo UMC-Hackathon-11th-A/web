@@ -1,5 +1,3 @@
-import './CommentInput.css'
-
 import { type FormEvent, type ReactNode } from 'react'
 import { Button } from './Button'
 
@@ -31,9 +29,13 @@ export function CommentInput({
   }
 
   return (
-    <form className="ui-comment-input" onSubmit={handleSubmit}>
+    <form
+      className="flex items-center gap-2 rounded-[12px] border border-ui-border bg-ui-field p-2 text-ui-text focus-within:border-ui-primary"
+      onSubmit={handleSubmit}
+    >
       {leading}
       <input
+        className="min-w-0 flex-1 border-0 bg-transparent p-1.5 text-inherit inherit-font text-[14px] outline-none placeholder:text-ui-subtle"
         aria-label={label}
         value={value}
         placeholder={placeholder}

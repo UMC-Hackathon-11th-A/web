@@ -1,0 +1,46 @@
+import { readTrialSort } from '../../features/court/types/trial'
+import { BoardPage } from '../../pages/category/BoardPage'
+import { CategoryPage } from '../../pages/category/CategoryPage'
+import { HomePage } from '../../pages/home/HomePage'
+import { SearchPage } from '../../pages/search/SearchPage'
+import { ShortsPage } from '../../pages/shorts/ShortsPage'
+import type { AppRoute } from './routes'
+
+interface AppRoutesProps {
+  route: AppRoute
+  request?: typeof fetch
+}
+
+/** 주소에 맞는 화면을 보여 준다. */
+export function AppRoutes({ route, request }: AppRoutesProps) {
+  switch (route.name) {
+    case 'home':
+      return <HomePage request={request} />
+    case 'categories':
+      return <CategoryPage request={request} />
+    case 'board':
+      return <BoardPage categoryId={route.categoryId} request={request} />
+    case 'shorts':
+      return <ShortsPage request={request} />
+    case 'search':
+      return (
+        <SearchPage
+          keyword={route.keyword}
+          initialSort={readTrialSort(route.sort)}
+          request={request}
+        />
+      )
+    case 'missing':
+      return (
+        <div className="grid gap-2 py-6">
+          <p>아직 연결되지 않은 화면이에요.</p>
+          <a
+            className="justify-self-start text-ui-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary"
+            href="/"
+          >
+            홈으로 돌아가기
+          </a>
+        </div>
+      )
+  }
+}

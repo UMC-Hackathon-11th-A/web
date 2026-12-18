@@ -1,12 +1,10 @@
-import './AppFramePreview.css'
-
 import { useState } from 'react'
-import { AppFrame } from '../shared/components/AppFrame'
-import { SearchBox } from '../shared/components/SearchBox'
-import { SectionHeader } from '../shared/components/SectionHeader'
-import { StatusBar } from '../shared/components/StatusBar'
-import { TopBar } from '../shared/components/TopBar'
-import { TopNav, type TopNavTab } from '../shared/components/TopNav'
+import { AppFrame } from '../../shared/components/AppFrame'
+import { SearchBox } from '../../shared/components/SearchBox'
+import { SectionHeader } from '../../shared/components/SectionHeader'
+import { StatusBar } from '../../shared/components/StatusBar'
+import { TopBar } from '../../shared/components/TopBar'
+import { TopNav, type TopNavTab } from '../../shared/components/TopNav'
 
 const TAB_TITLES: Record<TopNavTab, string> = {
   home: '인기 게시물',
@@ -69,19 +67,27 @@ export function AppFramePreview() {
       }
       navigation={<TopNav active={activeTab} onChange={setActiveTab} />}
     >
-      <section className="app-frame-preview">
+      <section className="pt-5 pb-6">
         <SectionHeader>{TAB_TITLES[activeTab]}</SectionHeader>
-        <ul>
+        <ul className="mx-0 mt-2 mb-4 list-none p-0">
           {trials.map(trial => (
-            <li key={trial.title}>
-              <h3>{trial.title}</h3>
-              <p>{trial.excerpt}</p>
-              <small>{trial.details}</small>
+            <li key={trial.title} className="border-b border-ui-border py-4">
+              <h3 className="m-0 mb-1 text-[15px] font-bold wrap-anywhere text-ui-strong">
+                {trial.title}
+              </h3>
+              <p className="mb-1.5 truncate text-[13px] text-ui-muted">
+                {trial.excerpt}
+              </p>
+              <small className="text-[12px] text-ui-muted">
+                {trial.details}
+              </small>
             </li>
           ))}
         </ul>
         {trials.length === 0 && <p role="status">검색 결과가 없습니다.</p>}
-        <a href="/components">공용 컴포넌트 목록</a>
+        <a className="text-[12px] text-ui-primary-dark" href="/components">
+          공용 컴포넌트 목록
+        </a>
       </section>
     </AppFrame>
   )

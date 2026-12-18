@@ -28,12 +28,9 @@ export function WithdrawSheet({ open, onClose, request }: WithdrawSheetProps) {
   return (
     <BottomSheet open={open} title="정말 탈퇴할까요?" onClose={handleClose}>
       <div className="grid gap-4">
-        {/* 탈퇴 정책 안내: 되돌릴 수 없음, 활동 기록 보존, 재가입 불가 */}
-        <ul className="m-0 grid list-none gap-1 p-0 text-[14px]/[22px] text-ui-muted">
-          <li>회원 탈퇴 시 기존 활동 내역을 되돌릴 수 없어요.</li>
-          <li>작성한 재판·투표·의견·좋아요는 삭제되지 않고 남아요.</li>
-          <li>탈퇴한 아이디와 닉네임으로는 다시 가입할 수 없어요.</li>
-        </ul>
+        <p className="m-0 text-[14px]/[22px] text-ui-muted">
+          회원 탈퇴 시 기존 활동 내역을 되돌릴 수 없어요.
+        </p>
         <Checkbox
           className="py-1.5 text-[14px]/[22px] text-ui-text"
           checked={isConfirmed}

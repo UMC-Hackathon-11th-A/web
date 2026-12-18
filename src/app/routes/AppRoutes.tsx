@@ -12,6 +12,7 @@ import { SearchPage } from '../../pages/search/SearchPage'
 import { AppSettingsPage } from '../../pages/settings/AppSettingsPage'
 import { ShortsPage } from '../../pages/shorts/ShortsPage'
 import { RequireAuth } from '../../shared/components/RequireAuth'
+import { StatusMessage } from '../../shared/components/StatusMessage'
 import type { AppRoute } from './routes'
 
 interface AppRoutesProps {
@@ -32,6 +33,14 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
       return (
         <RequireAuth>
           <ShortsPage request={request} />
+        </RequireAuth>
+      )
+    case 'write':
+      return (
+        <RequireAuth>
+          <section aria-label="글쓰기">
+            <StatusMessage>글쓰기 화면을 준비 중이에요.</StatusMessage>
+          </section>
         </RequireAuth>
       )
     case 'search':

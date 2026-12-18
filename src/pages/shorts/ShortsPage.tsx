@@ -77,7 +77,7 @@ export function ShortsPage({
 
   return (
     <section
-      className="group/stage relative box-border flex h-[max(410px,calc(100svh-143px))] w-full min-w-0 touch-pan-y items-stretch overflow-clip bg-ui-border px-6 pt-4 pb-[22px] perspective-[900px] [--shorts-card-gap:12px] min-[600px]:h-[max(410px,calc(100svh-96px))] data-dragging:cursor-grabbing data-dragging:select-none"
+      className="group/stage relative box-border flex min-h-[410px] w-full min-w-0 flex-1 touch-pan-y items-stretch overflow-clip bg-ui-border px-6 pt-4 pb-[22px] perspective-[900px] [--shorts-card-gap:12px] data-dragging:cursor-grabbing data-dragging:select-none"
       aria-label="숏폼"
       ref={carousel.stageRef}
       onPointerDown={carousel.handlePointerDown}

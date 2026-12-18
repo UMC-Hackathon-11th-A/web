@@ -4,6 +4,9 @@ import { SignupPage } from '../../pages/auth/SignupPage'
 import { BoardPage } from '../../pages/category/BoardPage'
 import { CategoryPage } from '../../pages/category/CategoryPage'
 import { HomePage } from '../../pages/home/HomePage'
+import { MyActivityPage } from '../../pages/mypage/MyActivityPage'
+import { MyPage } from '../../pages/mypage/MyPage'
+import { MyTitlesPage } from '../../pages/mypage/MyTitlesPage'
 import { SearchPage } from '../../pages/search/SearchPage'
 import { AppSettingsPage } from '../../pages/settings/AppSettingsPage'
 import { ShortsPage } from '../../pages/shorts/ShortsPage'
@@ -37,6 +40,24 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
           initialSort={readTrialSort(route.sort)}
           request={request}
         />
+      )
+    case 'my':
+      return (
+        <RequireAuth>
+          <MyPage request={request} />
+        </RequireAuth>
+      )
+    case 'myActivity':
+      return (
+        <RequireAuth>
+          <MyActivityPage key={route.activity} activity={route.activity} request={request} />
+        </RequireAuth>
+      )
+    case 'myTitles':
+      return (
+        <RequireAuth>
+          <MyTitlesPage request={request} />
+        </RequireAuth>
       )
     case 'login':
       return <LoginPage request={request} />

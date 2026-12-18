@@ -1,0 +1,22 @@
+import { useCallback } from 'react'
+import { TAB_ROUTES } from '../../app/routes/routes'
+import { getMyTitles } from '../../features/mypage/api/myApi'
+import { MyTitleList } from '../../features/mypage/components/MyTitleList'
+import { useMyData } from '../../features/mypage/hooks/useMyData'
+import { authFetch } from '../../shared/api/authFetch'
+import { PageHeader } from '../../shared/components/PageHeader'
+import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
+
+export function MyTitlesPage({ request = authFetch }: { request?: typeof fetch }) {
+  const load = useCallback((signal: AbortSignal) => getMyTitles(signal, request), [request])
+  const { state, retry } = useMyData(load)
+
+  return (
+    <section className="pb-5" aria-label="칭호">
+      <PageHeader title="칭호" onBack={() => window.location.assign(TAB_ROUTES.my)} />
+      {state.status === 'loading' && <StatusMessage>칭호를 불러오는 중이에요.</StatusMessage>}
+      {state.status === 'failed' && <RetryMessage onRetry={retry}>칭호를 불러오지 못했어요.</RetryMessage>}
+      {state.status === 'loaded' && <MyTitleList data={state.data} />}
+    </section>
+  )
+}

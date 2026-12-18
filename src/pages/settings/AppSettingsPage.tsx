@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLogout } from '../../features/auth/hooks/useLogout'
+import { LogoutMenuRow } from '../../features/auth/components/LogoutMenuRow'
 import { MenuRow } from '../../shared/components/MenuRow'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { RequireAuth } from '../../shared/components/RequireAuth'
@@ -21,7 +21,6 @@ export function AppSettingsPage({
   request?: typeof fetch
 }) {
   const [notice, setNotice] = useState<string | null>(null)
-  const { isLoggingOut, handleLogout } = useLogout(request)
 
   function handlePreparing(menu: string) {
     setNotice(menu + '은 준비 중이에요.')
@@ -52,16 +51,7 @@ export function AppSettingsPage({
           >
             버전 정보
           </MenuRow>
-          {/* 디자인에 없는 로그아웃은 팀 결정으로 앱 설정 맨 아래에 둔다. */}
-          <MenuRow
-            className="min-h-13"
-            tone="danger"
-            showChevron={false}
-            disabled={isLoggingOut}
-            onClick={handleLogout}
-          >
-            {isLoggingOut ? '로그아웃하는 중' : '로그아웃'}
-          </MenuRow>
+          <LogoutMenuRow request={request} tone="danger" showChevron={false} />
         </div>
         {notice && <StatusMessage>{notice}</StatusMessage>}
       </section>

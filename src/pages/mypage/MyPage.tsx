@@ -6,6 +6,7 @@ import { MyProfileSummary } from '../../features/mypage/components/MyProfileSumm
 import { useMyData } from '../../features/mypage/hooks/useMyData'
 import { authFetch } from '../../shared/api/authFetch'
 import { MenuRow } from '../../shared/components/MenuRow'
+import { navigateTo } from '../../shared/utils/navigation'
 import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
 
 const MENU_GROUPS = [
@@ -34,7 +35,7 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
         <section className="mt-7" key={title} aria-label={title}>
           <h2 className="m-0 mb-2 text-[12px]/[18px] font-bold text-ui-subtle">{title}</h2>
           {links.map(([label, path]) => (
-            <MenuRow key={path} className="min-h-13 cursor-pointer" onClick={() => window.location.assign(path)}>
+            <MenuRow key={path} className="min-h-13 cursor-pointer" onClick={() => navigateTo(path)}>
               {label}
             </MenuRow>
           ))}

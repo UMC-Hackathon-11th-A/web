@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { AppRoutes } from './app/routes/AppRoutes'
 import {
@@ -11,13 +12,17 @@ import { TrialSearchField } from './features/court/components/TrialSearchField'
 import { WriteFloatingButton } from './features/court/components/WriteFloatingButton'
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
+import { AppLink } from './shared/components/AppLink'
 import { StatusBar } from './shared/components/StatusBar'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
 import { cn } from './shared/utils/cn'
+import { getLocationSnapshot, navigateTo, subscribeLocation } from './shared/utils/navigation'
 
 function App({ request }: { request?: typeof fetch }) {
-  const route = parseRoute(window.location.pathname, window.location.search)
+  const path = useSyncExternalStore(subscribeLocation, getLocationSnapshot)
+  const { pathname, search } = new URL(path)
+  const route = parseRoute(pathname, search)
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
   const showWriteButton =
@@ -30,9 +35,7 @@ function App({ request }: { request?: typeof fetch }) {
   }
 
   function handleTabChange(tab: TopNavTab) {
-    const target = TAB_ROUTES[tab]
-    const pathname = window.location.pathname.replace(/\/$/, '') || '/'
-    if (target !== pathname) window.location.assign(target)
+    navigateTo(TAB_ROUTES[tab])
   }
 
   return (
@@ -44,16 +47,16 @@ function App({ request }: { request?: typeof fetch }) {
           className={isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5'}
         >
           {isSearch ? (
-            <TrialSearchField initialKeyword={route.keyword} />
+            <TrialSearchField key={route.keyword} initialKeyword={route.keyword} />
           ) : (
-            <a
+            <AppLink
               href="/search"
               className="box-border flex min-h-10 items-center gap-2 rounded-[12px] bg-ui-field px-3.5 text-[16px] font-normal text-ui-subtle no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary"
               aria-label="재판 검색"
             >
               <img className="block flex-none" src={searchIcon} alt="" />
               <span>검색어를 입력하세요</span>
-            </a>
+            </AppLink>
           )}
         </TopBar>
       }

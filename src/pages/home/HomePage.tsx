@@ -16,13 +16,16 @@ export function HomePage({ request }: { request?: typeof fetch }) {
   useEffect(() => {
     const controller = new AbortController()
 
-    getHotTrials(controller.signal, request)
-      .then((result) => {
-        if (!controller.signal.aborted) setFeed(result)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFeed({ status: 'failed' })
-      })
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return
+      void getHotTrials(controller.signal, request)
+        .then((result) => {
+          if (!controller.signal.aborted) setFeed(result)
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setFeed({ status: 'failed' })
+        })
+    })
 
     return () => controller.abort()
   }, [attempt, request])

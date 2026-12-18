@@ -1,3 +1,4 @@
+import { AppLink } from '../../../shared/components/AppLink'
 import { cn } from '../../../shared/utils/cn'
 
 interface WriteFloatingButtonProps {
@@ -7,7 +8,7 @@ interface WriteFloatingButtonProps {
 
 export function WriteFloatingButton({ href, className }: WriteFloatingButtonProps) {
   return (
-    <a
+    <AppLink
       href={href}
       aria-label="글쓰기"
       className={cn(
@@ -19,6 +20,6 @@ export function WriteFloatingButton({ href, className }: WriteFloatingButtonProp
         aria-hidden="true"
         className="relative block size-6 before:absolute before:inset-x-1 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:rounded-full before:bg-current after:absolute after:inset-y-1 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-current"
       />
-    </a>
+    </AppLink>
   )
 }

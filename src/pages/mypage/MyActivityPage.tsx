@@ -8,6 +8,7 @@ import type { MyActivity } from '../../features/mypage/types/mypage'
 import { authFetch } from '../../shared/api/authFetch'
 import { Button } from '../../shared/components/Button'
 import { PageHeader } from '../../shared/components/PageHeader'
+import { navigateTo } from '../../shared/utils/navigation'
 import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
 
 const TITLES: Record<MyActivity, string> = {
@@ -43,7 +44,7 @@ export function MyActivityPage({
 
   return (
     <section className="pb-5" aria-label={TITLES[activity]}>
-      <PageHeader title={TITLES[activity]} onBack={() => window.location.assign(TAB_ROUTES.my)} />
+      <PageHeader title={TITLES[activity]} onBack={() => navigateTo(TAB_ROUTES.my)} />
       {state.status === 'loading' && <StatusMessage>목록을 불러오는 중이에요.</StatusMessage>}
       {state.status === 'failed' && <RetryMessage onRetry={retry}>목록을 불러오지 못했어요.</RetryMessage>}
       {state.status === 'loaded' && renderActivity(state.data, handlePageChange)}

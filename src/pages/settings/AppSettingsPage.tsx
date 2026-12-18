@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LogoutMenuRow } from '../../features/auth/components/LogoutMenuRow'
 import { MenuRow } from '../../shared/components/MenuRow'
 import { PageHeader } from '../../shared/components/PageHeader'
+import { navigateTo } from '../../shared/utils/navigation'
 import { RequireAuth } from '../../shared/components/RequireAuth'
 import { StatusMessage } from '../../shared/components/StatusMessage'
 
@@ -11,7 +12,7 @@ const APP_VERSION = '1.0.0'
 // 이전 화면이 없으면 마이 탭으로 돌아간다.
 function handleBack() {
   if (window.history.length > 1) window.history.back()
-  else window.location.assign('/my')
+  else navigateTo('/my')
 }
 
 /** P-137 앱 설정. 안내 문서는 아직 화면이 없어 "준비 중"을 알린다. */

@@ -3,16 +3,19 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './shared/styles/tokens.css'
 import App from './App.tsx'
-import { AppFramePreview } from './pages/preview/AppFramePreview'
-import { ComponentPreview } from './pages/preview/ComponentPreview'
 
 const pathname = window.location.pathname.replace(/\/$/, '')
-const previews = new Map([
-  ['/components', ComponentPreview],
-  ['/components/frame', AppFramePreview],
-])
-const Preview = previews.get(pathname) ?? App
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>{createElement(Preview)}</StrictMode>,
-)
+async function render() {
+  const Page = pathname === '/components'
+    ? (await import('./pages/preview/ComponentPreview')).ComponentPreview
+    : pathname === '/components/frame'
+      ? (await import('./pages/preview/AppFramePreview')).AppFramePreview
+      : App
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>{createElement(Page)}</StrictMode>,
+  )
+}
+
+void render()

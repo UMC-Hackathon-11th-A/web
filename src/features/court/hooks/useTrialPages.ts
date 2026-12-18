@@ -34,31 +34,38 @@ export function useTrialPages(loadPage: LoadPage) {
   const [state, setState] = useState<TrialPagesState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const pageController = useRef<AbortController | null>(null)
+  const isMorePending = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
+    pageController.current = controller
+    isMorePending.current = false
     setState({ status: 'loading' })
 
-    loadPage(0, controller.signal)
-      .then((result) => {
-        if (controller.signal.aborted) return
-        if (result.status !== 'loaded') {
-          setState({ status: result.status })
-          return
-        }
-        setState({
-          status: 'loaded',
-          trials: result.data.content,
-          page: result.data.page,
-          totalElements: result.data.totalElements,
-          hasNext: result.data.hasNext,
-          isLoadingMore: false,
-          hasMoreError: false,
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return
+      void loadPage(0, controller.signal)
+        .then((result) => {
+          if (controller.signal.aborted) return
+          if (result.status !== 'loaded') {
+            setState({ status: result.status })
+            return
+          }
+          setState({
+            status: 'loaded',
+            trials: result.data.content,
+            page: result.data.page,
+            totalElements: result.data.totalElements,
+            hasNext: result.data.hasNext,
+            isLoadingMore: false,
+            hasMoreError: false,
+          })
         })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ status: 'failed' })
-      })
+        .catch(() => {
+          if (!controller.signal.aborted) setState({ status: 'failed' })
+        })
+    })
 
     return () => controller.abort()
   }, [loadPage, attempt])
@@ -71,15 +78,20 @@ export function useTrialPages(loadPage: LoadPage) {
   const nextPage = state.status === 'loaded' ? state.page + 1 : 0
 
   const loadMore = useCallback(() => {
-    if (!canLoadMore) return
+    const controller = pageController.current
+    if (
+      !canLoadMore || !controller || controller.signal.aborted || isMorePending.current
+    ) return
+    isMorePending.current = true
     setState((previous) =>
       previous.status === 'loaded'
         ? { ...previous, isLoadingMore: true, hasMoreError: false }
         : previous,
     )
 
-    loadPage(nextPage, new AbortController().signal)
+    loadPage(nextPage, controller.signal)
       .then((result) => {
+        if (controller.signal.aborted) return
         setState((previous) => {
           if (previous.status !== 'loaded') return previous
           if (result.status !== 'loaded') {
@@ -96,11 +108,15 @@ export function useTrialPages(loadPage: LoadPage) {
         })
       })
       .catch(() => {
+        if (controller.signal.aborted) return
         setState((previous) =>
           previous.status === 'loaded'
             ? { ...previous, isLoadingMore: false, hasMoreError: true }
             : previous,
         )
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) isMorePending.current = false
       })
   }, [canLoadMore, loadPage, nextPage])
 

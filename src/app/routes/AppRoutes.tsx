@@ -11,6 +11,7 @@ import { MyTitlesPage } from '../../pages/mypage/MyTitlesPage'
 import { SearchPage } from '../../pages/search/SearchPage'
 import { AppSettingsPage } from '../../pages/settings/AppSettingsPage'
 import { ShortsPage } from '../../pages/shorts/ShortsPage'
+import { WritePage } from '../../pages/write/WritePage'
 import { RequireAuth } from '../../shared/components/RequireAuth'
 import type { AppRoute } from './routes'
 
@@ -34,6 +35,8 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
           <ShortsPage request={request} />
         </RequireAuth>
       )
+    case 'write':
+      return <WritePage request={request} />
     case 'search':
       return (
         <SearchPage

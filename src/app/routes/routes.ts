@@ -13,6 +13,7 @@ export const MY_ROUTES = {
   opinions: '/my/opinions',
   likedOpinions: '/my/liked-opinions',
   titles: '/my/titles',
+  account: '/my/account',
   settings: '/settings',
 } as const
 
@@ -24,6 +25,7 @@ export type AppRoute =
   | { name: 'my' }
   | { name: 'myActivity'; activity: MyActivity }
   | { name: 'myTitles' }
+  | { name: 'myAccount' }
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
   | { name: 'signup' }
@@ -45,6 +47,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === MY_ROUTES.opinions) return { name: 'myActivity', activity: 'opinions' }
   if (path === MY_ROUTES.likedOpinions) return { name: 'myActivity', activity: 'liked-opinions' }
   if (path === MY_ROUTES.titles) return { name: 'myTitles' }
+  if (path === MY_ROUTES.account) return { name: 'myAccount' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
   if (path === MY_ROUTES.settings) return { name: 'settings' }
@@ -68,6 +71,7 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
     route.name === 'my' ||
     route.name === 'myActivity' ||
     route.name === 'myTitles' ||
+    route.name === 'myAccount' ||
     route.name === 'settings'
   ) return 'my'
   return 'home'

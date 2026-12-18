@@ -17,7 +17,7 @@ const MENU_GROUPS = [
       ['칭호', MY_ROUTES.titles],
     ],
   },
-  { title: '설정', links: [['앱 설정', MY_ROUTES.settings]] },
+  { title: '설정', links: [['계정', MY_ROUTES.account], ['앱 설정', MY_ROUTES.settings]] },
 ] as const
 
 export function MyPage({ request = authFetch }: { request?: typeof fetch }) {

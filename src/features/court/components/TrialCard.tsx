@@ -1,8 +1,8 @@
-import './HotTrialCard.css'
+import './TrialCard.css'
 
-import eye from '../../assets/ui/9dfb6f2286901d1b.svg'
-import opinion from '../../assets/ui/6b4bc282624b5feb.svg'
-import type { HotTrial } from './hotTrials'
+import eye from '../../../assets/ui/9dfb6f2286901d1b.svg'
+import opinion from '../../../assets/ui/6b4bc282624b5feb.svg'
+import type { TrialSummary } from '../types'
 
 const countFormat = new Intl.NumberFormat('ko-KR')
 const dateFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium' })
@@ -21,24 +21,35 @@ function formatPostedAt(value: string) {
   return dateFormat.format(date)
 }
 
-export function HotTrialCard({ trial }: { trial: HotTrial }) {
+interface TrialCardProps {
+  trial: TrialSummary
+  /** 게시판처럼 한 카테고리만 보여주는 화면에서는 카테고리 이름을 숨긴다. */
+  showCategory?: boolean
+}
+
+/** 재판 목록 한 줄 (Figma Post card). 홈·게시판·검색·내가 쓴 재판에서 함께 쓴다. */
+export function TrialCard({ trial, showCategory = true }: TrialCardProps) {
   return (
-    <a className="hot-trial-card" href={'/trials/' + trial.trialId}>
-      <div className="hot-trial-card-content">
+    <a className="trial-card" href={'/trials/' + trial.trialId}>
+      <div className="trial-card-content">
         <h3>{trial.title}</h3>
         <p>{trial.contentPreview}</p>
       </div>
-      <div className="hot-trial-card-meta">
-        <span className="hot-trial-card-author">
-          <strong>{trial.categoryName}</strong>
-          <span aria-hidden="true">·</span>
+      <div className="trial-card-meta">
+        <span className="trial-card-author">
+          {showCategory && (
+            <>
+              <strong>{trial.categoryName}</strong>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
           <span>{trial.authorNickname}</span>
         </span>
-        <span className="hot-trial-card-count">
+        <span className="trial-card-count">
           <img className="ui-icon" src={eye} alt="조회" />
           {countFormat.format(trial.viewCount)}
         </span>
-        <span className="hot-trial-card-count">
+        <span className="trial-card-count">
           <img className="ui-icon" src={opinion} alt="의견" />
           {countFormat.format(trial.opinionCount)}
         </span>

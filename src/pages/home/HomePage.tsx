@@ -3,7 +3,7 @@ import './HomePage.css'
 import { useEffect, useState } from 'react'
 import { Button } from '../../shared/components/Button'
 import { SectionHeader } from '../../shared/components/SectionHeader'
-import { HotTrialCard } from './HotTrialCard'
+import { TrialCard } from '../../features/court/components/TrialCard'
 import { getHotTrials } from './hotTrials'
 
 type HomeFeed = Awaited<ReturnType<typeof getHotTrials>> | { status: 'loading' }
@@ -66,7 +66,7 @@ export function HomePage({ request }: { request?: typeof fetch }) {
           <ul className="home-feed-list">
             {feed.trials.map((trial) => (
               <li key={trial.trialId}>
-                <HotTrialCard trial={trial} />
+                <TrialCard trial={trial} />
               </li>
             ))}
           </ul>

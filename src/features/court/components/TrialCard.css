@@ -1,4 +1,4 @@
-.hot-trial-card {
+.trial-card {
   display: grid;
   gap: 8px;
   padding-block: 12px;
@@ -7,43 +7,43 @@
   text-decoration: none;
 }
 
-.hot-trial-card:focus-visible {
+.trial-card:focus-visible {
   outline: 2px solid var(--ui-primary);
   outline-offset: 2px;
 }
 
-.hot-trial-card-content {
+.trial-card-content {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 
-.hot-trial-card h3,
-.hot-trial-card p {
+.trial-card h3,
+.trial-card p {
   overflow: hidden;
   margin: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.hot-trial-card h3 {
+.trial-card h3 {
   color: var(--ui-text);
   font-size: 16px;
   font-weight: 700;
   line-height: 24px;
 }
 
-.hot-trial-card:hover h3 {
+.trial-card:hover h3 {
   color: var(--ui-primary-dark);
 }
 
-.hot-trial-card p {
+.trial-card p {
   color: var(--ui-muted);
   font-size: 14px;
   line-height: 22px;
 }
 
-.hot-trial-card-meta {
+.trial-card-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -53,18 +53,18 @@
   line-height: 18px;
 }
 
-.hot-trial-card-author,
-.hot-trial-card-count {
+.trial-card-author,
+.trial-card-count {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-.hot-trial-card-author strong {
+.trial-card-author strong {
   color: var(--ui-muted);
   font-weight: 500;
 }
 
-.hot-trial-card time {
+.trial-card time {
   margin-inline-start: auto;
 }

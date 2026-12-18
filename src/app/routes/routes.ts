@@ -14,6 +14,7 @@ export const MY_ROUTES = {
   likedOpinions: '/my/liked-opinions',
   titles: '/my/titles',
   account: '/my/account',
+  profileEdit: '/my/account/profile',
   settings: '/settings',
 } as const
 
@@ -28,6 +29,7 @@ export type AppRoute =
   | { name: 'myActivity'; activity: MyActivity }
   | { name: 'myTitles' }
   | { name: 'myAccount' }
+  | { name: 'profileEdit' }
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
   | { name: 'signup' }
@@ -51,6 +53,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === MY_ROUTES.likedOpinions) return { name: 'myActivity', activity: 'liked-opinions' }
   if (path === MY_ROUTES.titles) return { name: 'myTitles' }
   if (path === MY_ROUTES.account) return { name: 'myAccount' }
+  if (path === MY_ROUTES.profileEdit) return { name: 'profileEdit' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
   if (path === TRIAL_WRITE_PATH) return { name: 'write' }
@@ -86,6 +89,7 @@ export function hasOwnFrame(route: AppRoute) {
   return (
     route.name === 'login' ||
     route.name === 'signup' ||
+    route.name === 'profileEdit' ||
     route.name === 'write'
   )
 }

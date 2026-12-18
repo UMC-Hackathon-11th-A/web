@@ -35,6 +35,22 @@ export function getMyTitles(signal: AbortSignal, request: typeof fetch) {
   return getMyData<MyTitles>('/titles', signal, request)
 }
 
+export function getMyProfile(signal: AbortSignal, request: typeof fetch) {
+  return getMyData<MyProfile>('', signal, request)
+}
+
+export async function updateProfile(path: string, body: object, request: typeof fetch) {
+  const response = await request(apiUrl(MY_API + path), {
+    method: path ? 'PUT' : 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const result = (await response.json().catch(() => null)) as ApiResponse<unknown> | null
+  if (!response.ok || result?.success !== true) {
+    throw new Error(result?.message || '변경하지 못했어요. 다시 시도해 주세요.')
+  }
+}
+
 export async function getMyActivity(
   activity: MyActivity,
   page: number,

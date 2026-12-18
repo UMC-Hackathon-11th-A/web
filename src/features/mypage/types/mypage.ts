@@ -1,6 +1,8 @@
 export type MyActivity = 'trials' | 'opinions' | 'liked-opinions'
 
 export interface MyProfile {
+  memberId: number
+  loginId: string
   nickname: string
   featuredTitle: { titleId: number; name: string } | null
 }

@@ -17,6 +17,8 @@ export const MY_ROUTES = {
   settings: '/settings',
 } as const
 
+export const TRIAL_WRITE_PATH = '/write'
+
 export type AppRoute =
   | { name: 'home' }
   | { name: 'categories' }
@@ -51,7 +53,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === MY_ROUTES.account) return { name: 'myAccount' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
-  if (path === '/write') return { name: 'write' }
+  if (path === TRIAL_WRITE_PATH) return { name: 'write' }
   if (path === MY_ROUTES.settings) return { name: 'settings' }
   if (path === '/search') {
     return {

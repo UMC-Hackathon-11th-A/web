@@ -15,7 +15,7 @@ export function CategoryRow({ category }: { category: Category }) {
 
   return (
     <a
-      className="group flex items-center gap-3 border-b border-ui-soft py-3 text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary"
+      className="group flex items-center gap-3 border-b border-ui-soft py-3 text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary min-[1024px]:py-[30px]"
       href={'/categories/' + category.categoryId}
     >
       <CategoryIcon name={category.name} />

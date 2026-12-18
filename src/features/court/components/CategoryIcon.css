@@ -1,0 +1,22 @@
+.category-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+}
+
+.category-icon-glass {
+  position: relative;
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.category-icon-glass img {
+  position: absolute;
+  inset-block-start: 0;
+  display: block;
+  max-inline-size: none;
+}

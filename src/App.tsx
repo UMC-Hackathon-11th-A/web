@@ -1,7 +1,13 @@
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { AppRoutes } from './app/routes/AppRoutes'
-import { getActiveTab, parseRoute, TAB_ROUTES } from './app/routes/routes'
+import {
+  getActiveTab,
+  hasOwnFrame,
+  parseRoute,
+  TAB_ROUTES,
+} from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
+import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { StatusBar } from './shared/components/StatusBar'
 import { TopBar } from './shared/components/TopBar'
@@ -10,6 +16,12 @@ import { TopNav, type TopNavTab } from './shared/components/TopNav'
 function App({ request }: { request?: typeof fetch }) {
   const route = parseRoute(window.location.pathname, window.location.search)
   const isSearch = route.name === 'search'
+  const appRequest = request ?? authFetch
+
+  // 로그인·회원가입은 상단 바·탭 없이 화면이 직접 틀을 그린다.
+  if (hasOwnFrame(route)) {
+    return <AppRoutes route={route} request={appRequest} />
+  }
 
   function handleTabChange(tab: TopNavTab) {
     const target = TAB_ROUTES[tab]
@@ -48,7 +60,8 @@ function App({ request }: { request?: typeof fetch }) {
         <TopNav active={getActiveTab(route)} onChange={handleTabChange} />
       }
     >
-      <AppRoutes route={route} request={request} />
+      {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
+      <AppRoutes route={route} request={appRequest} />
     </AppFrame>
   )
 }

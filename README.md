@@ -51,13 +51,19 @@ cd web
 cp .env.example .env.local
 ```
 
-`.env.local`의 `VITE_API_BASE_URL`을 백엔드 API 기본 주소로 설정합니다. 로컬 백엔드를 실행하는 경우 기본값을 사용하고, 배포된 백엔드를 사용할 경우 해당 주소로 바꿉니다. 주소 끝에는 `/api`를 붙이지 않습니다.
+로컬 개발에서는 Vite 개발 서버가 `/api` 요청을 백엔드로 넘겨 줍니다(프록시). 요청이 같은 출처로 나가므로 CORS 설정 없이 로그인 쿠키와 `Authorization` 헤더가 전달됩니다. `.env.local`의 `DEV_API_PROXY_TARGET`에 백엔드 주소를 적고, `VITE_API_BASE_URL`은 비워 둡니다. 로컬 백엔드를 실행하는 경우 기본값을 사용합니다.
 
 ```env
-VITE_API_BASE_URL=http://localhost:8080
+VITE_API_BASE_URL=
+DEV_API_PROXY_TARGET=http://localhost:8080
 ```
 
-환경 변수를 수정한 뒤에는 Vite 개발 서버를 다시 실행합니다. Vercel 배포에서는 프로젝트 설정의 Environment Variables에 같은 변수를 등록합니다. `VITE_` 변수는 브라우저에 전달되므로 비밀 값은 넣지 않습니다.
+| 변수 | 쓰는 곳 | 설명 |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | 브라우저 | API 기본 주소. 끝에 `/api`를 붙이지 않습니다. 로컬 프록시를 쓰면 비웁니다. |
+| `DEV_API_PROXY_TARGET` | 로컬 개발 서버 | `/api` 요청을 넘길 백엔드 주소. 운영 빌드에는 쓰이지 않습니다. |
+
+환경 변수를 수정한 뒤에는 Vite 개발 서버를 다시 실행합니다. Vercel 배포는 프록시 없이 브라우저가 API를 직접 호출하므로, 프로젝트 설정의 Environment Variables에 `VITE_API_BASE_URL`(HTTPS API 주소, 예: `https://api.umc-dopamine-a.p-e.kr`)을 등록합니다. 로그인 쿠키가 다른 도메인으로 오가므로 인증 요청은 `credentials: 'include'`로 보냅니다(`shared/api/authFetch`). `VITE_` 변수는 브라우저에 전달되므로 비밀 값은 넣지 않습니다. 실제 서버 주소는 저장소에 올리지 않는 `.env.local`에만 적습니다.
 
 ### 4. 의존성 설치
 

@@ -7,6 +7,7 @@ import { BoardPage } from './pages/category/BoardPage'
 import { CategoryPage } from './pages/category/CategoryPage'
 import { HomePage } from './pages/home/HomePage'
 import { SearchPage } from './pages/search/SearchPage'
+import { ShortsPage } from './pages/shorts/ShortsPage'
 import { AppFrame } from './shared/components/AppFrame'
 import { StatusBar } from './shared/components/StatusBar'
 import { TopBar } from './shared/components/TopBar'
@@ -42,6 +43,7 @@ function App({ request }: { request?: typeof fetch }) {
     if (boardCategoryId !== null) {
       return <BoardPage categoryId={boardCategoryId} request={request} />
     }
+    if (pathname === '/shorts') return <ShortsPage request={request} />
     if (isSearch) {
       return (
         <SearchPage

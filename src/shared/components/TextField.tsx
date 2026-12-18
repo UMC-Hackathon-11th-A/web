@@ -7,6 +7,8 @@ import { cn } from '../utils/cn'
 
 interface TextFieldProps extends ComponentPropsWithoutRef<'input'> {
   label: string
+  /** 로그인처럼 라벨을 화면에 보이지 않는 곳에서 켠다. 스크린 리더에는 계속 읽힌다. */
+  hideLabel?: boolean
   hint?: string
   state?: 'default' | 'error' | 'success'
   leading?: ReactNode
@@ -26,6 +28,7 @@ const HINT_STATE_CLASS = {
 
 export function TextField({
   label,
+  hideLabel = false,
   hint,
   state = 'default',
   leading,
@@ -44,7 +47,10 @@ export function TextField({
 
   return (
     <div className={cn('grid gap-2 text-left text-ui-text', className)}>
-      <label className="text-[14px] font-semibold" htmlFor={inputId}>
+      <label
+        className={cn('text-[14px] font-semibold', hideLabel && 'sr-only')}
+        htmlFor={inputId}
+      >
         {label}
       </label>
       <div

@@ -1,4 +1,5 @@
 import { readTrialSort } from '../../features/court/types/trial'
+import { LoginPage } from '../../pages/auth/LoginPage'
 import { BoardPage } from '../../pages/category/BoardPage'
 import { CategoryPage } from '../../pages/category/CategoryPage'
 import { HomePage } from '../../pages/home/HomePage'
@@ -30,6 +31,8 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
           request={request}
         />
       )
+    case 'login':
+      return <LoginPage request={request} />
     case 'missing':
       return (
         <div className="grid gap-2 py-6">

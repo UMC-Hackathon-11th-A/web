@@ -1,0 +1,36 @@
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  width: 100%;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: white;
+  background: var(--ui-primary);
+  font-weight: 700;
+}
+.ui-button[data-size='medium'] {
+  min-height: 40px;
+  width: auto;
+  min-width: 120px;
+  font-size: 14px;
+}
+.ui-button[data-variant='secondary'] {
+  background: var(--ui-soft);
+  color: var(--ui-text);
+}
+.ui-button[data-variant='ghost'] {
+  background: transparent;
+  color: var(--ui-text);
+  border-color: var(--ui-border);
+}
+.ui-button:disabled {
+  background: var(--ui-soft);
+  color: var(--ui-disabled);
+}
+.ui-button[data-variant='ghost']:disabled {
+  background: transparent;
+}

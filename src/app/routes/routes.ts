@@ -24,6 +24,7 @@ export type AppRoute =
   | { name: 'home' }
   | { name: 'categories' }
   | { name: 'board'; categoryId: number }
+  | { name: 'trialDetail'; trialId: number }
   | { name: 'shorts' }
   | { name: 'my' }
   | { name: 'myActivity'; activity: MyActivity }
@@ -42,10 +43,12 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   const path = pathname.replace(/\/$/, '') || '/'
   const params = new URLSearchParams(search)
   const boardMatch = /^\/categories\/(\d+)$/.exec(path)
+  const trialMatch = /^\/trials\/([1-9]\d*)$/.exec(path)
 
   if (path === '/' || path === '/home') return { name: 'home' }
   if (path === '/categories') return { name: 'categories' }
   if (boardMatch) return { name: 'board', categoryId: Number(boardMatch[1]) }
+  if (trialMatch) return { name: 'trialDetail', trialId: Number(trialMatch[1]) }
   if (path === '/shorts') return { name: 'shorts' }
   if (path === TAB_ROUTES.my) return { name: 'my' }
   if (path === MY_ROUTES.trials) return { name: 'myActivity', activity: 'trials' }
@@ -71,7 +74,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
 /** 화면이 속한 상단 탭. 검색처럼 어느 탭에도 속하지 않으면 undefined (Figma Top nav Active=None). */
 export function getActiveTab(route: AppRoute): TopNavTab | undefined {
   if (route.name === 'search') return undefined
-  if (route.name === 'board') return 'categories'
+  if (route.name === 'board' || route.name === 'trialDetail') return 'categories'
   if (route.name === 'categories') return 'categories'
   if (route.name === 'shorts') return 'shorts'
   if (

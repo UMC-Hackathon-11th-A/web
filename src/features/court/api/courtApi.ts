@@ -1,10 +1,9 @@
+import { apiUrl } from '../../../shared/api/apiUrl'
 import type { Category, TrialPage, TrialSort } from '../types'
 
 export type ApiResult<T> =
   | { status: 'loaded'; data: T }
   | { status: 'unauthorized' | 'notFound' | 'failed' }
-
-const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 
 async function getData<T>(
   path: string,
@@ -12,7 +11,7 @@ async function getData<T>(
   request: typeof fetch,
   isValid: (data: unknown) => boolean,
 ): Promise<ApiResult<T>> {
-  const response = await request(apiBase + path, { signal })
+  const response = await request(apiUrl(path), { signal })
 
   if (response.status === 401) return { status: 'unauthorized' }
   if (response.status === 404) return { status: 'notFound' }

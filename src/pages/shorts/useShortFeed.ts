@@ -5,14 +5,12 @@ interface FeedState {
   trials: ShortTrial[]
   index: number
   nextCursor: string | null
-  direction: 'previous' | 'next' | null
 }
 
 const EMPTY_FEED: FeedState = {
   trials: [],
   index: 0,
   nextCursor: null,
-  direction: null,
 }
 
 export function useShortFeed(request: typeof fetch) {
@@ -69,23 +67,20 @@ export function useShortFeed(request: typeof fetch) {
     setFeed((current) => ({
       ...current,
       index: Math.max(0, current.index - 1),
-      direction: 'previous',
     }))
   }
 
-  async function next() {
-    if (pendingPage.current) return
+  function next() {
     setMessage('')
-    if (feed.index < feed.trials.length - 1) {
-      setFeed((current) => ({
-        ...current,
-        index: Math.min(current.index + 1, current.trials.length - 1),
-        direction: 'next',
-      }))
-      return
-    }
+    setFeed((current) => ({
+      ...current,
+      index: Math.min(current.index + 1, current.trials.length - 1),
+    }))
+  }
 
-    if (!feed.nextCursor) return
+  async function loadNext() {
+    if (pendingPage.current || !feed.nextCursor) return false
+    setMessage('')
 
     const controller = new AbortController()
     pendingPage.current = controller
@@ -107,17 +102,18 @@ export function useShortFeed(request: typeof fetch) {
         cursor = page.nextCursor
       }
 
-      if (controller.signal.aborted) return
-      setFeed({
-        trials: [...feed.trials, ...added],
-        index: added.length ? feed.trials.length : feed.index,
+      if (controller.signal.aborted) return false
+      setFeed((current) => ({
+        ...current,
+        trials: [...current.trials, ...added],
         nextCursor: cursor && !seenCursors.has(cursor) ? cursor : null,
-        direction: added.length ? 'next' : feed.direction,
-      })
+      }))
+      return added.length > 0
     } catch (error) {
       if (!controller.signal.aborted) {
         setMessage(shortErrorMessage(error, '다음 재판을 불러오지 못했어요.'))
       }
+      return false
     } finally {
       if (pendingPage.current === controller) {
         pendingPage.current = null
@@ -126,5 +122,5 @@ export function useShortFeed(request: typeof fetch) {
     }
   }
 
-  return { ...feed, loading, paging, message, previous, next, reload }
+  return { ...feed, loading, paging, message, previous, next, loadNext, reload }
 }

@@ -1,10 +1,12 @@
 import './ShortsPage.css'
 
-import { useRef, type PointerEvent, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
 import { ShortTrialCard, type ShortsOpinionContext } from './ShortTrialCard'
+import type { ShortTrial } from './shortsApi'
+import { useShortCarousel } from './useShortCarousel'
 import { useShortFeed } from './useShortFeed'
 
 interface ShortsPageProps {
@@ -12,78 +14,60 @@ interface ShortsPageProps {
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
 }
 
+function Neighbor({
+  side,
+  trial,
+}: {
+  side: 'previous' | 'next'
+  trial?: ShortTrial
+}) {
+  return (
+    <div className="shorts-neighbor" data-side={side} aria-hidden="true">
+      {trial && (
+        <>
+          <strong>{trial.title}</strong>
+          <p>{trial.contentPreview}</p>
+        </>
+      )}
+    </div>
+  )
+}
+
 export function ShortsPage({
   request = fetch,
   renderOpinions,
 }: ShortsPageProps) {
   const feed = useShortFeed(request)
-  const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
   const active = feed.trials[feed.index]
   const previous = feed.trials[feed.index - 1]
   const next = feed.trials[feed.index + 1]
-  const hasPrevious = feed.index > 0
-  const hasNext =
-    feed.index < feed.trials.length - 1 || Boolean(feed.nextCursor)
-
-  function handlePointerDown(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType !== 'touch' || !event.isPrimary) return
-    if ((event.target as Element).closest('button, a, dialog')) return
-    gesture.current = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-    }
-  }
-
-  function handlePointerUp(event: PointerEvent<HTMLElement>) {
-    const start = gesture.current
-    gesture.current = null
-    if (!start || start.id !== event.pointerId) return
-    const x = event.clientX - start.x
-    const y = event.clientY - start.y
-    if (Math.abs(x) < 45 || Math.abs(x) <= Math.abs(y)) return
-    if (x > 0) feed.previous()
-    else void feed.next()
-  }
+  const hasPrevious = Boolean(previous)
+  const hasNext = Boolean(next || feed.nextCursor)
+  const carousel = useShortCarousel({
+    activeId: active?.trialId,
+    hasPrevious,
+    hasNext,
+    nextIsLoaded: Boolean(next),
+    loadNext: feed.loadNext,
+    previous: feed.previous,
+    next: feed.next,
+  })
 
   return (
     <section
       className="shorts-page"
       aria-label="숏폼"
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => {
-        gesture.current = null
-      }}
+      ref={carousel.stageRef}
+      onPointerDown={carousel.handlePointerDown}
+      onPointerMove={carousel.handlePointerMove}
+      onPointerUp={carousel.handlePointerUp}
+      onPointerCancel={carousel.cancelGesture}
+      onLostPointerCapture={carousel.cancelGesture}
     >
-      {previous && (
-        <div
-          key={previous.trialId}
-          className="shorts-neighbor"
-          data-side="previous"
-          data-departing={feed.direction === 'next'}
-          aria-hidden="true"
-        >
-          {previous.title}
-        </div>
-      )}
-      {hasNext && (
-        <div
-          key={next?.trialId ?? 'next-page'}
-          className="shorts-neighbor"
-          data-side="next"
-          data-departing={feed.direction === 'previous'}
-          aria-hidden="true"
-        >
-          {next?.title}
-        </div>
-      )}
+      {previous && <Neighbor side="previous" trial={previous} />}
+      {hasNext && <Neighbor side="next" trial={next} />}
       {active ? (
-        <div
-          key={active.trialId}
-          className="shorts-active-card"
-          data-direction={feed.direction}
-        >
+        <div key={active.trialId} className="shorts-active-card">
           <ShortTrialCard
             trial={active}
             request={request}
@@ -110,7 +94,7 @@ export function ShortsPage({
           type="button"
           aria-label="이전 재판"
           disabled={feed.paging}
-          onClick={feed.previous}
+          onClick={() => void carousel.move('previous')}
         >
           <img className="ui-icon" src={previousIcon} alt="" />
         </button>
@@ -122,7 +106,7 @@ export function ShortsPage({
           aria-label="다음 재판"
           aria-busy={feed.paging}
           disabled={feed.paging}
-          onClick={() => void feed.next()}
+          onClick={() => void carousel.move('next')}
         >
           <img className="ui-icon" src={nextIcon} alt="" />
         </button>

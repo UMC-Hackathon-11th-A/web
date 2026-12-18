@@ -4,6 +4,8 @@
 }
 
 .shorts-page {
+  --shorts-card-gap: 12px;
+
   position: relative;
   display: flex;
   align-items: stretch;
@@ -26,7 +28,7 @@
 
 .shorts-neighbor {
   position: absolute;
-  inset-block: 42px 48px;
+  inset-block: 16px 22px;
   left: 24px;
   box-sizing: border-box;
   width: calc(100% - 48px);
@@ -35,15 +37,40 @@
   border-radius: 20px;
   background: white;
   pointer-events: none;
-  transform: translateX(var(--peek-offset));
+  transform: translate3d(
+      calc(var(--peek-offset) + var(--shorts-drag-x, 0px)),
+      calc((1 - var(--peek-progress)) * 10px),
+      calc((var(--peek-progress) - 1) * 48px)
+    )
+    rotateY(calc((1 - var(--peek-progress)) * var(--peek-angle)))
+    scale(calc(0.94 + 0.06 * var(--peek-progress)));
+}
+
+.shorts-neighbor strong {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--ui-strong);
+  font-size: 22px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.shorts-neighbor p {
+  color: var(--ui-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .shorts-neighbor[data-side='previous'] {
-  --peek-offset: calc(-100% - 12px);
+  --peek-offset: calc(-100% - var(--shorts-card-gap));
+  --peek-progress: var(--shorts-progress-previous, 0);
+  --peek-angle: 9deg;
 }
 
 .shorts-neighbor[data-side='next'] {
-  --peek-offset: calc(100% + 12px);
+  --peek-offset: calc(100% + var(--shorts-card-gap));
+  --peek-progress: var(--shorts-progress-next, 0);
+  --peek-angle: -9deg;
 }
 
 .shorts-active-card {
@@ -52,49 +79,28 @@
   display: flex;
   width: 100%;
   min-width: 0;
+  transform: translateX(var(--shorts-drag-x, 0px));
 }
 
-.shorts-active-card[data-direction='previous'] {
-  --enter-offset: -24%;
-  --enter-angle: 12deg;
+.shorts-page[data-dragging] {
+  user-select: none;
+  cursor: grabbing;
 }
 
-.shorts-active-card[data-direction='next'] {
-  --enter-offset: 24%;
-  --enter-angle: -12deg;
+.shorts-page[data-settling] .shorts-active-card,
+.shorts-page[data-settling] .shorts-neighbor {
+  transition: transform var(--shorts-slide-time)
+    cubic-bezier(0.22, 0.7, 0.23, 1);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .shorts-active-card[data-direction] {
-    animation: shorts-card-rise 340ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+@media (prefers-reduced-motion: reduce) {
+  .shorts-neighbor {
+    transform: translateX(calc(var(--peek-offset) + var(--shorts-drag-x, 0px)));
   }
 
-  .shorts-neighbor[data-departing='true'] {
-    animation: shorts-card-recede 340ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
-  }
-}
-
-@keyframes shorts-card-rise {
-  from {
-    opacity: 0.74;
-    transform: translate3d(var(--enter-offset), 12px, -120px)
-      rotateY(var(--enter-angle)) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotateY(0) scale(1);
-  }
-}
-
-@keyframes shorts-card-recede {
-  from {
-    opacity: 0.9;
-    transform: translate3d(calc(var(--peek-offset) * 0.28), 8px, -75px)
-      scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(var(--peek-offset));
+  .shorts-page[data-settling] .shorts-active-card,
+  .shorts-page[data-settling] .shorts-neighbor {
+    transition: none;
   }
 }
 
@@ -153,6 +159,7 @@
   min-height: 0;
   padding-block: 16px 18px;
   overflow-y: auto;
+  touch-action: pan-y;
   overscroll-behavior: contain;
   scrollbar-width: none;
   font-size: 14px;

@@ -1,5 +1,5 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
-import type { Category, TrialPage, TrialSort } from '../types'
+import type { Category, TrialPage, TrialSort } from '../types/trial'
 
 export type ApiResult<T> =
   | { status: 'loaded'; data: T }

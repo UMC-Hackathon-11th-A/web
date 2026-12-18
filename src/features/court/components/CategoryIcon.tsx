@@ -1,5 +1,3 @@
-import './CategoryIcon.css'
-
 import coffee from '../../../assets/ui/d5f7bc340c23aec5.svg'
 import heartHandshake from '../../../assets/ui/4cfd5ecfd0bfab74.svg'
 import volleyball from '../../../assets/ui/9734cdd8c5208e3d.svg'
@@ -19,9 +17,17 @@ export function CategoryIcon({ name }: { name: string }) {
   const icon = ICONS[name] ?? ICONS['자유']
 
   return (
-    <span className="category-icon" aria-hidden="true">
-      <span className="category-icon-glass">
-        <img src={icon.src} alt="" style={{ left: icon.offset }} />
+    <span
+      className="flex h-11 w-11 flex-none items-center justify-center rounded-[12px]"
+      aria-hidden="true"
+    >
+      <span className="relative h-10 w-10">
+        <img
+          className="absolute top-0 block max-w-none"
+          src={icon.src}
+          alt=""
+          style={{ left: icon.offset }}
+        />
       </span>
     </span>
   )

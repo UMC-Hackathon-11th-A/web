@@ -1,12 +1,9 @@
-import '../../features/court/court.css'
-import './SearchPage.css'
-
 import { useCallback, useState } from 'react'
 import { searchTrials } from '../../features/court/api/courtApi'
 import { TrialList } from '../../features/court/components/TrialList'
+import { TrialListHeader } from '../../features/court/components/TrialListHeader'
 import { useTrialPages } from '../../features/court/hooks/useTrialPages'
-import { TRIAL_SORT_OPTIONS, type TrialSort } from '../../features/court/types'
-import { Sort } from '../../shared/components/Sort'
+import type { TrialSort } from '../../features/court/types/trial'
 
 const countFormat = new Intl.NumberFormat('ko-KR')
 
@@ -18,7 +15,7 @@ interface SearchPageProps {
 
 /** P-111-2·3 검색. 검색어가 없으면 입력만 기다리고, 있으면 전체 재판에서 제목을 찾는다. */
 export function SearchPage({ keyword, initialSort, request }: SearchPageProps) {
-  if (!keyword) return <section className="search-page" aria-label="검색" />
+  if (!keyword) return <section className="pb-2" aria-label="검색" />
 
   return (
     <SearchResults
@@ -50,20 +47,18 @@ function SearchResults({ keyword, initialSort, request }: SearchPageProps) {
   const isEmpty = state.status === 'loaded' && state.trials.length === 0
 
   return (
-    <section className="search-page" aria-label="검색 결과">
+    <section className="pb-2" aria-label="검색 결과">
       {!isEmpty && (
-        <div className="trial-list-header">
-          <h2>
-            검색 결과{' '}
-            {state.status === 'loaded' &&
-              countFormat.format(state.totalElements) + '개'}
-          </h2>
-          <Sort
-            options={TRIAL_SORT_OPTIONS}
-            value={sort}
-            onChange={handleSortChange}
-          />
-        </div>
+        <TrialListHeader
+          title={
+            '검색 결과 ' +
+            (state.status === 'loaded'
+              ? countFormat.format(state.totalElements) + '개'
+              : '')
+          }
+          sort={sort}
+          onSortChange={handleSortChange}
+        />
       )}
       <TrialList
         state={state}
@@ -71,7 +66,10 @@ function SearchResults({ keyword, initialSort, request }: SearchPageProps) {
         onRetry={retry}
         onRetryMore={retryMore}
         empty={
-          <p role="status" className="search-page-empty">
+          <p
+            role="status"
+            className="m-0 grid min-h-[calc(100svh-160px)] place-items-center text-center text-[14px] leading-[22px] text-ui-subtle"
+          >
             &apos;{keyword}&apos; 검색 결과가 없어요
           </p>
         }

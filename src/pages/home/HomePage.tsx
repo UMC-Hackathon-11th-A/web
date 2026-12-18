@@ -1,10 +1,11 @@
-import './HomePage.css'
-
 import { useEffect, useState } from 'react'
-import { Button } from '../../shared/components/Button'
-import { SectionHeader } from '../../shared/components/SectionHeader'
 import { TrialCard } from '../../features/court/components/TrialCard'
-import { getHotTrials } from './hotTrials'
+import { getHotTrials } from '../../features/feed/api/hotTrials'
+import { SectionHeader } from '../../shared/components/SectionHeader'
+import {
+  RetryMessage,
+  StatusMessage,
+} from '../../shared/components/StatusMessage'
 
 type HomeFeed = Awaited<ReturnType<typeof getHotTrials>> | { status: 'loading' }
 
@@ -32,38 +33,27 @@ export function HomePage({ request }: { request?: typeof fetch }) {
   }
 
   return (
-    <section className="home-feed" aria-label="인기 게시물">
+    <section className="pt-6 pb-2.5" aria-label="인기 게시물">
       <SectionHeader>
-        <span className="home-feed-heading-mobile">인기 게시물</span>
-        <span className="home-feed-heading-wide">지금 뜨거운 재판</span>
+        <span className="min-[600px]:hidden">인기 게시물</span>
+        <span className="hidden min-[600px]:inline">지금 뜨거운 재판</span>
       </SectionHeader>
       {feed.status === 'loading' && (
-        <p role="status" className="home-feed-status">
-          인기 게시물을 불러오는 중이에요.
-        </p>
+        <StatusMessage>인기 게시물을 불러오는 중이에요.</StatusMessage>
       )}
       {feed.status === 'unauthorized' && (
-        <p role="status" className="home-feed-status">
-          인기 게시물을 보려면 로그인해 주세요.
-        </p>
+        <StatusMessage>인기 게시물을 보려면 로그인해 주세요.</StatusMessage>
       )}
       {feed.status === 'failed' && (
-        <div className="home-feed-error">
-          <p role="status" className="home-feed-status">
-            인기 게시물을 불러오지 못했어요.
-          </p>
-          <Button variant="secondary" size="medium" onClick={handleRetry}>
-            다시 시도
-          </Button>
-        </div>
+        <RetryMessage onRetry={handleRetry}>
+          인기 게시물을 불러오지 못했어요.
+        </RetryMessage>
       )}
       {feed.status === 'loaded' &&
         (feed.trials.length === 0 ? (
-          <p role="status" className="home-feed-status">
-            아직 인기 게시물이 없어요.
-          </p>
+          <StatusMessage>아직 인기 게시물이 없어요.</StatusMessage>
         ) : (
-          <ul className="home-feed-list">
+          <ul className="m-0 mt-4 grid list-none gap-2 p-0">
             {feed.trials.map((trial) => (
               <li key={trial.trialId}>
                 <TrialCard trial={trial} />

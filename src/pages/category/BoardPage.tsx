@@ -1,15 +1,13 @@
-import '../../features/court/court.css'
-import './BoardPage.css'
-
 import { useCallback, useEffect, useState } from 'react'
 import {
   getCategories,
   getCategoryTrials,
 } from '../../features/court/api/courtApi'
+import { StatusMessage } from '../../shared/components/StatusMessage'
 import { TrialList } from '../../features/court/components/TrialList'
+import { TrialListHeader } from '../../features/court/components/TrialListHeader'
 import { useTrialPages } from '../../features/court/hooks/useTrialPages'
-import { TRIAL_SORT_OPTIONS, type TrialSort } from '../../features/court/types'
-import { Sort } from '../../shared/components/Sort'
+import type { TrialSort } from '../../features/court/types/trial'
 
 interface BoardPageProps {
   categoryId: number
@@ -46,11 +44,8 @@ export function BoardPage({ categoryId, request }: BoardPageProps) {
   const { state, sentinelRef, retry, retryMore } = useTrialPages(loadPage)
 
   return (
-    <section className="board-page" aria-label={categoryName || '게시판'}>
-      <div className="trial-list-header">
-        <h2>{categoryName}</h2>
-        <Sort options={TRIAL_SORT_OPTIONS} value={sort} onChange={setSort} />
-      </div>
+    <section className="pb-2" aria-label={categoryName || '게시판'}>
+      <TrialListHeader title={categoryName} sort={sort} onSortChange={setSort} />
       <TrialList
         state={state}
         sentinelRef={sentinelRef}
@@ -58,11 +53,7 @@ export function BoardPage({ categoryId, request }: BoardPageProps) {
         onRetryMore={retryMore}
         showCategory={false}
         notFound="없는 카테고리예요."
-        empty={
-          <p role="status" className="court-status">
-            아직 올라온 재판이 없어요.
-          </p>
-        }
+        empty={<StatusMessage>아직 올라온 재판이 없어요.</StatusMessage>}
       />
     </section>
   )

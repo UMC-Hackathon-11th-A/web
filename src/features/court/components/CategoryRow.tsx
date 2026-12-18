@@ -1,7 +1,5 @@
-import './CategoryRow.css'
-
 import chevronRight from '../../../assets/ui/2348f6997237141d.svg'
-import type { Category } from '../types'
+import type { Category } from '../types/trial'
 import { CategoryIcon } from './CategoryIcon'
 
 const countFormat = new Intl.NumberFormat('ko-KR')
@@ -16,13 +14,20 @@ export function CategoryRow({ category }: { category: Category }) {
     .join(' · ')
 
   return (
-    <a className="category-row" href={'/categories/' + category.categoryId}>
+    <a
+      className="group flex items-center gap-3 border-b border-ui-soft py-3 text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary"
+      href={'/categories/' + category.categoryId}
+    >
       <CategoryIcon name={category.name} />
-      <span className="category-row-text">
-        <strong>{category.name}</strong>
-        <span>{summary}</span>
+      <span className="flex min-w-0 flex-[1_0_0] flex-col gap-1">
+        <strong className="truncate text-[16px] leading-[24px] font-bold text-ui-strong group-hover:text-ui-primary-dark">
+          {category.name}
+        </strong>
+        <span className="truncate text-[12px] leading-[18px] font-medium text-ui-subtle">
+          {summary}
+        </span>
       </span>
-      <img className="ui-icon" src={chevronRight} alt="" />
+      <img className="block flex-none" src={chevronRight} alt="" />
     </a>
   )
 }

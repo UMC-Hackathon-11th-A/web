@@ -26,7 +26,7 @@ function slideDistance(stage: HTMLElement) {
     getComputedStyle(stage).getPropertyValue('--shorts-card-gap'),
   )
   return (
-    (stage.querySelector('.shorts-active-card')?.clientWidth ??
+    (stage.querySelector('[data-active-card]')?.clientWidth ??
       stage.clientWidth) + gap
   )
 }
@@ -100,7 +100,7 @@ export function useShortCarousel(options: CarouselOptions) {
     function handleEnd(event: TransitionEvent) {
       if (
         event.propertyName === 'transform' &&
-        event.target === stage.querySelector('.shorts-active-card')
+        event.target === stage.querySelector('[data-active-card]')
       )
         finish()
     }

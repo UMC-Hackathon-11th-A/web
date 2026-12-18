@@ -1,27 +1,31 @@
 import { useState, type ReactNode } from 'react'
-import { Button } from '../shared/components/Button'
-import { Checkbox } from '../shared/components/Checkbox'
-import { Chip } from '../shared/components/Chip'
-import { CommentInput } from '../shared/components/CommentInput'
-import { CommentItem } from '../shared/components/CommentItem'
-import { MenuRow } from '../shared/components/MenuRow'
-import { ReplyToggle } from '../shared/components/ReplyToggle'
-import { ResultBar } from '../shared/components/ResultBar'
-import { SearchBox } from '../shared/components/SearchBox'
-import { SectionHeader } from '../shared/components/SectionHeader'
-import { ShortformAction } from '../shared/components/ShortformAction'
-import { SideMark } from '../shared/components/SideMark'
-import { Sort } from '../shared/components/Sort'
-import { StatusBar } from '../shared/components/StatusBar'
-import { TextArea } from '../shared/components/TextArea'
-import { TextField } from '../shared/components/TextField'
-import { TitleBadge } from '../shared/components/TitleBadge'
-import { TopBar } from '../shared/components/TopBar'
-import { TopNav, type TopNavTab } from '../shared/components/TopNav'
-import { VoteOption } from '../shared/components/VoteOption'
-import { VotePanel } from '../shared/components/VotePanel'
-import { VsVote } from '../shared/components/VsVote'
-import './ComponentPreview.css'
+import { Button } from '../../shared/components/Button'
+import { Checkbox } from '../../shared/components/Checkbox'
+import { Chip } from '../../shared/components/Chip'
+import { CommentInput } from '../../shared/components/CommentInput'
+import { CommentItem } from '../../shared/components/CommentItem'
+import { MenuRow } from '../../shared/components/MenuRow'
+import { ReplyToggle } from '../../shared/components/ReplyToggle'
+import { ResultBar } from '../../shared/components/ResultBar'
+import { SearchBox } from '../../shared/components/SearchBox'
+import { SectionHeader } from '../../shared/components/SectionHeader'
+import { ShortformAction } from '../../shared/components/ShortformAction'
+import { SideMark } from '../../shared/components/SideMark'
+import { Sort } from '../../shared/components/Sort'
+import { StatusBar } from '../../shared/components/StatusBar'
+import { TextArea } from '../../shared/components/TextArea'
+import { TextField } from '../../shared/components/TextField'
+import { TitleBadge } from '../../shared/components/TitleBadge'
+import { TopBar } from '../../shared/components/TopBar'
+import { TopNav, type TopNavTab } from '../../shared/components/TopNav'
+import { VoteOption } from '../../shared/components/VoteOption'
+import { VotePanel } from '../../shared/components/VotePanel'
+import { VsVote } from '../../shared/components/VsVote'
+
+const STATUS_CLASS = 'text-[13px] text-ui-muted wrap-anywhere'
+const INLINE_CLASS = 'flex flex-wrap items-center gap-2'
+const GROUP_WIDTH_CLASS =
+  'mx-auto box-border w-[min(100%,1160px)] px-[clamp(16px,4vw,44px)]'
 
 const SORT_OPTIONS = [
   { value: 'recommended', label: '추천순' },
@@ -40,9 +44,11 @@ const SHORTS_OPTIONS = [
 
 function Sample({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <section className="preview-sample">
-      <h3>{name}</h3>
-      <div className="preview-sample-content">{children}</div>
+    <section className="min-w-0 rounded-[14px] border border-ui-border bg-white p-[clamp(12px,2vw,18px)]">
+      <h3 className="m-0 mb-3.5 text-[14px] font-[720] text-ui-primary-dark">
+        {name}
+      </h3>
+      <div className="grid min-w-0 content-start gap-2.5">{children}</div>
     </section>
   )
 }
@@ -56,7 +62,7 @@ function NavigationSamples() {
   return (
     <>
       <Sample name="상단 바 · 내비게이션">
-        <div className="preview-frame">
+        <div className="min-w-0 overflow-hidden rounded-[10px] border border-ui-border">
           <StatusBar />
           <TopBar onWrite={() => setTab('categories')}>
             <SearchBox
@@ -67,8 +73,8 @@ function NavigationSamples() {
           </TopBar>
           <TopNav active={tab} onChange={setTab} />
         </div>
-        {searchResult && <p role="status">검색어 {searchResult}</p>}
-        <div className="preview-frame">
+        {searchResult && <p role="status" className={STATUS_CLASS}>검색어 {searchResult}</p>}
+        <div className="min-w-0 overflow-hidden rounded-[10px] border border-ui-border">
           <TopBar
             variant="back"
             title="재판 상세"
@@ -83,7 +89,7 @@ function NavigationSamples() {
       </Sample>
       <Sample name="구역 제목 · 정렬 · 메뉴">
         <SectionHeader>지금 뜨거운 재판</SectionHeader>
-        <div className="preview-inline">
+        <div className={INLINE_CLASS}>
           <Sort options={SORT_OPTIONS} value={sort} onChange={setSort} />
           <Sort
             options={SORT_OPTIONS}
@@ -93,7 +99,7 @@ function NavigationSamples() {
             label="정렬 선택"
           />
         </div>
-        <div className="preview-frame">
+        <div className="min-w-0 overflow-hidden rounded-[10px] border border-ui-border">
           <MenuRow value="8" onClick={() => setTab('my')}>
             내가 쓴 재판
           </MenuRow>
@@ -113,7 +119,7 @@ function InputSamples() {
   return (
     <>
       <Sample name="버튼 · 칩 · 체크박스">
-        <div className="preview-inline">
+        <div className={INLINE_CLASS}>
           <Button size="medium">등록</Button>
           <Button size="medium" variant="secondary">
             중복 확인
@@ -125,7 +131,7 @@ function InputSamples() {
             등록 불가
           </Button>
         </div>
-        <div className="preview-inline">
+        <div className={INLINE_CLASS}>
           {['전체', 'A', 'B'].map((label, index) => (
             <Chip
               key={label}
@@ -223,7 +229,7 @@ function VotingSamples() {
             숏폼 예시 초기화
           </Button>
         )}
-        <div className="preview-inline">
+        <div className={INLINE_CLASS}>
           <ShortformAction
             label="의견 보기"
             count={128}
@@ -296,7 +302,7 @@ function OpinionSamples() {
             setComment('')
           }}
         />
-        {sentComment && <p role="status">등록한 의견 · {sentComment}</p>}
+        {sentComment && <p role="status" className={STATUS_CLASS}>등록한 의견 · {sentComment}</p>}
         <CommentInput
           value=""
           onChange={setComment}
@@ -311,40 +317,69 @@ function OpinionSamples() {
 
 export function ComponentPreview() {
   return (
-    <main className="component-preview">
-      <header className="preview-header">
-        <p>도파민 재판소</p>
-        <h1>공용 컴포넌트</h1>
-        <nav aria-label="컴포넌트 모음">
-          <a href="#preview-base">기본 · 입력</a>
-          <a href="#preview-navigation">탐색</a>
-          <a href="#preview-votes">투표</a>
-          <a href="#preview-opinions">의견</a>
-          <a href="/components/frame">반응형 앱 프레임</a>
+    <main className="component-preview min-w-0 flex-1 bg-[#f5f8f7] text-left font-app text-[15px]/[1.5] tracking-[0] text-ui-text scheme-light">
+      <header
+        className={`${GROUP_WIDTH_CLASS} border-b border-ui-border pt-[clamp(28px,6vw,60px)] pb-7`}
+      >
+        <p className="text-[14px] font-bold text-ui-primary-dark">
+          도파민 재판소
+        </p>
+        <h1 className="mt-1 mb-[18px] font-app text-[clamp(28px,5vw,46px)]/[1.14] font-[750] tracking-[-0.05em] text-ui-strong">
+          공용 컴포넌트
+        </h1>
+        <nav className="flex flex-wrap gap-2" aria-label="컴포넌트 모음">
+          <a
+            className="rounded-[20px] border border-ui-border bg-white px-3 py-[5px] text-[13px] font-[650] text-ui-primary-dark no-underline hover:border-ui-primary"
+            href="#preview-base"
+          >기본 · 입력</a>
+          <a
+            className="rounded-[20px] border border-ui-border bg-white px-3 py-[5px] text-[13px] font-[650] text-ui-primary-dark no-underline hover:border-ui-primary"
+            href="#preview-navigation"
+          >탐색</a>
+          <a
+            className="rounded-[20px] border border-ui-border bg-white px-3 py-[5px] text-[13px] font-[650] text-ui-primary-dark no-underline hover:border-ui-primary"
+            href="#preview-votes"
+          >투표</a>
+          <a
+            className="rounded-[20px] border border-ui-border bg-white px-3 py-[5px] text-[13px] font-[650] text-ui-primary-dark no-underline hover:border-ui-primary"
+            href="#preview-opinions"
+          >의견</a>
+          <a
+            className="rounded-[20px] border border-ui-border bg-white px-3 py-[5px] text-[13px] font-[650] text-ui-primary-dark no-underline hover:border-ui-primary"
+            href="/components/frame"
+          >반응형 앱 프레임</a>
         </nav>
       </header>
-      <div className="preview-groups">
-        <section id="preview-base">
-          <h2>기본 · 입력</h2>
-          <div className="preview-grid">
+      <div className={`${GROUP_WIDTH_CLASS} grid gap-[30px] pt-6 pb-10`}>
+        <section id="preview-base" className="min-w-0 scroll-mt-3">
+          <h2 className="mb-3 font-app text-[21px]/[1.5] font-[720] text-ui-strong">
+            기본 · 입력
+          </h2>
+          <div className="grid grid-cols-1 items-stretch gap-3 min-[721px]:grid-cols-2">
             <InputSamples />
           </div>
         </section>
-        <section id="preview-navigation">
-          <h2>탐색</h2>
-          <div className="preview-grid">
+        <section id="preview-navigation" className="min-w-0 scroll-mt-3">
+          <h2 className="mb-3 font-app text-[21px]/[1.5] font-[720] text-ui-strong">
+            탐색
+          </h2>
+          <div className="grid grid-cols-1 items-stretch gap-3 min-[721px]:grid-cols-2">
             <NavigationSamples />
           </div>
         </section>
-        <section id="preview-votes">
-          <h2>투표</h2>
-          <div className="preview-grid">
+        <section id="preview-votes" className="min-w-0 scroll-mt-3">
+          <h2 className="mb-3 font-app text-[21px]/[1.5] font-[720] text-ui-strong">
+            투표
+          </h2>
+          <div className="grid grid-cols-1 items-stretch gap-3 min-[721px]:grid-cols-3">
             <VotingSamples />
           </div>
         </section>
-        <section id="preview-opinions">
-          <h2>의견</h2>
-          <div className="preview-grid">
+        <section id="preview-opinions" className="min-w-0 scroll-mt-3">
+          <h2 className="mb-3 font-app text-[21px]/[1.5] font-[720] text-ui-strong">
+            의견
+          </h2>
+          <div className="grid grid-cols-1 items-stretch gap-3 min-[721px]:grid-cols-2">
             <OpinionSamples />
           </div>
         </section>

@@ -1,9 +1,6 @@
-import '../court.css'
-import './TrialList.css'
-
 import type { ReactNode, RefObject } from 'react'
-import { Button } from '../../../shared/components/Button'
 import type { TrialPagesState } from '../hooks/useTrialPages'
+import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMessage'
 import { TrialCard } from './TrialCard'
 
 interface TrialListProps {
@@ -27,43 +24,24 @@ export function TrialList({
   showCategory = true,
 }: TrialListProps) {
   if (state.status === 'loading') {
-    return (
-      <p role="status" className="court-status">
-        재판을 불러오는 중이에요.
-      </p>
-    )
+    return <StatusMessage>재판을 불러오는 중이에요.</StatusMessage>
   }
   if (state.status === 'unauthorized') {
-    return (
-      <p role="status" className="court-status">
-        재판을 보려면 로그인해 주세요.
-      </p>
-    )
+    return <StatusMessage>재판을 보려면 로그인해 주세요.</StatusMessage>
   }
   if (state.status === 'notFound') {
-    return (
-      <p role="status" className="court-status">
-        {notFound}
-      </p>
-    )
+    return <StatusMessage>{notFound}</StatusMessage>
   }
   if (state.status !== 'loaded') {
     return (
-      <div className="court-error">
-        <p role="status" className="court-status">
-          재판을 불러오지 못했어요.
-        </p>
-        <Button variant="secondary" size="medium" onClick={onRetry}>
-          다시 시도
-        </Button>
-      </div>
+      <RetryMessage onRetry={onRetry}>재판을 불러오지 못했어요.</RetryMessage>
     )
   }
   if (state.trials.length === 0) return empty
 
   return (
     <>
-      <ul className="trial-list">
+      <ul className="m-0 list-none p-0">
         {state.trials.map((trial) => (
           <li key={trial.trialId}>
             <TrialCard trial={trial} showCategory={showCategory} />
@@ -71,21 +49,14 @@ export function TrialList({
         ))}
       </ul>
       {state.isLoadingMore && (
-        <p role="status" className="court-status">
-          더 불러오는 중이에요.
-        </p>
+        <StatusMessage>더 불러오는 중이에요.</StatusMessage>
       )}
       {state.hasMoreError && (
-        <div className="court-error">
-          <p role="status" className="court-status">
-            다음 재판을 불러오지 못했어요.
-          </p>
-          <Button variant="secondary" size="medium" onClick={onRetryMore}>
-            다시 시도
-          </Button>
-        </div>
+        <RetryMessage onRetry={onRetryMore}>
+          다음 재판을 불러오지 못했어요.
+        </RetryMessage>
       )}
-      <div ref={sentinelRef} className="trial-list-sentinel" />
+      <div ref={sentinelRef} className="h-px" />
     </>
   )
 }

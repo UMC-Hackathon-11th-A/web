@@ -1,11 +1,11 @@
-import '../../features/court/court.css'
-import './CategoryPage.css'
-
 import { useEffect, useState } from 'react'
 import { getCategories, type ApiResult } from '../../features/court/api/courtApi'
 import { CategoryRow } from '../../features/court/components/CategoryRow'
-import type { Category } from '../../features/court/types'
-import { Button } from '../../shared/components/Button'
+import {
+  RetryMessage,
+  StatusMessage,
+} from '../../shared/components/StatusMessage'
+import type { Category } from '../../features/court/types/trial'
 
 type CategoryState = ApiResult<Category[]> | { status: 'loading' }
 
@@ -34,29 +34,20 @@ export function CategoryPage({ request }: { request?: typeof fetch }) {
   }
 
   return (
-    <section className="category-page" aria-label="카테고리">
+    <section className="py-2" aria-label="카테고리">
       {state.status === 'loading' && (
-        <p role="status" className="court-status">
-          카테고리를 불러오는 중이에요.
-        </p>
+        <StatusMessage>카테고리를 불러오는 중이에요.</StatusMessage>
       )}
       {state.status === 'unauthorized' && (
-        <p role="status" className="court-status">
-          카테고리를 보려면 로그인해 주세요.
-        </p>
+        <StatusMessage>카테고리를 보려면 로그인해 주세요.</StatusMessage>
       )}
       {(state.status === 'failed' || state.status === 'notFound') && (
-        <div className="court-error">
-          <p role="status" className="court-status">
-            카테고리를 불러오지 못했어요.
-          </p>
-          <Button variant="secondary" size="medium" onClick={handleRetry}>
-            다시 시도
-          </Button>
-        </div>
+        <RetryMessage onRetry={handleRetry}>
+          카테고리를 불러오지 못했어요.
+        </RetryMessage>
       )}
       {state.status === 'loaded' && (
-        <ul className="category-page-list">
+        <ul className="m-0 list-none p-0">
           {state.data.map((category) => (
             <li key={category.categoryId}>
               <CategoryRow category={category} />

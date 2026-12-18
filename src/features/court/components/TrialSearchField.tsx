@@ -1,5 +1,3 @@
-import './TrialSearchField.css'
-
 import { useState } from 'react'
 import { SearchBox } from '../../../shared/components/SearchBox'
 
@@ -14,13 +12,14 @@ export function TrialSearchField({ initialKeyword }: { initialKeyword: string })
   }
 
   return (
-    <div className="trial-search-field">
+    <div className="min-w-0 flex-1">
       <SearchBox
         value={value}
         onChange={setValue}
         onSearch={handleSearch}
         placeholder="검색어를 입력하세요"
         autoFocus={!initialKeyword}
+        variant="topBar"
       />
     </div>
   )

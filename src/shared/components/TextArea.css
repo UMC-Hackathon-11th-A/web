@@ -1,0 +1,37 @@
+.ui-text-area {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  color: var(--ui-text);
+}
+.ui-text-area label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ui-text-area textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 140px;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-field);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.ui-text-area textarea:focus {
+  outline: 1px solid var(--ui-primary);
+  border-color: var(--ui-primary);
+  background: white;
+}
+.ui-text-area textarea[aria-invalid='true'] {
+  border-color: var(--ui-danger);
+}
+.ui-text-area textarea::placeholder {
+  color: var(--ui-subtle);
+}
+.ui-text-area small {
+  font-size: 12px;
+  color: var(--ui-muted);
+}

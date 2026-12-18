@@ -1,0 +1,61 @@
+.ui-vs-vote {
+  position: relative;
+  display: grid;
+  min-height: 104px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ui-vs-vote-choice {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 18px;
+  border: 0;
+  background: var(--ui-soft);
+  color: var(--ui-strong);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ui-vs-vote-choice + .ui-vs-vote-choice {
+  border-left: 1px solid var(--ui-outline);
+}
+.ui-vs-vote-choice[data-selected='true'] {
+  background: var(--ui-blue);
+  color: white;
+}
+.ui-vs-vote-choice[data-side='1'][data-selected='true'] {
+  background: var(--ui-danger);
+}
+button.ui-vs-vote-choice {
+  cursor: pointer;
+}
+button.ui-vs-vote-choice:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.ui-vs-vote-choice strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.ui-vs-vote-choice small {
+  font-size: 10px;
+}
+.ui-vs-vote-badge {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ui-strong);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}

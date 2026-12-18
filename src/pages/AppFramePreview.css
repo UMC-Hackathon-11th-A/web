@@ -1,0 +1,44 @@
+.app-frame-preview {
+  padding-block: 20px 24px;
+}
+
+.app-frame-preview ul {
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.app-frame-preview li {
+  padding-block: 16px;
+  border-block-end: 1px solid var(--ui-border);
+}
+
+.app-frame-preview h3 {
+  margin: 0 0 4px;
+  color: var(--ui-strong);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.app-frame-preview li p {
+  margin-block-end: 6px;
+  overflow: hidden;
+  color: var(--ui-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-frame-preview small,
+.app-frame-preview a {
+  font-size: 12px;
+}
+
+.app-frame-preview small {
+  color: var(--ui-muted);
+}
+
+.app-frame-preview a {
+  color: var(--ui-primary-dark);
+}

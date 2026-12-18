@@ -1,0 +1,15 @@
+.ui-vote-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ui-vote-panel-options {
+  display: grid;
+  gap: 8px;
+}
+.ui-vote-panel-count {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 12px;
+  text-align: right;
+}

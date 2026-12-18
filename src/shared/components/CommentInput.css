@@ -1,0 +1,27 @@
+.ui-comment-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: var(--ui-field);
+  color: var(--ui-text);
+}
+.ui-comment-input:focus-within {
+  border-color: var(--ui-primary);
+}
+.ui-comment-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.ui-comment-input input::placeholder {
+  color: var(--ui-subtle);
+}

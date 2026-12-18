@@ -1,0 +1,42 @@
+.ui-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ui-sort button {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ui-sort button[aria-pressed='true'] {
+  color: var(--ui-strong);
+  font-weight: 700;
+}
+.ui-sort button + button {
+  margin-left: 3px;
+}
+.ui-sort-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-text);
+}
+.ui-sort-select select {
+  appearance: none;
+  padding: 6px 24px 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ui-sort-select img {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}

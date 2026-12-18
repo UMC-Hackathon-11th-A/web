@@ -1,0 +1,21 @@
+:root {
+  --ui-primary: #0b9770;
+  --ui-primary-dark: #077057;
+  --ui-primary-pale: #edfbf5;
+  --ui-primary-tint: #9beacb;
+  --ui-strong: #13171f;
+  --ui-text: #222833;
+  --ui-muted: #4b5465;
+  --ui-subtle: #959dad;
+  --ui-disabled: #b1b8c6;
+  --ui-outline: #cdd2dc;
+  --ui-border: #e4e7ee;
+  --ui-soft: #f1f3f7;
+  --ui-field: #f8f9fb;
+  --ui-danger: #dc1e4a;
+  --ui-blue: #2b6eff;
+}
+.ui-icon {
+  display: block;
+  flex: none;
+}

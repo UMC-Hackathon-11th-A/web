@@ -24,7 +24,6 @@ export type AppRoute =
   | { name: 'categories' }
   | { name: 'board'; categoryId: number }
   | { name: 'shorts' }
-  | { name: 'write' }
   | { name: 'my' }
   | { name: 'myActivity'; activity: MyActivity }
   | { name: 'myTitles' }
@@ -32,6 +31,7 @@ export type AppRoute =
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
   | { name: 'signup' }
+  | { name: 'write' }
   | { name: 'settings' }
   | { name: 'missing' }
 
@@ -45,7 +45,6 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === '/categories') return { name: 'categories' }
   if (boardMatch) return { name: 'board', categoryId: Number(boardMatch[1]) }
   if (path === '/shorts') return { name: 'shorts' }
-  if (path === TRIAL_WRITE_PATH) return { name: 'write' }
   if (path === TAB_ROUTES.my) return { name: 'my' }
   if (path === MY_ROUTES.trials) return { name: 'myActivity', activity: 'trials' }
   if (path === MY_ROUTES.opinions) return { name: 'myActivity', activity: 'opinions' }
@@ -54,6 +53,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === MY_ROUTES.account) return { name: 'myAccount' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
+  if (path === TRIAL_WRITE_PATH) return { name: 'write' }
   if (path === MY_ROUTES.settings) return { name: 'settings' }
   if (path === '/search') {
     return {
@@ -67,7 +67,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
 
 /** 화면이 속한 상단 탭. 검색처럼 어느 탭에도 속하지 않으면 undefined (Figma Top nav Active=None). */
 export function getActiveTab(route: AppRoute): TopNavTab | undefined {
-  if (route.name === 'search' || route.name === 'write') return undefined
+  if (route.name === 'search') return undefined
   if (route.name === 'board') return 'categories'
   if (route.name === 'categories') return 'categories'
   if (route.name === 'shorts') return 'shorts'
@@ -81,7 +81,11 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
   return 'home'
 }
 
-/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인·회원가입이 해당한다. */
+/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인·회원가입·글쓰기가 해당한다. */
 export function hasOwnFrame(route: AppRoute) {
-  return route.name === 'login' || route.name === 'signup'
+  return (
+    route.name === 'login' ||
+    route.name === 'signup' ||
+    route.name === 'write'
+  )
 }

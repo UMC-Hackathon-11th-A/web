@@ -5,6 +5,7 @@ import { BoardPage } from '../../pages/category/BoardPage'
 import { CategoryPage } from '../../pages/category/CategoryPage'
 import { HomePage } from '../../pages/home/HomePage'
 import { SearchPage } from '../../pages/search/SearchPage'
+import { AppSettingsPage } from '../../pages/settings/AppSettingsPage'
 import { ShortsPage } from '../../pages/shorts/ShortsPage'
 import type { AppRoute } from './routes'
 
@@ -36,6 +37,8 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
       return <LoginPage request={request} />
     case 'signup':
       return <SignupPage request={request} />
+    case 'settings':
+      return <AppSettingsPage request={request} />
     case 'missing':
       return (
         <div className="grid gap-2 py-6">

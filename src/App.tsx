@@ -2,6 +2,7 @@ import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { AppRoutes } from './app/routes/AppRoutes'
 import { getActiveTab, parseRoute, TAB_ROUTES } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
+import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { StatusBar } from './shared/components/StatusBar'
 import { TopBar } from './shared/components/TopBar'
@@ -48,7 +49,8 @@ function App({ request }: { request?: typeof fetch }) {
         <TopNav active={getActiveTab(route)} onChange={handleTabChange} />
       }
     >
-      <AppRoutes route={route} request={request} />
+      {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
+      <AppRoutes route={route} request={request ?? authFetch} />
     </AppFrame>
   )
 }

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { MY_ROUTES } from '../../app/routes/routes'
+import { LogoutMenuRow } from '../../features/auth/components/LogoutMenuRow'
 import { getMyOverview } from '../../features/mypage/api/myApi'
 import { MyProfileSummary } from '../../features/mypage/components/MyProfileSummary'
 import { useMyData } from '../../features/mypage/hooks/useMyData'
@@ -39,6 +40,10 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
           ))}
         </section>
       ))}
+      <section className="mt-7" aria-label="기타">
+        <h2 className="m-0 mb-2 text-[12px]/[18px] font-bold text-ui-subtle">기타</h2>
+        <LogoutMenuRow request={request} />
+      </section>
     </section>
   )
 }

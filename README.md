@@ -43,13 +43,29 @@ git clone https://github.com/UMC-Hackathon-11th-A/web.git
 cd web
 ```
 
-### 3. 의존성 설치
+### 3. 환경 변수 설정
+
+예제 파일을 복사해 로컬 환경 변수 파일을 만듭니다.
+
+```bash
+cp .env.example .env.local
+```
+
+`.env.local`의 `VITE_API_BASE_URL`을 백엔드 API 기본 주소로 설정합니다. 로컬 백엔드를 실행하는 경우 기본값을 사용하고, 배포된 백엔드를 사용할 경우 해당 주소로 바꿉니다. 주소 끝에는 `/api`를 붙이지 않습니다.
+
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+환경 변수를 수정한 뒤에는 Vite 개발 서버를 다시 실행합니다. Vercel 배포에서는 프로젝트 설정의 Environment Variables에 같은 변수를 등록합니다. `VITE_` 변수는 브라우저에 전달되므로 비밀 값은 넣지 않습니다.
+
+### 4. 의존성 설치
 
 ```bash
 npm install
 ```
 
-### 4. 개발 서버 실행
+### 5. 개발 서버 실행
 
 ```bash
 npm run dev
@@ -57,13 +73,13 @@ npm run dev
 
 터미널에 표시되는 로컬 주소로 접속합니다.
 
-### 5. 프로덕션 빌드
+### 6. 프로덕션 빌드
 
 ```bash
 npm run build
 ```
 
-### 6. 코드 검사
+### 7. 코드 검사
 
 ```bash
 npm run lint

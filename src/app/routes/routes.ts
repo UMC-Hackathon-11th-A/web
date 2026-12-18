@@ -14,6 +14,7 @@ export type AppRoute =
   | { name: 'shorts' }
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
+  | { name: 'signup' }
   | { name: 'missing' }
 
 /** 주소를 화면 이름과 주소에 담긴 값으로 바꾼다. 새 화면은 여기에 추가한다. */
@@ -27,6 +28,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (boardMatch) return { name: 'board', categoryId: Number(boardMatch[1]) }
   if (path === '/shorts') return { name: 'shorts' }
   if (path === '/login') return { name: 'login' }
+  if (path === '/signup') return { name: 'signup' }
   if (path === '/search') {
     return {
       name: 'search',
@@ -46,7 +48,7 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
   return 'home'
 }
 
-/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인이 해당한다. */
+/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인·회원가입이 해당한다. */
 export function hasOwnFrame(route: AppRoute) {
-  return route.name === 'login'
+  return route.name === 'login' || route.name === 'signup'
 }

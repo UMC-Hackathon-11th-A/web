@@ -18,7 +18,7 @@ function App({ request }: { request?: typeof fetch }) {
   const isSearch = route.name === 'search'
   const appRequest = request ?? authFetch
 
-  // 로그인은 상단 바·탭 없이 화면이 직접 틀을 그린다.
+  // 로그인·회원가입은 상단 바·탭 없이 화면이 직접 틀을 그린다.
   if (hasOwnFrame(route)) {
     return <AppRoutes route={route} request={appRequest} />
   }

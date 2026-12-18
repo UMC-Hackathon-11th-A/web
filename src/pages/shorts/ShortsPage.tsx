@@ -9,6 +9,7 @@ import {
 } from '../../features/feed/components/ShortTrialCard'
 import { useShortCarousel } from '../../features/feed/hooks/useShortCarousel'
 import { useShortFeed } from '../../features/feed/hooks/useShortFeed'
+import { OpinionArea } from '../../features/opinion/components/OpinionArea'
 import { cn } from '../../shared/utils/cn'
 
 const ARROW_CLASS =
@@ -102,7 +103,9 @@ export function ShortsPage({
           <ShortTrialCard
             trial={active}
             request={request}
-            renderOpinions={renderOpinions}
+            renderOpinions={renderOpinions ?? ((context) => (
+              <OpinionArea {...context} request={request} />
+            ))}
           />
         </div>
       ) : (

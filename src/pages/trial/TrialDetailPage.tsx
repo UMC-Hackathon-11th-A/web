@@ -111,9 +111,9 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
         {voteError.includes('이미 투표') && <button type="button" className="justify-self-start" onClick={reload}>결과 다시 불러오기</button>}
       </section>
       <section className="border-t border-ui-soft pt-4" aria-label="의견">
-        {detail.voted
-          ? renderOpinions?.({ trialId, voted: detail.voted, options: detail.options }) ?? <p className="text-sm text-ui-subtle">의견 기능을 준비 중이에요.</p>
-          : <p className="text-sm text-ui-subtle">투표하면 의견을 볼 수 있어요.</p>}
+        {renderOpinions?.({ trialId, voted: detail.voted, options: detail.options }) ?? (
+          detail.voted && <p className="text-sm text-ui-subtle">의견 기능을 준비 중이에요.</p>
+        )}
       </section>
     </article>
   )

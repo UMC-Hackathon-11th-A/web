@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import eye from '../../../assets/ui/62850f6aab5fac70.svg'
 import opinions from '../../../assets/ui/7e17af63d2340191.svg'
 import { Button } from '../../../shared/components/Button'
@@ -78,6 +78,7 @@ export function ShortTrialCard({
   const [voteError, setVoteError] = useState('')
   const [voting, setVoting] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [opinionDialog, setOpinionDialog] = useState({ open: false, opening: 0 })
   const voteRequest = useRef<AbortController | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -243,27 +244,35 @@ export function ShortTrialCard({
         label="의견 보기"
         disabled={!detail}
         title={'의견 ' + trial.opinionCount + '개'}
-        onClick={() => dialogRef.current?.showModal()}
+        onClick={() => {
+          const dialog = dialogRef.current
+          if (!dialog || dialog.open) return
+
+          dialog.showModal()
+          setOpinionDialog(({ opening }) => ({ open: true, opening: opening + 1 }))
+        }}
       />
       <dialog
         ref={dialogRef}
         className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007]"
         aria-label="의견"
+        onClose={(event) => {
+          if (event.currentTarget.open) return
+          setOpinionDialog((current) => ({ ...current, open: false }))
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
         <div className="mx-auto box-border grid min-h-[min(320px,65svh)] max-w-[600px] content-start gap-3 px-5 pt-3 pb-6">
-          <header className="flex items-center justify-between gap-2">
-            <h2 className="m-0 text-[18px] text-ui-text">의견</h2>
-            <Button
-              size="medium"
-              variant="ghost"
-              onClick={() => dialogRef.current?.close()}
-            >
-              닫기
-            </Button>
-          </header>
+          <button
+            type="button"
+            aria-label="의견 모달 닫기"
+            className="-mt-3 grid h-5 w-16 cursor-pointer place-items-center justify-self-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <span aria-hidden="true" className="h-1 w-9 rounded-full bg-ui-disabled" />
+          </button>
           {detail && (
             <>
               <VoteRows
@@ -271,25 +280,22 @@ export function ShortTrialCard({
                 disabled={voting}
                 onVote={(id) => void handleVote(id)}
               />
+              {detail.voted && (
+                <p className="m-0 text-[12px] text-ui-subtle">
+                  응답 {detail.voteCount.toLocaleString('ko-KR')}개
+                </p>
+              )}
               {voteError && (
                 <p role="status" className={STATUS_CLASS}>
                   {voteError}
                 </p>
               )}
-              {detail.voted ? (
-                (renderOpinions?.({
-                  trialId: trial.trialId,
-                  voted: detail.voted,
-                  options,
-                }) ?? (
-                  <p role="status" className={STATUS_CLASS}>
-                    의견 목록 연결을 준비 중이에요.
-                  </p>
-                ))
-              ) : (
-                <p role="status" className={STATUS_CLASS}>
-                  투표하면 의견을 볼 수 있어요.
-                </p>
+              {opinionDialog.open && (
+                <Fragment key={opinionDialog.opening}>
+                  {renderOpinions?.({ trialId: trial.trialId, voted: detail.voted, options }) ?? (
+                    detail.voted && <p role="status" className={STATUS_CLASS}>의견 목록 연결을 준비 중이에요.</p>
+                  )}
+                </Fragment>
               )}
             </>
           )}

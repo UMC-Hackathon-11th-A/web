@@ -1,15 +1,18 @@
-import { StrictMode } from 'react'
+import { createElement, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './shared/styles/tokens.css'
 import App from './App.tsx'
+import { AppFramePreview } from './pages/AppFramePreview'
 import { ComponentPreview } from './pages/ComponentPreview'
 
-const isComponentPreview =
-  window.location.pathname.replace(/\/$/, '') === '/components'
+const pathname = window.location.pathname.replace(/\/$/, '')
+const previews = new Map([
+  ['/components', ComponentPreview],
+  ['/components/frame', AppFramePreview],
+])
+const Preview = previews.get(pathname) ?? App
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    {isComponentPreview ? <ComponentPreview /> : <App />}
-  </StrictMode>,
+  <StrictMode>{createElement(Preview)}</StrictMode>,
 )

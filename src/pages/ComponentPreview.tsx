@@ -320,6 +320,7 @@ export function ComponentPreview() {
           <a href="#preview-navigation">탐색</a>
           <a href="#preview-votes">투표</a>
           <a href="#preview-opinions">의견</a>
+          <a href="/components/frame">반응형 앱 프레임</a>
         </nav>
       </header>
       <div className="preview-groups">

@@ -7,6 +7,7 @@ import { HomePage } from '../../pages/home/HomePage'
 import { SearchPage } from '../../pages/search/SearchPage'
 import { AppSettingsPage } from '../../pages/settings/AppSettingsPage'
 import { ShortsPage } from '../../pages/shorts/ShortsPage'
+import { RequireAuth } from '../../shared/components/RequireAuth'
 import type { AppRoute } from './routes'
 
 interface AppRoutesProps {
@@ -24,7 +25,11 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
     case 'board':
       return <BoardPage categoryId={route.categoryId} request={request} />
     case 'shorts':
-      return <ShortsPage request={request} />
+      return (
+        <RequireAuth>
+          <ShortsPage request={request} />
+        </RequireAuth>
+      )
     case 'search':
       return (
         <SearchPage

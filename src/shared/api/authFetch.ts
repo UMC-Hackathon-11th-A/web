@@ -8,6 +8,11 @@ import {
 } from './authSession'
 
 const REFRESH_PATH = '/api/auth/refresh'
+const PUBLIC_AUTH_PATHS = new Set([
+  '/api/auth/login',
+  '/api/auth/signup',
+  '/api/members/availability',
+])
 
 // 백엔드 API 요청인지 확인한다. 다른 사이트로 가는 요청에는 토큰을 붙이지 않는다.
 function isApiRequest(url: URL) {
@@ -34,8 +39,13 @@ export const authFetch: typeof fetch = async (input, init) => {
   const sentToken = getAccessToken()
   // 본문은 한 번만 읽을 수 있으므로 재시도용으로 복사본을 보낸다.
   const response = await fetch(withAuth(base.clone(), sentToken))
-  // 비로그인 상태의 401은 재발급할 세션이 없으므로 화면이 처리하게 그대로 돌려준다.
-  if (response.status !== 401 || !sentToken) return response
+  if (response.status !== 401) return response
+
+  // 공개 인증 요청의 401은 입력 오류로 처리하고, 보호 API의 401은 로그인으로 보낸다.
+  if (!sentToken) {
+    if (!PUBLIC_AUTH_PATHS.has(url.pathname)) redirectToLogin()
+    return response
+  }
 
   // 기다리는 사이 다른 요청이 이미 토큰을 바꿨으면 재발급하지 않고 그 토큰을 쓴다.
   const currentToken = getAccessToken()

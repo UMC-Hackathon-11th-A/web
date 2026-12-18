@@ -1,0 +1,44 @@
+import { useCallback } from 'react'
+import { MY_ROUTES } from '../../app/routes/routes'
+import { getMyOverview } from '../../features/mypage/api/myApi'
+import { MyProfileSummary } from '../../features/mypage/components/MyProfileSummary'
+import { useMyData } from '../../features/mypage/hooks/useMyData'
+import { authFetch } from '../../shared/api/authFetch'
+import { MenuRow } from '../../shared/components/MenuRow'
+import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
+
+const MENU_GROUPS = [
+  {
+    title: '커뮤니티',
+    links: [
+      ['내가 쓴 글', MY_ROUTES.trials],
+      ['내가 쓴 댓글', MY_ROUTES.opinions],
+      ['좋아요 목록', MY_ROUTES.likedOpinions],
+      ['칭호', MY_ROUTES.titles],
+    ],
+  },
+  { title: '설정', links: [['앱 설정', MY_ROUTES.settings]] },
+] as const
+
+export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
+  const load = useCallback((signal: AbortSignal) => getMyOverview(signal, request), [request])
+  const { state, retry } = useMyData(load)
+
+  return (
+    <section aria-label="마이페이지" className="pt-4 pb-5">
+      {state.status === 'loading' && <StatusMessage>내 정보를 불러오는 중이에요.</StatusMessage>}
+      {state.status === 'failed' && <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
+      {state.status === 'loaded' && <MyProfileSummary profile={state.data[0]} stats={state.data[1]} />}
+      {MENU_GROUPS.map(({ title, links }) => (
+        <section className="mt-7" key={title} aria-label={title}>
+          <h2 className="m-0 mb-2 text-[12px]/[18px] font-bold text-ui-subtle">{title}</h2>
+          {links.map(([label, path]) => (
+            <MenuRow key={path} className="min-h-13 cursor-pointer" onClick={() => window.location.assign(path)}>
+              {label}
+            </MenuRow>
+          ))}
+        </section>
+      ))}
+    </section>
+  )
+}

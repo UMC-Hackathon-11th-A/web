@@ -1,4 +1,5 @@
 import type { TopNavTab } from '../../shared/components/TopNav'
+import type { MyActivity } from '../../features/mypage/types/mypage'
 
 export const TAB_ROUTES: Record<TopNavTab, string> = {
   home: '/',
@@ -7,11 +8,22 @@ export const TAB_ROUTES: Record<TopNavTab, string> = {
   my: '/my',
 }
 
+export const MY_ROUTES = {
+  trials: '/my/trials',
+  opinions: '/my/opinions',
+  likedOpinions: '/my/liked-opinions',
+  titles: '/my/titles',
+  settings: '/settings',
+} as const
+
 export type AppRoute =
   | { name: 'home' }
   | { name: 'categories' }
   | { name: 'board'; categoryId: number }
   | { name: 'shorts' }
+  | { name: 'my' }
+  | { name: 'myActivity'; activity: MyActivity }
+  | { name: 'myTitles' }
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
   | { name: 'signup' }
@@ -28,9 +40,14 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === '/categories') return { name: 'categories' }
   if (boardMatch) return { name: 'board', categoryId: Number(boardMatch[1]) }
   if (path === '/shorts') return { name: 'shorts' }
+  if (path === TAB_ROUTES.my) return { name: 'my' }
+  if (path === MY_ROUTES.trials) return { name: 'myActivity', activity: 'trials' }
+  if (path === MY_ROUTES.opinions) return { name: 'myActivity', activity: 'opinions' }
+  if (path === MY_ROUTES.likedOpinions) return { name: 'myActivity', activity: 'liked-opinions' }
+  if (path === MY_ROUTES.titles) return { name: 'myTitles' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
-  if (path === '/settings') return { name: 'settings' }
+  if (path === MY_ROUTES.settings) return { name: 'settings' }
   if (path === '/search') {
     return {
       name: 'search',
@@ -47,7 +64,12 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
   if (route.name === 'board') return 'categories'
   if (route.name === 'categories') return 'categories'
   if (route.name === 'shorts') return 'shorts'
-  if (route.name === 'settings') return 'my'
+  if (
+    route.name === 'my' ||
+    route.name === 'myActivity' ||
+    route.name === 'myTitles' ||
+    route.name === 'settings'
+  ) return 'my'
   return 'home'
 }
 

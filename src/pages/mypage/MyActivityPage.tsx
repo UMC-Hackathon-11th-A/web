@@ -1,0 +1,86 @@
+import { useCallback, useState } from 'react'
+import { TAB_ROUTES } from '../../app/routes/routes'
+import { TrialCard } from '../../features/court/components/TrialCard'
+import { getMyActivity } from '../../features/mypage/api/myApi'
+import { MyOpinionRow } from '../../features/mypage/components/MyOpinionRow'
+import { useMyData } from '../../features/mypage/hooks/useMyData'
+import type { MyActivity } from '../../features/mypage/types/mypage'
+import { authFetch } from '../../shared/api/authFetch'
+import { Button } from '../../shared/components/Button'
+import { PageHeader } from '../../shared/components/PageHeader'
+import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
+
+const TITLES: Record<MyActivity, string> = {
+  trials: '내가 쓴 글',
+  opinions: '내가 쓴 댓글',
+  'liked-opinions': '좋아요 목록',
+}
+
+const EMPTY_MESSAGES: Record<MyActivity, string> = {
+  trials: '작성한 글이 없어요.',
+  opinions: '작성한 댓글이 없어요.',
+  'liked-opinions': '좋아요한 댓글이 없어요.',
+}
+
+export function MyActivityPage({
+  activity,
+  request = authFetch,
+}: {
+  activity: MyActivity
+  request?: typeof fetch
+}) {
+  const [page, setPage] = useState(0)
+  const load = useCallback(
+    (signal: AbortSignal) => getMyActivity(activity, page, signal, request),
+    [activity, page, request],
+  )
+  const { state, retry } = useMyData(load)
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage)
+    retry()
+  }
+
+  return (
+    <section className="pb-5" aria-label={TITLES[activity]}>
+      <PageHeader title={TITLES[activity]} onBack={() => window.location.assign(TAB_ROUTES.my)} />
+      {state.status === 'loading' && <StatusMessage>목록을 불러오는 중이에요.</StatusMessage>}
+      {state.status === 'failed' && <RetryMessage onRetry={retry}>목록을 불러오지 못했어요.</RetryMessage>}
+      {state.status === 'loaded' && renderActivity(state.data, handlePageChange)}
+    </section>
+  )
+}
+
+function renderActivity(
+  data: Awaited<ReturnType<typeof getMyActivity>>,
+  onPageChange: (page: number) => void,
+) {
+  return (
+    <>
+      <p className="m-0 text-[13px]/[20px] text-ui-muted">총 {data.totalElements.toLocaleString('ko-KR')}개</p>
+      {data.content.length === 0 ? (
+        <StatusMessage>{data.page === 0 ? EMPTY_MESSAGES[data.activity] : '이 페이지에는 항목이 없어요.'}</StatusMessage>
+      ) : (
+        <ul className="m-0 mt-2 list-none p-0">
+          {data.activity === 'trials'
+            ? data.content.map((trial) => (
+              <li key={trial.trialId}><TrialCard trial={trial} showAuthor={false} /></li>
+            ))
+            : data.content.map((opinion) => (
+              <li key={opinion.opinionId}><MyOpinionRow opinion={opinion} /></li>
+            ))}
+        </ul>
+      )}
+      {(data.page > 0 || data.hasNext) && (
+        <nav aria-label="목록 페이지" className="mt-4 flex justify-center gap-2">
+          <Button size="medium" variant="secondary" disabled={data.page === 0} onClick={() => onPageChange(data.page - 1)}>
+            이전
+          </Button>
+          <Button size="medium" variant="secondary" disabled={!data.hasNext} onClick={() => onPageChange(data.page + 1)}>
+            다음
+          </Button>
+        </nav>
+      )}
+    </>
+  )
+}

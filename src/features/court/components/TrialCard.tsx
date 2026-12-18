@@ -24,10 +24,11 @@ interface TrialCardProps {
   trial: TrialSummary
   /** 게시판처럼 한 카테고리만 보여주는 화면에서는 카테고리 이름을 숨긴다. */
   showCategory?: boolean
+  showAuthor?: boolean
 }
 
 /** 재판 목록 한 줄 (Figma Post card). 홈·게시판·검색·내가 쓴 재판에서 함께 쓴다. */
-export function TrialCard({ trial, showCategory = true }: TrialCardProps) {
+export function TrialCard({ trial, showCategory = true, showAuthor = true }: TrialCardProps) {
   return (
     <a
       className="group grid gap-2 border-b border-ui-soft py-3 text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-primary"
@@ -42,17 +43,17 @@ export function TrialCard({ trial, showCategory = true }: TrialCardProps) {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] leading-[18px] text-ui-subtle">
-        <span className={META_ITEM_CLASS}>
-          {showCategory && (
-            <>
+        {(showCategory || showAuthor) && (
+          <span className={META_ITEM_CLASS}>
+            {showCategory && (
               <strong className="font-medium text-ui-muted">
                 {trial.categoryName}
               </strong>
-              <span aria-hidden="true">·</span>
-            </>
-          )}
-          <span>{trial.authorNickname}</span>
-        </span>
+            )}
+            {showCategory && showAuthor && <span aria-hidden="true">·</span>}
+            {showAuthor && <span>{trial.authorNickname}</span>}
+          </span>
+        )}
         <span className={META_ITEM_CLASS}>
           <img className="block flex-none" src={eye} alt="조회" />
           {countFormat.format(trial.viewCount)}

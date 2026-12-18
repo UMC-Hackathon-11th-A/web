@@ -12,6 +12,7 @@ import { SearchPage } from '../../pages/search/SearchPage'
 import { AppSettingsPage } from '../../pages/settings/AppSettingsPage'
 import { ShortsPage } from '../../pages/shorts/ShortsPage'
 import { WritePage } from '../../pages/write/WritePage'
+import { TrialDetailPage } from '../../pages/trial/TrialDetailPage'
 import { RequireAuth } from '../../shared/components/RequireAuth'
 import type { AppRoute } from './routes'
 
@@ -29,6 +30,8 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
       return <CategoryPage request={request} />
     case 'board':
       return <BoardPage key={route.categoryId} categoryId={route.categoryId} request={request} />
+    case 'trialDetail':
+      return <RequireAuth><TrialDetailPage key={route.trialId} trialId={route.trialId} request={request} /></RequireAuth>
     case 'shorts':
       return (
         <RequireAuth>

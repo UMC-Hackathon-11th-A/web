@@ -1,0 +1,22 @@
+.ui-section-header {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+}
+.ui-section-header[data-variant='small'] {
+  color: var(--ui-subtle);
+  font-size: 12px;
+  line-height: 18px;
+}
+.ui-section-header[data-variant='count'] {
+  font-size: 16px;
+}
+.ui-section-header span {
+  color: var(--ui-muted);
+  font-size: 13px;
+  font-weight: 400;
+}

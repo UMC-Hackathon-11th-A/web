@@ -7,6 +7,7 @@ import { ShortformAction } from '../../../shared/components/ShortformAction'
 import { VoteOption } from '../../../shared/components/VoteOption'
 import { VsVote } from '../../../shared/components/VsVote'
 import { cn } from '../../../shared/utils/cn'
+import { ShortsSheetHandle } from './ShortsSheetHandle'
 import {
   getShortDetail,
   shortErrorMessage,
@@ -81,6 +82,7 @@ export function ShortTrialCard({
   const [opinionDialog, setOpinionDialog] = useState({ open: false, opening: 0 })
   const voteRequest = useRef<AbortController | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [sheetOffset, setSheetOffset] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -254,25 +256,23 @@ export function ShortTrialCard({
       />
       <dialog
         ref={dialogRef}
-        className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007]"
+        className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:starting:translate-y-full"
+        style={sheetOffset > 0 ? { transform: 'translateY(' + sheetOffset + 'px)' } : undefined}
         aria-label="의견"
         onClose={(event) => {
           if (event.currentTarget.open) return
           setOpinionDialog((current) => ({ ...current, open: false }))
+          setSheetOffset(0)
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
-        <div className="mx-auto box-border grid min-h-[min(320px,65svh)] max-w-[600px] content-start gap-3 px-5 pt-3 pb-6">
-          <button
-            type="button"
-            aria-label="의견 모달 닫기"
-            className="-mt-3 grid h-5 w-16 cursor-pointer place-items-center justify-self-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={() => dialogRef.current?.close()}
-          >
-            <span aria-hidden="true" className="h-1 w-9 rounded-full bg-ui-disabled" />
-          </button>
+        <div className="mx-auto box-border grid min-h-[min(320px,65svh)] min-w-0 max-w-[600px] grid-cols-[minmax(0,1fr)] content-start gap-3 px-5 pt-3 pb-6">
+          <ShortsSheetHandle
+            onMove={setSheetOffset}
+            onClose={() => dialogRef.current?.close()}
+          />
           {detail && (
             <>
               <VoteRows

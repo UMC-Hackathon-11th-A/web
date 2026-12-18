@@ -5,6 +5,7 @@ import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMe
 import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
 import type { OpinionAreaProps, OpinionPage, OpinionSort } from '../types/opinion'
 import { LockedOpinionPreview } from './LockedOpinionPreview'
+import { OpinionFilterRail } from './OpinionFilterRail'
 import { OpinionRow } from './OpinionRow'
 
 const SORTS = {
@@ -65,15 +66,15 @@ function OpinionList({
   }
 
   return (
-    <section className="grid min-w-0 gap-2" aria-label="의견 목록">
-      <div className="flex min-w-0 items-start gap-2">
-        <div role="group" aria-label="선택지 필터" className="flex min-w-0 flex-1 flex-wrap gap-2">
+    <section className="grid min-w-0 grid-cols-1 gap-2" aria-label="의견 목록">
+      <div className="flex min-w-0 items-center gap-2">
+        <OpinionFilterRail label="선택지 필터">
           <Chip className="shrink-0" selected={optionId === undefined}
             count={response?.counts?.totalOpinionCount} onClick={() => selectOption()}>
             전체
           </Chip>
           {options.map((option, index) => (
-            <Chip key={option.optionId} className="max-w-full wrap-anywhere text-left font-normal aria-pressed:font-bold"
+            <Chip key={option.optionId} className="max-w-56 shrink-0 text-left font-normal aria-pressed:font-bold [&>span:first-child]:min-w-0 [&>span:first-child]:truncate"
               title={option.label} selected={optionId === option.optionId}
               count={response?.counts?.optionOpinionCounts.find(
                 (count) => count.optionId === option.optionId,
@@ -82,7 +83,7 @@ function OpinionList({
               {String.fromCharCode(65 + index)} {option.label}
             </Chip>
           ))}
-        </div>
+        </OpinionFilterRail>
         <button
           type="button"
           aria-label={'의견 정렬 ' + SORTS[sort] + ', 누르면 ' + SORTS[sort === 'latest' ? 'recommended' : 'latest'] + '으로 전환'}
@@ -92,8 +93,10 @@ function OpinionList({
             setPage(0)
           }}
         >
-          <span aria-hidden="true" className="text-[16px] leading-none">↕</span>
-          {SORTS[sort]}
+          <span aria-hidden="true" className="grid text-start text-[11px] leading-tight">
+            <span className={sort === 'latest' ? 'text-ui-primary-dark' : 'font-normal text-ui-subtle'}>최신순</span>
+            <span className={sort === 'recommended' ? 'text-ui-primary-dark' : 'font-normal text-ui-subtle'}>추천순</span>
+          </span>
         </button>
       </div>
       {!result && <StatusMessage>의견을 불러오는 중이에요.</StatusMessage>}

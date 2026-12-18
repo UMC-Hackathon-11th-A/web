@@ -1,25 +1,29 @@
 import { Chip } from '../../../shared/components/Chip'
 import type { OpinionAreaProps } from '../types/opinion'
+import { OpinionFilterRail } from './OpinionFilterRail'
 
 const PREVIEW_LINES = ['w-11/12', 'w-4/5', 'w-9/12', 'w-10/12']
 
 export function LockedOpinionPreview({ options }: Pick<OpinionAreaProps, 'options'>) {
   return (
-    <section className="grid gap-3" aria-label="잠긴 의견">
-      <div className="grid gap-3 opacity-60">
+    <section className="grid min-w-0 grid-cols-1 gap-3" aria-label="잠긴 의견">
+      <div className="grid min-w-0 grid-cols-1 gap-3 opacity-60">
         <div aria-hidden="true" className="rounded-full bg-ui-soft px-4 py-3 text-[13px] text-ui-subtle">
           댓글 달기...
         </div>
-        <div className="flex items-start gap-2">
-          <div role="group" aria-label="의견 선택지" className="flex min-w-0 flex-1 flex-wrap gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <OpinionFilterRail label="의견 선택지">
             <Chip disabled selected>전체</Chip>
             {options.map((option, index) => (
-              <Chip key={option.optionId} disabled className="max-w-full wrap-anywhere text-left font-normal">
+              <Chip key={option.optionId} disabled className="max-w-56 shrink-0 text-left font-normal [&>span:first-child]:truncate">
                 {String.fromCharCode(65 + index)} {option.label}
               </Chip>
             ))}
-          </div>
-          <span aria-hidden="true" className="inline-flex min-h-9 shrink-0 items-center text-[12px] font-bold text-ui-primary-dark">↕ 최신순</span>
+          </OpinionFilterRail>
+          <span aria-hidden="true" className="grid shrink-0 text-[11px] leading-tight text-ui-subtle">
+            <span>최신순</span>
+            <span>추천순</span>
+          </span>
         </div>
         <div aria-hidden="true" className="pointer-events-none divide-y divide-ui-border border-b border-ui-border blur-[4px]">
           {PREVIEW_LINES.map((width, index) => (

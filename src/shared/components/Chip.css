@@ -1,0 +1,22 @@
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ui-muted);
+  background: white;
+  font-weight: 700;
+}
+.ui-chip-count {
+  color: var(--ui-subtle);
+  font-weight: 400;
+}
+.ui-chip[aria-pressed='true'] {
+  background: var(--ui-text);
+  color: white;
+  border-color: var(--ui-text);
+}

@@ -67,6 +67,29 @@ git switch -c feat/f04-cast-vote
 - 사용하지 않는 import, 변수, 함수는 제거한다.
 - Prettier를 활용하여 코드 형식을 통일한다.
 
+#### 스타일링 규칙 (Tailwind CSS)
+
+- 스타일은 Tailwind CSS 클래스로 작성하고, 컴포넌트별 `.css` 파일은 만들지 않는다.
+- 색은 `tokens.css`의 `--ui-*` 변수를 연결한 Tailwind 색(`bg-ui-primary`, `text-ui-muted` 등)을 쓴다. 색 값을 직접 쓰지 않는다.
+- 간격은 4px 단위다. (`p-3`은 12px) 디자인 값이 단위에 맞지 않으면 `text-[14px]`처럼 대괄호로 쓴다.
+- 공통 컴포넌트는 `className`을 props로 받고 `shared/utils/cn`으로 기본 클래스와 합친다. 같은 속성이 겹치면 뒤에 온 값이 적용된다.
+- 다른 컴포넌트의 내부 요소를 CSS 선택자로 덮어쓰지 않는다. 모양이 달라지면 props(`size`, `variant`, `className`)로 받는다.
+- 상태 스타일은 `hover:`, `focus-visible:`, `disabled:`, `aria-pressed:`처럼 변형(variant)으로 쓰고, 클래스가 길어지면 상수로 분리한다.
+- 같은 클래스 묶음이 두 곳 이상에서 반복되면 컴포넌트로 분리한다.
+- 버튼·입력이 부모 글꼴을 따라야 하면 `inherit-font` 클래스를 쓴다.
+- 전역 스타일은 `index.css`의 `@layer base`에만 둔다. Tailwind의 preflight는 쓰지 않는다.
+- 스크립트로 값이 바뀌는 스타일(비율, 위치 등)만 `style` 속성이나 CSS 변수로 쓴다.
+
+#### 폴더 구조 규칙
+
+- `features/<기능>/`: 해당 기능에서만 쓰는 코드. 필요한 만큼 `api`, `components`, `hooks`, `types` 폴더를 둔다.
+- `shared/`: 여러 기능에서 쓰는 범용 코드. `api`, `components`, `hooks`, `types`, `utils`, `styles`로 나눈다.
+- `pages/`: 화면 하나를 구성하는 컴포넌트만 둔다. API 호출, 훅, 재사용 컴포넌트는 `features/`나 `shared/`로 둔다.
+- `app/routes/`: 주소 해석과 화면 연결. 새 화면은 `routes.ts`에 주소를 추가하고 `AppRoutes.tsx`에 연결한다.
+- 파일 하나에는 컴포넌트 하나(또는 관련 훅·타입 하나)를 둔다. 타입은 `types/` 폴더에 둔다.
+- 화면 컴포넌트는 `request?: typeof fetch` props로 API 호출 함수를 받을 수 있게 한다. (테스트와 인증 모듈 연결용)
+- 빈 폴더는 `.gitkeep`으로 유지하고, 파일이 생기면 `.gitkeep`을 삭제한다.
+
 #### 주석 규칙
 
 - 복잡한 로직이나 추가 설명이 필요한 부분에 작성한다.

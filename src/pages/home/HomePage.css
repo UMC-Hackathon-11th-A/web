@@ -1,0 +1,46 @@
+.home-feed {
+  padding-block: 24px 10px;
+}
+
+.home-feed .ui-section-header > span {
+  color: inherit;
+  font: inherit;
+}
+
+.home-feed-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-feed-heading-wide {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .home-feed-heading-mobile {
+    display: none;
+  }
+
+  .home-feed-heading-wide {
+    display: inline;
+  }
+}
+
+.home-feed-status {
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+
+.home-feed > .home-feed-status,
+.home-feed-error {
+  margin-block-start: 24px;
+}
+
+.home-feed-error {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}

@@ -34,6 +34,26 @@ export function getCategories(
   return getData<Category[]>('/api/categories', signal, request, Array.isArray)
 }
 
+/** 재판 제목 검색 (C103). 모든 카테고리를 대상으로 한다. */
+export function searchTrials(
+  params: { keyword: string; sort: TrialSort; page: number },
+  signal: AbortSignal,
+  request: typeof fetch = fetch,
+) {
+  const query = new URLSearchParams({
+    keyword: params.keyword,
+    sort: params.sort,
+    page: String(params.page),
+  })
+
+  return getData<TrialPage>(
+    '/api/trials?' + query.toString(),
+    signal,
+    request,
+    (data) => Array.isArray((data as TrialPage | undefined)?.content),
+  )
+}
+
 /** 카테고리별 재판 목록 (C102) */
 export function getCategoryTrials(
   params: { categoryId: number; sort: TrialSort; page: number },

@@ -10,7 +10,8 @@ const tabs: { id: TopNavTab; label: string }[] = [
 ]
 
 interface TopNavProps {
-  active: TopNavTab
+  /** 검색처럼 어느 탭에도 속하지 않는 화면은 비워 둔다. */
+  active?: TopNavTab
   onChange: (tab: TopNavTab) => void
 }
 

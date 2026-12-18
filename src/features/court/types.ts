@@ -31,3 +31,8 @@ export const TRIAL_SORT_OPTIONS = [
   { value: 'popular', label: '인기순' },
   { value: 'latest', label: '최신순' },
 ] as const satisfies readonly { value: TrialSort; label: string }[]
+
+/** 주소의 sort 값을 읽는다. 모르는 값이면 기본값인 인기순으로 본다. */
+export function readTrialSort(value: string | null): TrialSort {
+  return value === 'latest' ? 'latest' : 'popular'
+}

@@ -1,0 +1,9 @@
+.trial-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trial-list-sentinel {
+  block-size: 1px;
+}

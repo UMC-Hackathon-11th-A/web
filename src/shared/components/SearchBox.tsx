@@ -10,6 +10,7 @@ interface SearchBoxProps {
   onSearch: (value: string) => void
   placeholder?: string
   disabled?: boolean
+  autoFocus?: boolean
 }
 
 export function SearchBox({
@@ -18,6 +19,7 @@ export function SearchBox({
   onSearch,
   placeholder = '재판을 검색해 보세요',
   disabled,
+  autoFocus,
 }: SearchBoxProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -35,6 +37,7 @@ export function SearchBox({
         value={value}
         placeholder={placeholder}
         disabled={disabled}
+        autoFocus={autoFocus}
         onChange={(event) => onChange(event.currentTarget.value)}
       />
       {value && (

@@ -3,6 +3,12 @@
   padding-inline: 20px;
 }
 
+/* 검색 화면 상단 바 (Figma Top bar Type=Search) */
+.app-top-bar[data-search] .ui-top-bar {
+  gap: 6px;
+  padding-inline-end: 10px;
+}
+
 .app-search-entry {
   display: flex;
   align-items: center;

@@ -1,3 +1,4 @@
+import '../../features/court/court.css'
 import './CategoryPage.css'
 
 import { useEffect, useState } from 'react'

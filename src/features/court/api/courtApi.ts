@@ -1,10 +1,9 @@
+import { apiUrl } from '../../../shared/api/apiUrl'
 import type { Category, TrialPage, TrialSort } from '../types'
 
 export type ApiResult<T> =
   | { status: 'loaded'; data: T }
   | { status: 'unauthorized' | 'notFound' | 'failed' }
-
-const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 
 async function getData<T>(
   path: string,
@@ -12,7 +11,7 @@ async function getData<T>(
   request: typeof fetch,
   isValid: (data: unknown) => boolean,
 ): Promise<ApiResult<T>> {
-  const response = await request(apiBase + path, { signal })
+  const response = await request(apiUrl(path), { signal })
 
   if (response.status === 401) return { status: 'unauthorized' }
   if (response.status === 404) return { status: 'notFound' }
@@ -32,6 +31,26 @@ export function getCategories(
   request: typeof fetch = fetch,
 ) {
   return getData<Category[]>('/api/categories', signal, request, Array.isArray)
+}
+
+/** 재판 제목 검색 (C103). 모든 카테고리를 대상으로 한다. */
+export function searchTrials(
+  params: { keyword: string; sort: TrialSort; page: number },
+  signal: AbortSignal,
+  request: typeof fetch = fetch,
+) {
+  const query = new URLSearchParams({
+    keyword: params.keyword,
+    sort: params.sort,
+    page: String(params.page),
+  })
+
+  return getData<TrialPage>(
+    '/api/trials?' + query.toString(),
+    signal,
+    request,
+    (data) => Array.isArray((data as TrialPage | undefined)?.content),
+  )
 }
 
 /** 카테고리별 재판 목록 (C102) */

@@ -4,7 +4,7 @@ import { SignupPage } from '../../pages/auth/SignupPage'
 import { BoardPage } from '../../pages/category/BoardPage'
 import { CategoryPage } from '../../pages/category/CategoryPage'
 import { HomePage } from '../../pages/home/HomePage'
-import { AccountPage } from '../../pages/mypage/AccountPage'
+import { AccountPage, ProfileEditPage } from '../../pages/mypage/AccountPage'
 import { MyActivityPage } from '../../pages/mypage/MyActivityPage'
 import { MyPage } from '../../pages/mypage/MyPage'
 import { MyTitlesPage } from '../../pages/mypage/MyTitlesPage'
@@ -70,6 +70,8 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
           <AccountPage request={request} />
         </RequireAuth>
       )
+    case 'profileEdit':
+      return <RequireAuth><ProfileEditPage request={request} /></RequireAuth>
     case 'login':
       return <LoginPage request={request} />
     case 'signup':

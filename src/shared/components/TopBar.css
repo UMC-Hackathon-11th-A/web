@@ -1,0 +1,29 @@
+.ui-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 16px;
+  color: var(--ui-strong);
+  background: white;
+  border-bottom: 1px solid var(--ui-border);
+}
+.ui-top-bar-content {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.ui-top-bar > button:not(.ui-button) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

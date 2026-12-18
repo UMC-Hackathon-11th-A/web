@@ -2,6 +2,7 @@ import './App.css'
 
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { HomePage } from './pages/home/HomePage'
+import { ShortsPage } from './pages/shorts/ShortsPage'
 import { AppFrame } from './shared/components/AppFrame'
 import { StatusBar } from './shared/components/StatusBar'
 import { TopBar } from './shared/components/TopBar'
@@ -48,6 +49,8 @@ function App({ request }: { request?: typeof fetch }) {
     >
       {isHome ? (
         <HomePage request={request} />
+      ) : activeTab === 'shorts' ? (
+        <ShortsPage request={request} />
       ) : (
         <div className="app-missing-page">
           <p>아직 연결되지 않은 화면이에요.</p>

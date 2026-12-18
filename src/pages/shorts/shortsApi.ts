@@ -1,0 +1,108 @@
+import { apiUrl } from '../../shared/api/apiUrl'
+
+export interface ShortTrial {
+  trialId: number
+  title: string
+  categoryName: string
+  authorNickname: string
+  contentPreview: string
+  opinionCount: number
+  viewCount: number
+}
+
+export interface ShortOption {
+  optionId: number
+  label: string
+  voteCount: number | null
+  voteRatio: number | null
+}
+
+export interface ShortDetail {
+  title: string
+  body: string
+  categoryName: string
+  authorNickname: string
+  voteCount: number
+  viewCount: number
+  voted: boolean
+  myOptionId: number | null
+  options: ShortOption[]
+}
+
+interface ShortFeed {
+  content: ShortTrial[]
+  nextCursor: string | null
+}
+
+interface ShortVote {
+  myOptionId: number
+  voteCount: number
+  options: ShortOption[]
+}
+
+export class ShortsRequestError extends Error {
+  readonly status: number
+
+  constructor(status: number) {
+    super('숏폼 API 요청에 실패했습니다.')
+    this.status = status
+  }
+}
+
+async function fetchData<T>(
+  path: string,
+  init: RequestInit,
+  request: typeof fetch,
+): Promise<T> {
+  const response = await request(apiUrl(path), init)
+  if (!response.ok) throw new ShortsRequestError(response.status)
+
+  const result: { success?: boolean; data?: T } = await response.json()
+  if (result?.success !== true || result.data == null) {
+    throw new ShortsRequestError(response.status)
+  }
+
+  return result.data
+}
+
+export function getShortFeed(
+  cursor: string | null,
+  signal: AbortSignal,
+  request: typeof fetch,
+) {
+  const query = cursor ? '?' + new URLSearchParams({ cursor }) : ''
+  return fetchData<ShortFeed>('/api/feeds/shorts' + query, { signal }, request)
+}
+
+export function getShortDetail(
+  trialId: number,
+  signal: AbortSignal,
+  request: typeof fetch,
+) {
+  return fetchData<ShortDetail>('/api/trials/' + trialId, { signal }, request)
+}
+
+export function submitShortVote(
+  trialId: number,
+  optionId: number,
+  signal: AbortSignal,
+  request: typeof fetch,
+) {
+  return fetchData<ShortVote>(
+    '/api/trials/' + trialId + '/votes',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ optionId }),
+      signal,
+    },
+    request,
+  )
+}
+
+export function shortErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof ShortsRequestError && error.status === 401) {
+    return '숏폼을 보려면 로그인해 주세요.'
+  }
+  return fallback
+}

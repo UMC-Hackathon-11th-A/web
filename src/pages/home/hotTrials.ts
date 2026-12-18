@@ -1,3 +1,5 @@
+import { apiUrl } from '../../shared/api/apiUrl'
+
 export interface HotTrial {
   trialId: number
   categoryName: string
@@ -13,13 +15,11 @@ type HotTrialsResult =
   | { status: 'loaded'; trials: HotTrial[] }
   | { status: 'unauthorized' | 'failed' }
 
-const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
-
 export async function getHotTrials(
   signal: AbortSignal,
   request: typeof fetch = fetch,
 ): Promise<HotTrialsResult> {
-  const response = await request(apiBase + '/api/feeds/hot', { signal })
+  const response = await request(apiUrl('/api/feeds/hot'), { signal })
 
   if (response.status === 401) return { status: 'unauthorized' }
   if (!response.ok) return { status: 'failed' }

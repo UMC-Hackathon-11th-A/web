@@ -29,6 +29,7 @@ export type AppRoute =
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
   | { name: 'signup' }
+  | { name: 'write' }
   | { name: 'settings' }
   | { name: 'missing' }
 
@@ -50,6 +51,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === MY_ROUTES.account) return { name: 'myAccount' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
+  if (path === '/write') return { name: 'write' }
   if (path === MY_ROUTES.settings) return { name: 'settings' }
   if (path === '/search') {
     return {
@@ -77,7 +79,11 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
   return 'home'
 }
 
-/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인·회원가입이 해당한다. */
+/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인·회원가입·글쓰기가 해당한다. */
 export function hasOwnFrame(route: AppRoute) {
-  return route.name === 'login' || route.name === 'signup'
+  return (
+    route.name === 'login' ||
+    route.name === 'signup' ||
+    route.name === 'write'
+  )
 }

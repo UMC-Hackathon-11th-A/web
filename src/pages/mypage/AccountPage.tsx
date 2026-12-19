@@ -6,7 +6,7 @@ import { MY_ROUTES, TAB_ROUTES } from '../../app/routes/routes'
 import { AvailabilityButton } from '../../features/auth/components/AvailabilityButton'
 import { WithdrawSheet } from '../../features/auth/components/WithdrawSheet'
 import { useAvailabilityCheck } from '../../features/auth/hooks/useAvailabilityCheck'
-import { getMyProfile, getMyTitles, updateProfile } from '../../features/mypage/api/myApi'
+import { getMyProfile, getMyTitles, updateFeaturedTitle, updateProfile } from '../../features/mypage/api/myApi'
 import { useMyData } from '../../features/mypage/hooks/useMyData'
 import type { MyProfile, MyTitles } from '../../features/mypage/types/mypage'
 import { authFetch } from '../../shared/api/authFetch'
@@ -65,7 +65,7 @@ function ProfileForm({ profile, titles, request }: {
         nicknameSaved = true
       }
       if (changedTitle) {
-        await updateProfile('/featured-title', { titleId }, request)
+        await updateFeaturedTitle(titleId, request)
         setSavedTitle(titleId)
       }
       setMessage('프로필을 저장했어요.')

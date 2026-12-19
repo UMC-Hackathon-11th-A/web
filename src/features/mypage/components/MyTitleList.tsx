@@ -5,7 +5,13 @@ import { StatusMessage } from '../../../shared/components/StatusMessage'
 import { cn } from '../../../shared/utils/cn'
 import type { MyTitles } from '../types/mypage'
 
-export function MyTitleList({ data }: { data: MyTitles }) {
+interface MyTitleListProps {
+  data: MyTitles
+  savingId?: number
+  onSelect: (titleId: number) => void
+}
+
+export function MyTitleList({ data, savingId, onSelect }: MyTitleListProps) {
   const earned = data.titles.filter((title) => title.earned)
   const featured = earned.find((title) => title.titleId === data.featuredTitleId)
 
@@ -39,6 +45,17 @@ export function MyTitleList({ data }: { data: MyTitles }) {
               <p className="m-0 mt-1 text-[12px]/[18px] text-ui-subtle">{title.conditionText}</p>
             </div>
             {title.titleId === featured?.titleId && <img className="block shrink-0" src={check} alt="대표 칭호" />}
+            {title.earned && title.titleId !== featured?.titleId && (
+              <button
+                type="button"
+                className="min-h-10 shrink-0 cursor-pointer rounded-[10px] border-0 bg-ui-primary-pale px-3 text-[13px] font-semibold text-ui-primary-dark hover:bg-ui-primary-tint disabled:cursor-wait"
+                aria-label={title.name + ' 대표 칭호로 설정'}
+                disabled={savingId !== undefined}
+                onClick={() => onSelect(title.titleId)}
+              >
+                {savingId === title.titleId ? '설정 중' : '대표로 설정'}
+              </button>
+            )}
           </li>
         ))}
       </ul>

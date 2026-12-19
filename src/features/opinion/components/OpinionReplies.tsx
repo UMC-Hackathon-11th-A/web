@@ -3,7 +3,7 @@ import { Button } from '../../../shared/components/Button'
 import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMessage'
 import { cn } from '../../../shared/utils/cn'
 import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
-import type { OpinionAreaProps, OpinionListCounts } from '../types/opinion'
+import type { DeletedOpinionParent, OpinionAreaProps, OpinionListCounts } from '../types/opinion'
 import { OpinionComposer } from './OpinionComposer'
 import { OpinionSkeleton } from './OpinionSkeleton'
 import { OpinionRow } from './OpinionRow'
@@ -12,7 +12,7 @@ const REPLY_PAGE_SIZE = 20
 
 interface OpinionRepliesProps {
   trialId: number
-  parent: { opinionId: number; authorNickname: string }
+  parent: { opinionId: number; authorNickname: string } | DeletedOpinionParent
   options: OpinionAreaProps['options']
   request: typeof fetch
   isComposing: boolean
@@ -33,6 +33,7 @@ export function OpinionReplies({
   trialId, parent, options, request, isComposing, isExpanded,
   onCompose, onCancel, onExpandedChange, onCountsChange, opinionRevision, onOpinionChanged, onDeleted, deletionRevision, editingId, onEdit,
 }: OpinionRepliesProps) {
+  const replyTo = 'authorNickname' in parent ? parent : undefined
   const id = useId()
   const [revision, setRevision] = useState(0)
   const [serverPage, setServerPage] = useState<number>()
@@ -70,16 +71,18 @@ export function OpinionReplies({
 
   return (
     <div className="-mt-1 mb-3 grid min-w-0 gap-2">
-      <button
-        type="button"
-        className="w-fit cursor-pointer border-0 bg-transparent p-0 text-left inherit-font text-[12px] text-ui-subtle hover:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2"
-        aria-expanded={isComposing}
-        onClick={isComposing ? onCancel : onCompose}
-      >
-        답글 달기
-      </button>
-      {isComposing && (
-        <OpinionComposer trialId={trialId} request={request} replyTo={parent}
+      {replyTo && (
+        <button
+          type="button"
+          className="w-fit cursor-pointer border-0 bg-transparent p-0 text-left inherit-font text-[12px] text-ui-subtle hover:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+          aria-expanded={isComposing}
+          onClick={isComposing ? onCancel : onCompose}
+        >
+          답글 달기
+        </button>
+      )}
+      {replyTo && isComposing && (
+        <OpinionComposer trialId={trialId} request={request} replyTo={replyTo}
           onCancelReply={onCancel} onCreated={handleCreated} />
       )}
       {(showThread || total > 0) && (

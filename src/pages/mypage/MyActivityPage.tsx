@@ -16,12 +16,14 @@ import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessa
 const TITLES: Record<MyActivity, string> = {
   trials: '내가 쓴 글',
   opinions: '내가 쓴 댓글',
+  votes: '내 투표 목록',
   'liked-opinions': '좋아요 목록',
 }
 
 const EMPTY_MESSAGES: Record<MyActivity, string> = {
   trials: '작성한 글이 없어요.',
   opinions: '작성한 댓글이 없어요.',
+  votes: '아직 투표한 글이 없어요.',
   'liked-opinions': '좋아요한 댓글이 없어요.',
 }
 
@@ -41,7 +43,11 @@ export function MyActivityPage({
     (signal: AbortSignal) => getMyActivity(activity, page, signal, request),
     [activity, page, request],
   )
-  const { state, retry } = useMyData(load, { key: activity + ':' + page, request, cache: activityCache })
+  const { state, retry } = useMyData(load, {
+    key: activity + ':' + page,
+    request,
+    cache: activity === 'votes' ? undefined : activityCache,
+  })
 
   function handlePageChange(nextPage: number) {
     setPage(nextPage)
@@ -68,9 +74,9 @@ function renderActivity(
         <StatusMessage>{data.page === 0 ? EMPTY_MESSAGES[data.activity] : '이 페이지에는 항목이 없어요.'}</StatusMessage>
       ) : (
         <ul className="m-0 mt-2 list-none p-0">
-          {data.activity === 'trials'
+          {data.activity === 'trials' || data.activity === 'votes'
             ? data.content.map((trial) => (
-              <li key={trial.trialId}><TrialCard trial={trial} showAuthor={false} /></li>
+              <li key={trial.trialId}><TrialCard trial={trial} showAuthor={data.activity === 'votes'} /></li>
             ))
             : data.content.map((opinion) => (
               <li key={opinion.opinionId}><MyOpinionRow opinion={opinion} /></li>

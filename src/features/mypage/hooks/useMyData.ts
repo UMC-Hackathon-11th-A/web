@@ -10,7 +10,7 @@ type LoadState<T> =
 type MyDataOptions<T> = {
   key: string
   request: typeof fetch
-  cache: ReturnType<typeof createSessionCache<string, T>>
+  cache?: ReturnType<typeof createSessionCache<string, T>>
 }
 
 export function useMyData<T>(

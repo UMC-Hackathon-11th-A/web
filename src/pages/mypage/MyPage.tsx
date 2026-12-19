@@ -23,6 +23,7 @@ const MENU_GROUPS = [
     links: [
       ['내가 쓴 글', MY_ROUTES.trials],
       ['내가 쓴 댓글', MY_ROUTES.opinions],
+      ['내 투표 목록', MY_ROUTES.votes],
       ['좋아요 목록', MY_ROUTES.likedOpinions],
       ['칭호', MY_ROUTES.titles],
     ],
@@ -33,6 +34,7 @@ const MENU_GROUPS = [
 const ACTIVITY_TABS = [
   ['trials', '내가 쓴 글'],
   ['opinions', '내가 쓴 댓글'],
+  ['votes', '내 투표 목록'],
   ['liked-opinions', '좋아요 목록'],
   ['titles', '칭호'],
 ] as const
@@ -84,7 +86,7 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
           </div>
           {overview}
         </header>
-        <nav className="grid shrink-0 grid-cols-4 border-b border-ui-border" aria-label="내 활동">
+        <nav className="grid shrink-0 grid-cols-5 border-b border-ui-border" aria-label="내 활동">
           {ACTIVITY_TABS.map(([tab, label]) => (
             <button
               key={tab}

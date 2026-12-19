@@ -51,7 +51,7 @@ function App({ request }: { request?: typeof fetch }) {
   return (
     <AppFrame
       mobileStatusBar={<StatusBar />}
-      bodyClassName={isShorts ? 'flex flex-col px-0' : undefined}
+      bodyClassName={isShorts ? 'flex max-w-none flex-col overflow-x-clip px-0' : undefined}
       header={
         <TopBar
           onWrite={showWriteButton ? () => navigateTo(TRIAL_WRITE_PATH) : undefined}

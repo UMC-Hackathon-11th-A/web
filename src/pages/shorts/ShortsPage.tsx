@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
@@ -8,6 +8,7 @@ import {
   ShortTrialCard,
   type ShortsOpinionContext,
 } from '../../features/feed/components/ShortTrialCard'
+import { ShortsOpinionPanel } from '../../features/feed/components/ShortsOpinionPanel'
 import { useShortCarousel } from '../../features/feed/hooks/useShortCarousel'
 import { useShortFeed } from '../../features/feed/hooks/useShortFeed'
 import { OpinionArea } from '../../features/opinion/components/OpinionArea'
@@ -72,6 +73,8 @@ export function ShortsPage({
   renderOpinions,
 }: ShortsPageProps) {
   const feed = useShortFeed(request)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [opinionTarget, setOpinionTarget] = useState<HTMLDivElement | null>(null)
   const active = feed.trials[feed.index]
   const previous = feed.trials[feed.index - 1]
   const next = feed.trials[feed.index + 1]
@@ -97,7 +100,12 @@ export function ShortsPage({
 
   if (feed.loading) return <ScreenSkeleton screen="shorts" />
 
-  return (
+  function closePanel() {
+    setPanelOpen(false)
+    carousel.stageRef.current?.querySelector<HTMLButtonElement>('[aria-controls="shorts-opinions"]')?.focus()
+  }
+
+  const stage = (
     <section
       className="group/stage relative box-border flex min-h-[410px] w-full min-w-0 flex-1 touch-pan-y items-stretch overflow-clip bg-ui-border px-6 pt-4 pb-[22px] [--shorts-card-gap:12px] data-dragging:cursor-grabbing data-dragging:select-none"
       aria-label="숏폼"
@@ -124,6 +132,8 @@ export function ShortsPage({
           <ShortTrialCard
             trial={active}
             request={request}
+            opinionTarget={opinionTarget}
+            onTogglePanel={() => setPanelOpen((open) => !open)}
             renderOpinions={renderOpinions ?? ((context) => (
               <OpinionArea {...context} request={request} />
             ))}
@@ -171,5 +181,17 @@ export function ShortsPage({
         </p>
       )}
     </section>
+  )
+
+  return (
+    <div className={cn(
+      'relative right-0 mx-auto flex w-full max-w-[600px] min-w-0 flex-1 [--panel-width:clamp(288px,28vw,400px)] motion-safe:transition-[right] motion-safe:duration-200',
+      panelOpen && active && 'right-[max(0px,calc(340px_+_var(--panel-width)_-_50%))]',
+    )}>
+      {stage}
+      {panelOpen && active && (
+        <ShortsOpinionPanel trialId={active.trialId} onTarget={setOpinionTarget} onClose={closePanel} />
+      )}
+    </div>
   )
 }

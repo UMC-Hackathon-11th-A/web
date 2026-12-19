@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import eye from '../../../assets/ui/62850f6aab5fac70.svg'
 import opinions from '../../../assets/ui/7e17af63d2340191.svg'
 import { ShortCardSkeleton } from '../../../shared/components/ShortCardSkeleton'
@@ -34,6 +35,8 @@ interface ShortTrialCardProps {
   trial: ShortTrial
   request: typeof fetch
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
+  opinionTarget?: HTMLDivElement | null
+  onTogglePanel?: () => void
   className?: string
   preview?: boolean
 }
@@ -80,6 +83,8 @@ export function ShortTrialCard({
   trial,
   request,
   renderOpinions,
+  opinionTarget,
+  onTogglePanel,
   className,
   preview = false,
 }: ShortTrialCardProps) {
@@ -280,9 +285,15 @@ export function ShortTrialCard({
         <ShortformAction
           className="absolute -right-1 -bottom-1 z-1 h-12 w-12 rounded-full bg-ui-primary-pale shadow-[0_2px_16px_#0000001f] group-data-dragging/stage:invisible group-data-settling/stage:invisible group-data-moving/stage:invisible [&>span]:hidden"
           label="의견 보기"
+          aria-expanded={Boolean(opinionTarget) || opinionDialog.open}
+          aria-controls={opinionTarget ? 'shorts-opinions' : undefined}
           disabled={!detail}
           title={'의견 ' + trial.opinionCount + '개'}
           onClick={() => {
+            if (onTogglePanel && window.matchMedia('(min-width: 1024px)').matches) {
+              onTogglePanel()
+              return
+            }
             const dialog = dialogRef.current
             if (!dialog || dialog.open) return
 
@@ -290,6 +301,10 @@ export function ShortTrialCard({
             setOpinionDialog(({ opening }) => ({ open: true, opening: opening + 1 }))
           }}
         />
+      )}
+      {opinionTarget && detail && createPortal(
+        renderOpinions?.({ trialId: trial.trialId, voted: detail.voted, options }),
+        opinionTarget,
       )}
       <dialog
         ref={dialogRef}

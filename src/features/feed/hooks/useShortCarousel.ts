@@ -156,6 +156,7 @@ export function useShortCarousel(options: CarouselOptions) {
       return
     if (
       !(event.target instanceof Element) ||
+      !event.currentTarget.contains(event.target) ||
       event.target.closest('button, a, dialog')
     )
       return

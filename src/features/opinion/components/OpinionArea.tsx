@@ -3,7 +3,7 @@ import { Button } from '../../../shared/components/Button'
 import { Chip } from '../../../shared/components/Chip'
 import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMessage'
 import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
-import type { OpinionAreaProps, OpinionListCounts, OpinionSort } from '../types/opinion'
+import type { DeletedOpinionParent, OpinionAreaProps, OpinionItem, OpinionListCounts, OpinionSort } from '../types/opinion'
 import { LockedOpinionPreview } from './LockedOpinionPreview'
 import { OpinionComposer } from './OpinionComposer'
 import { OpinionSkeleton } from './OpinionSkeleton'
@@ -76,12 +76,25 @@ function OpinionList({
   if (result?.status === 'notFound') return <StatusMessage>재판을 찾을 수 없어요.</StatusMessage>
 
   const content = result?.status === 'loaded' ? result.data.content : []
+  const deletedParents = new Map((result?.status === 'loaded' ? result.data.deletedParents ?? [] : [])
+    .map((parent) => [parent.opinionId, parent]))
+  const shownDeletedParents = new Set<number>()
   const visibleRoots = new Set(content.filter((opinion) => opinion.parentOpinionId == null)
     .map((opinion) => opinion.opinionId))
-  // The endpoint returns a flat page. Keep promoted replies and replies whose parent is on another page visible.
-  const visibleOpinions = content.filter((opinion) => opinion.parentOpinionId == null
-    || !visibleRoots.has(opinion.parentOpinionId)
-    || (sort === 'recommended' && opinion.isBest))
+  // A deleted parent has no active list row. Anchor it at its first reply on this page.
+  const visibleOpinions = content.flatMap<OpinionItem | DeletedOpinionParent>((opinion) => {
+    const parentId = opinion.parentOpinionId
+    if (parentId == null) return [opinion]
+
+    const deletedParent = deletedParents.get(parentId)
+    if (deletedParent) {
+      if (shownDeletedParents.has(parentId)) return []
+      shownDeletedParents.add(parentId)
+      return [deletedParent]
+    }
+
+    return !visibleRoots.has(parentId) || (sort === 'recommended' && opinion.isBest) ? [opinion] : []
+  })
 
   function changePage(next: number) {
     setActiveReplyId(undefined)
@@ -163,36 +176,44 @@ function OpinionList({
             <StatusMessage>아직 의견이 없어요.</StatusMessage>
           ) : (
             <div className="divide-y divide-ui-border border-b border-ui-border">
-              {visibleOpinions.map((opinion) => (
-                <div key={opinion.opinionId} className="flow-root">
-                  <OpinionRow opinion={opinion} request={request} onOpinionChanged={handleOpinionChanged} onDeleted={handleDeleted} showReplyLabel={opinion.parentOpinionId != null}
-                    editingId={editingId} onEdit={setEditingId}
-                    optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
-                  {opinion.parentOpinionId == null && (
-                    <OpinionReplies
-                      trialId={trialId}
-                      parent={opinion}
-                      options={options}
-                      request={request}
-                      isComposing={activeReplyId === opinion.opinionId}
-                      isExpanded={Boolean(expandedThreads[opinion.opinionId])}
-                      onCompose={() => setActiveReplyId(opinion.opinionId)}
-                      onCancel={() => setActiveReplyId(undefined)}
-                      onExpandedChange={(expanded) => setExpandedThreads((current) => ({
-                        ...current,
-                        [opinion.opinionId]: expanded,
-                      }))}
-                      onCountsChange={updateCounts}
-                      opinionRevision={opinionRevision}
-                      onOpinionChanged={handleOpinionChanged}
-                      onDeleted={handleDeleted}
-                      deletionRevision={replyDeletions[opinion.opinionId] ?? 0}
-                      editingId={editingId}
-                      onEdit={setEditingId}
-                    />
-                  )}
-                </div>
-              ))}
+              {visibleOpinions.map((opinion) => {
+                const isDeleted = 'message' in opinion
+
+                return (
+                  <div key={opinion.opinionId} className="flow-root">
+                    {isDeleted ? (
+                      <p className="m-0 py-3 text-[13px] text-ui-muted">{opinion.message}</p>
+                    ) : (
+                      <OpinionRow opinion={opinion} request={request} onOpinionChanged={handleOpinionChanged} onDeleted={handleDeleted} showReplyLabel={opinion.parentOpinionId != null}
+                        editingId={editingId} onEdit={setEditingId}
+                        optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
+                    )}
+                    {(isDeleted || opinion.parentOpinionId == null) && (
+                      <OpinionReplies
+                        trialId={trialId}
+                        parent={opinion}
+                        options={options}
+                        request={request}
+                        isComposing={activeReplyId === opinion.opinionId}
+                        isExpanded={expandedThreads[opinion.opinionId] ?? isDeleted}
+                        onCompose={() => setActiveReplyId(opinion.opinionId)}
+                        onCancel={() => setActiveReplyId(undefined)}
+                        onExpandedChange={(expanded) => setExpandedThreads((current) => ({
+                          ...current,
+                          [opinion.opinionId]: expanded,
+                        }))}
+                        onCountsChange={updateCounts}
+                        opinionRevision={opinionRevision}
+                        onOpinionChanged={handleOpinionChanged}
+                        onDeleted={handleDeleted}
+                        deletionRevision={replyDeletions[opinion.opinionId] ?? 0}
+                        editingId={editingId}
+                        onEdit={setEditingId}
+                      />
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )}
           {(page > 0 || result.data.hasNext) && (

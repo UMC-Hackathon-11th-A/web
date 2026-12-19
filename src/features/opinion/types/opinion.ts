@@ -15,8 +15,14 @@ export interface OpinionItem {
   createdAt: string
 }
 
+export interface DeletedOpinionParent {
+  opinionId: number
+  message: string
+}
+
 export interface OpinionPage {
   content: OpinionItem[]
+  deletedParents?: DeletedOpinionParent[]
   hasNext: boolean
   totalElements: number
   totalOpinionCount: number

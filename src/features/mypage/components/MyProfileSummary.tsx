@@ -20,7 +20,11 @@ export function MyProfileSummary({ profile, stats }: { profile: MyProfile; stats
       <section aria-label="내 프로필" className="grid gap-2 rounded-[16px] bg-ui-primary-pale p-4">
         <div className="grid justify-items-start gap-1">
           <h1 className="m-0 text-[18px]/[26px] font-bold break-all text-ui-strong">{profile.nickname}</h1>
-          {profile.featuredTitle && <TitleBadge>{profile.featuredTitle.name}</TitleBadge>}
+          {profile.featuredTitle && (
+            <TitleBadge className="rounded-full bg-white px-2 py-1 text-[12px]">
+              {profile.featuredTitle.name}
+            </TitleBadge>
+          )}
         </div>
         <p className="m-0 text-[14px]/[22px] font-bold text-ui-strong">
           Lv.{stats.level} · {stats.rankName}

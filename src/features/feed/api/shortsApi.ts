@@ -1,4 +1,5 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
+import { showEarnedTitle } from '../../../shared/utils/titleEarned'
 
 export interface ShortTrial {
   trialId: number
@@ -38,6 +39,7 @@ interface ShortVote {
   myOptionId: number
   voteCount: number
   options: ShortOption[]
+  earnedTitle?: string | null
 }
 
 export class ShortsRequestError extends Error {
@@ -82,13 +84,13 @@ export function getShortDetail(
   return fetchData<ShortDetail>('/api/trials/' + trialId, { signal }, request)
 }
 
-export function submitShortVote(
+export async function submitShortVote(
   trialId: number,
   optionId: number,
   signal: AbortSignal,
   request: typeof fetch,
 ) {
-  return fetchData<ShortVote>(
+  const result = await fetchData<ShortVote>(
     '/api/trials/' + trialId + '/votes',
     {
       method: 'POST',
@@ -98,6 +100,8 @@ export function submitShortVote(
     },
     request,
   )
+  if (!signal.aborted) showEarnedTitle(result.earnedTitle)
+  return result
 }
 
 export function shortErrorMessage(error: unknown, fallback: string) {

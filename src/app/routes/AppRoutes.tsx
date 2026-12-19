@@ -1,4 +1,5 @@
 import { readTrialSort } from '../../features/court/types/trial'
+import { OpinionArea } from '../../features/opinion/components/OpinionArea'
 import { LoginPage } from '../../pages/auth/LoginPage'
 import { SignupPage } from '../../pages/auth/SignupPage'
 import { BoardPage } from '../../pages/category/BoardPage'
@@ -31,7 +32,18 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
     case 'board':
       return <BoardPage key={route.categoryId} categoryId={route.categoryId} request={request} />
     case 'trialDetail':
-      return <RequireAuth><TrialDetailPage key={route.trialId} trialId={route.trialId} request={request} /></RequireAuth>
+      return (
+        <RequireAuth>
+          <TrialDetailPage
+            key={route.trialId}
+            trialId={route.trialId}
+            request={request}
+            renderOpinions={(context) => (
+              <OpinionArea {...context} request={request} />
+            )}
+          />
+        </RequireAuth>
+      )
     case 'shorts':
       return (
         <RequireAuth>

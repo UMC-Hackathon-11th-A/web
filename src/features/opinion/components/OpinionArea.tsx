@@ -1,0 +1,136 @@
+import { useEffect, useState } from 'react'
+import { Button } from '../../../shared/components/Button'
+import { Chip } from '../../../shared/components/Chip'
+import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMessage'
+import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
+import type { OpinionAreaProps, OpinionPage, OpinionSort } from '../types/opinion'
+import { LockedOpinionPreview } from './LockedOpinionPreview'
+import { OpinionFilterRail } from './OpinionFilterRail'
+import { OpinionRow } from './OpinionRow'
+
+const SORTS = {
+  recommended: '추천순',
+  latest: '최신순',
+}
+
+export function OpinionArea({ voted, ...props }: OpinionAreaProps) {
+  if (!voted) return <LockedOpinionPreview options={props.options} />
+
+  return <OpinionList key={props.trialId} {...props} />
+}
+
+function OpinionList({
+  trialId,
+  options,
+  request = fetch,
+}: Omit<OpinionAreaProps, 'voted'>) {
+  const [sort, setSort] = useState<OpinionSort>('recommended')
+  const [optionId, setOptionId] = useState<number>()
+  const [page, setPage] = useState(0)
+  const [attempt, setAttempt] = useState(0)
+  const [response, setResponse] = useState<{
+    key: string
+    result: OpinionPageResult
+    counts?: Pick<OpinionPage, 'totalOpinionCount' | 'optionOpinionCounts'>
+  }>()
+  const key = JSON.stringify([sort, optionId, page, attempt])
+  const result = response?.key === key ? response.result : undefined
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function load() {
+      const value = await getOpinionPage(
+        trialId, sort, optionId, page, controller.signal, request,
+      ).catch((): OpinionPageResult => ({ status: 'failed' }))
+      if (controller.signal.aborted) return
+
+      setResponse((previous) => ({
+        key,
+        result: value,
+        counts: value.status === 'loaded' ? value.data : previous?.counts,
+      }))
+    }
+
+    void load()
+    return () => controller.abort()
+  }, [key, optionId, page, request, sort, trialId])
+
+  if (result?.status === 'locked') return <LockedOpinionPreview options={options} />
+  if (result?.status === 'unauthorized') return <StatusMessage>로그인한 뒤 의견을 볼 수 있어요.</StatusMessage>
+  if (result?.status === 'notFound') return <StatusMessage>재판을 찾을 수 없어요.</StatusMessage>
+
+  function selectOption(value?: number) {
+    setOptionId(value)
+    setPage(0)
+  }
+
+  return (
+    <section className="grid min-w-0 grid-cols-1 gap-2" aria-label="의견 목록">
+      <div className="flex min-w-0 items-center gap-2">
+        <OpinionFilterRail label="선택지 필터">
+          <Chip className="shrink-0" selected={optionId === undefined}
+            count={response?.counts?.totalOpinionCount} onClick={() => selectOption()}>
+            전체
+          </Chip>
+          {options.map((option, index) => (
+            <Chip key={option.optionId} className="max-w-56 shrink-0 text-left font-normal aria-pressed:font-bold [&>span:first-child]:min-w-0 [&>span:first-child]:truncate"
+              title={option.label} selected={optionId === option.optionId}
+              count={response?.counts?.optionOpinionCounts.find(
+                (count) => count.optionId === option.optionId,
+              )?.opinionCount}
+              onClick={() => selectOption(option.optionId)}>
+              {String.fromCharCode(65 + index)} {option.label}
+            </Chip>
+          ))}
+        </OpinionFilterRail>
+        <button
+          type="button"
+          aria-label={'의견 정렬 ' + SORTS[sort] + ', 누르면 ' + SORTS[sort === 'latest' ? 'recommended' : 'latest'] + '으로 전환'}
+          className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[12px] font-bold text-ui-primary-dark inherit-font focus-visible:outline-2 focus-visible:outline-offset-2"
+          onClick={() => {
+            setSort((current) => current === 'latest' ? 'recommended' : 'latest')
+            setPage(0)
+          }}
+        >
+          <span aria-hidden="true" className="grid text-start text-[11px] leading-tight">
+            <span className={sort === 'latest' ? 'text-ui-primary-dark' : 'font-normal text-ui-subtle'}>최신순</span>
+            <span className={sort === 'recommended' ? 'text-ui-primary-dark' : 'font-normal text-ui-subtle'}>추천순</span>
+          </span>
+        </button>
+      </div>
+      {!result && <StatusMessage>의견을 불러오는 중이에요.</StatusMessage>}
+      {result?.status === 'failed' && (
+        <RetryMessage onRetry={() => setAttempt((value) => value + 1)}>
+          의견을 불러오지 못했어요.
+        </RetryMessage>
+      )}
+      {result?.status === 'loaded' && (
+        <>
+          {result.data.content.length === 0 ? (
+            <StatusMessage>아직 의견이 없어요.</StatusMessage>
+          ) : (
+            <div className="divide-y divide-ui-border border-b border-ui-border">
+              {result.data.content.map((opinion) => (
+                <OpinionRow key={opinion.opinionId} opinion={opinion}
+                  optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
+              ))}
+            </div>
+          )}
+          {(page > 0 || result.data.hasNext) && (
+            <nav aria-label="의견 페이지" className="flex justify-center gap-2">
+              <Button size="medium" variant="secondary" disabled={page === 0}
+                onClick={() => setPage((value) => value - 1)}>
+                이전
+              </Button>
+              <Button size="medium" variant="secondary" disabled={!result.data.hasNext}
+                onClick={() => setPage((value) => value + 1)}>
+                다음
+              </Button>
+            </nav>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

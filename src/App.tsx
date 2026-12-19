@@ -13,7 +13,7 @@ import {
   TRIAL_WRITE_PATH,
 } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
-import { HomeProfileCard } from './features/mypage/components/HomeProfileCard'
+import { ProfileSidebarCard } from './features/mypage/components/ProfileSidebarCard'
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
@@ -31,7 +31,7 @@ function App({ request }: { request?: typeof fetch }) {
   const route = parseRoute(pathname, search)
   const isDesktop = useDesktop()
   const isMobileEditor = !isDesktop && (route.name === 'write' || route.name === 'profileEdit')
-  const showHomeProfile = isDesktop && route.name === 'home'
+  const showProfileSidebar = isDesktop && (route.name === 'home' || route.name === 'categories')
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
   const showWriteButton =
@@ -62,7 +62,7 @@ function App({ request }: { request?: typeof fetch }) {
       mobileStatusBar={<StatusBar />}
       bodyClassName={cn(
         isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
-        showHomeProfile && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
+        showProfileSidebar && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
       )}
       header={isDesktop ? (
         <header className="sticky top-0 z-5 box-border flex h-[var(--desktop-header-height)] shrink-0 items-center justify-center bg-white px-5">
@@ -99,7 +99,7 @@ function App({ request }: { request?: typeof fetch }) {
     >
       {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
       <AppRoutes route={route} request={appRequest} />
-      {showHomeProfile && <HomeProfileCard request={appRequest} />}
+      {showProfileSidebar && <ProfileSidebarCard request={appRequest} />}
       {warmTab && <WarmTabData request={appRequest} activeTab={warmTab} />}
       <TitleEarnedToast />
     </AppFrame>

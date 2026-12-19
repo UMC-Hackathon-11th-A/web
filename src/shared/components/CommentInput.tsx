@@ -1,4 +1,5 @@
-import { type FormEvent, type ReactNode } from 'react'
+import { type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { cn } from '../utils/cn'
 import { Button } from './Button'
 
 interface CommentInputProps {
@@ -10,6 +11,7 @@ interface CommentInputProps {
   leading?: ReactNode
   maxLength?: number
   disabled?: boolean
+  variant?: 'default' | 'inline'
 }
 
 export function CommentInput({
@@ -21,7 +23,19 @@ export function CommentInput({
   leading,
   maxLength,
   disabled,
+  variant = 'default',
 }: CommentInputProps) {
+  const inline = variant === 'inline'
+  const fieldProps = {
+    'aria-label': label,
+    value,
+    placeholder,
+    maxLength,
+    disabled,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange(event.currentTarget.value),
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const comment = value.trim()
@@ -30,20 +44,32 @@ export function CommentInput({
 
   return (
     <form
-      className="flex items-center gap-2 rounded-[12px] border border-ui-border bg-ui-field p-2 text-ui-text focus-within:border-ui-primary"
+      className={cn(
+        'flex items-center gap-2 rounded-[12px] border border-ui-border bg-ui-field p-2 text-ui-text focus-within:border-ui-primary',
+        inline && 'items-end rounded-[20px] border-transparent px-4 py-2',
+      )}
       onSubmit={handleSubmit}
     >
       {leading}
-      <input
-        className="min-w-0 flex-1 border-0 bg-transparent p-1.5 text-inherit inherit-font text-[14px] outline-none placeholder:text-ui-subtle"
-        aria-label={label}
-        value={value}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        disabled={disabled}
-        onChange={(event) => onChange(event.currentTarget.value)}
-      />
-      <Button type="submit" size="medium" disabled={disabled || !value.trim()}>
+      {inline ? (
+        <textarea
+          {...fieldProps}
+          rows={1}
+          className="min-h-7 max-h-28 min-w-0 flex-1 resize-none border-0 bg-transparent py-1.5 text-inherit inherit-font text-[13px] leading-[1.6] outline-none [field-sizing:content] placeholder:text-ui-subtle"
+        />
+      ) : (
+        <input
+          {...fieldProps}
+          className="min-w-0 flex-1 border-0 bg-transparent p-1.5 text-inherit inherit-font text-[14px] outline-none placeholder:text-ui-subtle"
+        />
+      )}
+      <Button
+        type="submit"
+        size="medium"
+        variant={inline ? 'ghost' : 'primary'}
+        className={inline ? 'min-h-7 min-w-0 shrink-0 border-transparent px-0 text-[13px] text-ui-primary-dark focus-visible:outline-2' : undefined}
+        disabled={disabled || !value.trim()}
+      >
         등록
       </Button>
     </form>

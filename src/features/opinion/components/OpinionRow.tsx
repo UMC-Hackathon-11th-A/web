@@ -3,9 +3,11 @@ import heart from '../../../assets/ui/adeb65b95d0eaea1.svg'
 import filledHeart from '../../../assets/ui/47b8dcad370e1361.svg'
 import { TitleBadge } from '../../../shared/components/TitleBadge'
 import { cn } from '../../../shared/utils/cn'
-import { setOpinionLike } from '../api/opinionApi'
+import { deleteOpinion, setOpinionLike } from '../api/opinionApi'
 import type { OpinionItem } from '../types/opinion'
 import { OpinionEditor } from './OpinionEditor'
+
+const ACTION_CLASS = 'cursor-pointer border-0 bg-transparent p-0 inherit-font text-[11px] text-ui-subtle hover:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-50'
 
 const absoluteDate = new Intl.DateTimeFormat('ko-KR', {
   dateStyle: 'medium',
@@ -31,6 +33,7 @@ export function OpinionRow({
   showReplyLabel = false,
   request,
   onOpinionChanged,
+  onDeleted,
   editingId,
   onEdit,
 }: {
@@ -39,6 +42,7 @@ export function OpinionRow({
   showReplyLabel?: boolean
   request: typeof fetch
   onOpinionChanged: () => void
+  onDeleted: (parentOpinionId: number | null) => void
   editingId?: string
   onEdit: (rowId?: string) => void
 }) {
@@ -48,6 +52,7 @@ export function OpinionRow({
     source: OpinionItem
     data: Pick<OpinionItem, 'liked' | 'likeCount'>
   }>()
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState<string>()
   const pending = useRef<AbortController | null>(null)
@@ -78,6 +83,29 @@ export function OpinionRow({
     }
   }
 
+  async function handleDelete() {
+    if (!opinion.isMine || !isConfirmingDelete || pending.current) return
+
+    const controller = new AbortController()
+    pending.current = controller
+    setIsPending(true)
+    setError(undefined)
+    try {
+      await deleteOpinion(opinion.opinionId, request, controller.signal)
+      if (controller.signal.aborted) return
+      setIsConfirmingDelete(false)
+      onDeleted(opinion.parentOpinionId)
+    } catch (cause) {
+      if (!controller.signal.aborted) {
+        setError(cause instanceof Error && !(cause instanceof TypeError)
+          ? cause.message : '삭제하지 못했어요. 다시 시도해 주세요.')
+      }
+    } finally {
+      pending.current = null
+      if (!controller.signal.aborted) setIsPending(false)
+    }
+  }
+
   return (
     <article className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3 text-left text-ui-text",
       isEditing && "bg-ui-field")}>
@@ -101,11 +129,18 @@ export function OpinionRow({
             {formatOpinionTime(opinion.createdAt)}
           </time>
           {opinion.isMine && (
-            <button type="button" onClick={() => onEdit(rowId)}
-              aria-expanded={isEditing}
-              className="cursor-pointer border-0 bg-transparent p-0 inherit-font text-[11px] text-ui-subtle hover:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2">
-              수정
-            </button>
+            <>
+              <button type="button" onClick={() => onEdit(rowId)} aria-expanded={isEditing}
+                disabled={isConfirmingDelete} className={ACTION_CLASS}>
+                수정
+              </button>
+              <button type="button" onClick={() => {
+                setError(undefined)
+                setIsConfirmingDelete((current) => !current)
+              }} aria-expanded={isConfirmingDelete} disabled={isEditing || isPending} className={ACTION_CLASS}>
+                삭제
+              </button>
+            </>
           )}
         </header>
         {opinion.isBest && (
@@ -134,6 +169,23 @@ export function OpinionRow({
         <img className="h-6 w-6" src={liked ? filledHeart : heart} alt="" />
         {likeCount}
       </button>
+      {isConfirmingDelete && (
+        <div className="col-span-2 mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-ui-field px-3 py-2 text-[12px] text-ui-muted"
+          role="group" aria-label="삭제 확인">
+          <span className="me-auto">{opinion.parentOpinionId == null ? '이 의견을 삭제할까요?' : '이 답글을 삭제할까요?'}</span>
+          <button type="button" className={ACTION_CLASS} disabled={isPending}
+            onClick={() => {
+              setError(undefined)
+              setIsConfirmingDelete(false)
+            }}>
+            취소
+          </button>
+          <button type="button" className={cn(ACTION_CLASS, 'font-bold text-ui-danger hover:text-ui-danger')}
+            disabled={isPending} onClick={() => void handleDelete()}>
+            삭제하기
+          </button>
+        </div>
+      )}
       {error && <p role="alert" className="col-span-2 m-0 mt-1 text-[12px] text-ui-danger">{error}</p>}
     </article>
   )

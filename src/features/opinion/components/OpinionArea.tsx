@@ -30,6 +30,7 @@ function OpinionList({
   const [optionId, setOptionId] = useState<number>()
   const [page, setPage] = useState(0)
   const [attempt, setAttempt] = useState(0)
+  const [replyDeletions, setReplyDeletions] = useState<Record<number, number>>({})
   const [opinionRevision, setOpinionRevision] = useState(0)
   const [editingId, setEditingId] = useState<string>()
   const [activeReplyId, setActiveReplyId] = useState<number>()
@@ -50,6 +51,9 @@ function OpinionList({
         trialId, sort, optionId, page, controller.signal, request,
       ).catch((): OpinionPageResult => ({ status: 'failed' }))
       if (controller.signal.aborted) return
+      if (page > 0 && value.status === 'loaded' && value.data.content.length === 0) {
+        setPage((current) => Math.max(0, current - 1))
+      }
 
       setResponse((previous) => ({
         key,
@@ -91,6 +95,16 @@ function OpinionList({
 
   function handleOpinionChanged() {
     setOpinionRevision((current) => current + 1)
+  }
+
+  function handleDeleted(parentOpinionId: number | null) {
+    if (parentOpinionId != null) {
+      setReplyDeletions((current) => ({
+        ...current,
+        [parentOpinionId]: (current[parentOpinionId] ?? 0) + 1,
+      }))
+    }
+    handleOpinionChanged()
   }
 
   function refreshOpinions() {
@@ -147,7 +161,7 @@ function OpinionList({
             <div className="divide-y divide-ui-border border-b border-ui-border">
               {visibleOpinions.map((opinion) => (
                 <div key={opinion.opinionId} className="flow-root">
-                  <OpinionRow opinion={opinion} request={request} onOpinionChanged={handleOpinionChanged} showReplyLabel={opinion.parentOpinionId != null}
+                  <OpinionRow opinion={opinion} request={request} onOpinionChanged={handleOpinionChanged} onDeleted={handleDeleted} showReplyLabel={opinion.parentOpinionId != null}
                     editingId={editingId} onEdit={setEditingId}
                     optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
                   {opinion.parentOpinionId == null && (
@@ -167,6 +181,8 @@ function OpinionList({
                       onCountsChange={updateCounts}
                       opinionRevision={opinionRevision}
                       onOpinionChanged={handleOpinionChanged}
+                      onDeleted={handleDeleted}
+                      deletionRevision={replyDeletions[opinion.opinionId] ?? 0}
                       editingId={editingId}
                       onEdit={setEditingId}
                     />

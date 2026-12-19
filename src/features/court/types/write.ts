@@ -1,7 +1,7 @@
 /** 글쓰기(W101) 입력 규칙. 서버 검증과 같은 값이다. */
-export const TITLE_MIN_LENGTH = 5
+export const TITLE_MIN_LENGTH = 2
 export const TITLE_MAX_LENGTH = 40
-export const BODY_MIN_LENGTH = 10
+export const BODY_MIN_LENGTH = 1
 export const BODY_MAX_LENGTH = 2000
 export const OPTION_MAX_LENGTH = 80
 
@@ -38,10 +38,7 @@ export function validateDraft(draft: TrialDraft): DraftErrors {
     errors.title = '제목은 ' + TITLE_MIN_LENGTH + '자 이상 입력해 주세요'
   }
 
-  if (!body) errors.body = '본문을 입력해 주세요'
-  else if (body.length < BODY_MIN_LENGTH) {
-    errors.body = '본문은 ' + BODY_MIN_LENGTH + '자 이상 입력해 주세요'
-  }
+  if (body.length < BODY_MIN_LENGTH) errors.body = '본문을 입력해 주세요'
 
   if (!optionA) errors.optionA = '선택지를 입력해 주세요'
   if (!optionB) errors.optionB = '선택지를 입력해 주세요'

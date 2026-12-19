@@ -58,7 +58,7 @@ function App({ request }: { request?: typeof fetch }) {
               aria-label="재판 검색"
             >
               <img className="block flex-none" src={searchIcon} alt="" />
-              <span>검색어를 입력하세요</span>
+              <span className="truncate">검색어를 입력하세요</span>
             </AppLink>
           )}
         </TopBar>

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import heart from '../../../assets/ui/adeb65b95d0eaea1.svg'
 import filledHeart from '../../../assets/ui/47b8dcad370e1361.svg'
 import { TitleBadge } from '../../../shared/components/TitleBadge'
 import { cn } from '../../../shared/utils/cn'
 import { setOpinionLike } from '../api/opinionApi'
 import type { OpinionItem } from '../types/opinion'
+import { OpinionEditor } from './OpinionEditor'
 
 const absoluteDate = new Intl.DateTimeFormat('ko-KR', {
   dateStyle: 'medium',
@@ -29,14 +30,20 @@ export function OpinionRow({
   optionIndex,
   showReplyLabel = false,
   request,
-  onLikeChanged,
+  onOpinionChanged,
+  editingId,
+  onEdit,
 }: {
   opinion: OpinionItem
   optionIndex: number
   showReplyLabel?: boolean
   request: typeof fetch
-  onLikeChanged: () => void
+  onOpinionChanged: () => void
+  editingId?: string
+  onEdit: (rowId?: string) => void
 }) {
+  const rowId = useId()
+  const isEditing = editingId === rowId
   const [update, setUpdate] = useState<{
     source: OpinionItem
     data: Pick<OpinionItem, 'liked' | 'likeCount'>
@@ -59,7 +66,7 @@ export function OpinionRow({
       const data = await setOpinionLike(opinion.opinionId, !liked, request, controller.signal)
       if (controller.signal.aborted) return
       setUpdate({ source: opinion, data })
-      onLikeChanged()
+      onOpinionChanged()
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(cause instanceof Error && !(cause instanceof TypeError)
@@ -72,7 +79,8 @@ export function OpinionRow({
   }
 
   return (
-    <article className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3 text-left text-ui-text">
+    <article className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3 text-left text-ui-text",
+      isEditing && "bg-ui-field")}>
       <div className="grid min-w-0 gap-2">
         <header className="flex flex-wrap items-center gap-1.5">
           <span
@@ -92,13 +100,29 @@ export function OpinionRow({
           <time className="text-[11px] text-ui-subtle" dateTime={opinion.createdAt}>
             {formatOpinionTime(opinion.createdAt)}
           </time>
+          {opinion.isMine && (
+            <button type="button" onClick={() => onEdit(rowId)}
+              aria-expanded={isEditing}
+              className="cursor-pointer border-0 bg-transparent p-0 inherit-font text-[11px] text-ui-subtle hover:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2">
+              수정
+            </button>
+          )}
         </header>
         {opinion.isBest && (
           <span className="w-fit rounded-[4px] bg-ui-primary-pale px-1.5 py-0.5 text-[11px] font-bold text-ui-primary-dark">
             베스트 의견
           </span>
         )}
-        <p className="m-0 text-[13px] leading-[1.6] wrap-anywhere whitespace-pre-wrap">{opinion.body}</p>
+        {isEditing ? (
+          <OpinionEditor opinion={opinion} request={request}
+            onCancel={() => onEdit()}
+            onSaved={() => {
+              onEdit()
+              onOpinionChanged()
+            }} />
+        ) : (
+          <p className="m-0 text-[13px] leading-[1.6] wrap-anywhere whitespace-pre-wrap">{opinion.body}</p>
+        )}
       </div>
       <button type="button"
         className="grid min-w-6 cursor-pointer justify-items-center gap-0.5 border-0 bg-transparent p-0 inherit-font text-[11px] text-ui-subtle focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default"

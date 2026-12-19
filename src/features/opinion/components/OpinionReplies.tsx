@@ -20,13 +20,15 @@ interface OpinionRepliesProps {
   onCancel: () => void
   onExpandedChange: (expanded: boolean) => void
   onCountsChange: (counts: OpinionListCounts) => void
-  likeRevision: number
-  onLikeChanged: () => void
+  opinionRevision: number
+  onOpinionChanged: () => void
+  editingId?: string
+  onEdit: (rowId?: string) => void
 }
 
 export function OpinionReplies({
   trialId, parent, options, request, isComposing, isExpanded,
-  onCompose, onCancel, onExpandedChange, onCountsChange, likeRevision, onLikeChanged,
+  onCompose, onCancel, onExpandedChange, onCountsChange, opinionRevision, onOpinionChanged, editingId, onEdit,
 }: OpinionRepliesProps) {
   const id = useId()
   const [revision, setRevision] = useState(0)
@@ -100,7 +102,7 @@ export function OpinionReplies({
                 <ReplyPage key={revision + ':' + currentServerPage}
                   trialId={trialId} parentOpinionId={parent.opinionId} options={options}
                   request={request} serverPage={currentServerPage}
-                  likeRevision={likeRevision} onLikeChanged={onLikeChanged} />
+                  opinionRevision={opinionRevision} onOpinionChanged={onOpinionChanged} editingId={editingId} onEdit={onEdit} />
               )}
               {oldestServerPage > 0 && (
                 <nav aria-label="답글 페이지" className="flex justify-center gap-2">
@@ -128,8 +130,8 @@ export function OpinionReplies({
 }
 
 function ReplyPage({
-  trialId, parentOpinionId, options, request, serverPage, likeRevision, onLikeChanged,
-}: Pick<OpinionRepliesProps, 'trialId' | 'options' | 'request' | 'likeRevision' | 'onLikeChanged'> & {
+  trialId, parentOpinionId, options, request, serverPage, opinionRevision, onOpinionChanged, editingId, onEdit,
+}: Pick<OpinionRepliesProps, 'trialId' | 'options' | 'request' | 'opinionRevision' | 'onOpinionChanged' | 'editingId' | 'onEdit'> & {
   parentOpinionId: number
   serverPage: number
 }) {
@@ -148,7 +150,7 @@ function ReplyPage({
 
     void load()
     return () => controller.abort()
-  }, [attempt, likeRevision, parentOpinionId, request, serverPage, trialId])
+  }, [attempt, opinionRevision, parentOpinionId, request, serverPage, trialId])
 
   if (!result) return <StatusMessage>답글을 불러오는 중이에요.</StatusMessage>
   if (result.status === 'unauthorized') return <StatusMessage>로그인한 뒤 답글을 볼 수 있어요.</StatusMessage>
@@ -170,7 +172,8 @@ function ReplyPage({
   return (
     <div className="divide-y divide-ui-border">
       {result.data.content.toReversed().map((reply) => (
-        <OpinionRow key={reply.opinionId} opinion={reply} request={request} onLikeChanged={onLikeChanged}
+        <OpinionRow key={reply.opinionId} opinion={reply} request={request} onOpinionChanged={onOpinionChanged}
+          editingId={editingId} onEdit={onEdit}
           optionIndex={options.findIndex((option) => option.optionId === reply.optionId)} />
       ))}
     </div>

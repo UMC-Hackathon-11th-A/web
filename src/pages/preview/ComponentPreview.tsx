@@ -88,7 +88,7 @@ function NavigationSamples() {
         </div>
       </Sample>
       <Sample name="구역 제목 · 정렬 · 메뉴">
-        <SectionHeader>지금 뜨거운 재판</SectionHeader>
+        <SectionHeader>인기 게시물</SectionHeader>
         <div className={INLINE_CLASS}>
           <Sort options={SORT_OPTIONS} value={sort} onChange={setSort} />
           <Sort

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
@@ -102,6 +102,23 @@ export function ShortsPage({
     previous: feed.previous,
     next: feed.next,
   })
+
+  const handleArrowKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.repeat ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    if (event.target instanceof Element &&
+        event.target.closest('input, textarea, select, [contenteditable], [role="textbox"], dialog')) return
+
+    event.preventDefault()
+    void carousel.move(event.key === 'ArrowLeft' ? 'previous' : 'next')
+  })
+
+  useEffect(() => {
+    if (!isDesktop) return
+    window.addEventListener('keydown', handleArrowKey)
+    return () => window.removeEventListener('keydown', handleArrowKey)
+  }, [isDesktop])
 
   const nextId = next?.trialId
   const afterNextId = afterNext?.trialId

@@ -82,17 +82,13 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
     route.name === 'myActivity' ||
     route.name === 'myTitles' ||
     route.name === 'myAccount' ||
+    route.name === 'profileEdit' ||
     route.name === 'settings'
   ) return 'my'
   return 'home'
 }
 
-/** 상단 바·탭 없이 자기 화면 틀(AppFrame)을 직접 그리는 화면. 로그인·회원가입·글쓰기가 해당한다. */
+/** 인증 화면은 상단 바와 메뉴 없이 전용 틀을 사용한다. */
 export function hasOwnFrame(route: AppRoute) {
-  return (
-    route.name === 'login' ||
-    route.name === 'signup' ||
-    route.name === 'profileEdit' ||
-    route.name === 'write'
-  )
+  return route.name === 'login' || route.name === 'signup'
 }

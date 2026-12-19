@@ -13,7 +13,7 @@ import {
   TRIAL_WRITE_PATH,
 } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
-import { HomeProfileCard } from './features/mypage/components/HomeProfileCard'
+import { ProfileSidebarCard } from './features/mypage/components/ProfileSidebarCard'
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
@@ -30,7 +30,8 @@ function App({ request }: { request?: typeof fetch }) {
   const { pathname, search } = new URL(path)
   const route = parseRoute(pathname, search)
   const isDesktop = useDesktop()
-  const showHomeProfile = isDesktop && route.name === 'home'
+  const isMobileEditor = !isDesktop && (route.name === 'write' || route.name === 'profileEdit')
+  const showProfileSidebar = isDesktop && (route.name === 'home' || route.name === 'categories')
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
   const showWriteButton =
@@ -45,7 +46,6 @@ function App({ request }: { request?: typeof fetch }) {
     return () => window.removeEventListener(TITLE_EARNED_EVENT, refresh)
   }, [appRequest])
 
-  // 로그인·회원가입은 상단 바·탭 없이 화면이 직접 틀을 그린다.
   if (hasOwnFrame(route)) {
     return <AppRoutes route={route} request={appRequest} />
   }
@@ -56,17 +56,16 @@ function App({ request }: { request?: typeof fetch }) {
 
   return (
     <AppFrame
-      className={isDesktop ? cn(
-        'pl-[var(--sidebar-width)]',
-        isShorts ? '[--sidebar-width:80px]' : '[--sidebar-width:232px]',
-      ) : undefined}
+      className={isDesktop
+        ? 'pl-[var(--sidebar-width)] [--sidebar-width:80px] [--desktop-header-height:88px]'
+        : undefined}
       mobileStatusBar={<StatusBar />}
       bodyClassName={cn(
         isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
-        showHomeProfile && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
+        showProfileSidebar && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
       )}
       header={isDesktop ? (
-        <header className="box-border flex h-[88px] items-center justify-center border-b border-ui-soft px-5">
+        <header className="sticky top-0 z-5 box-border flex h-[var(--desktop-header-height)] shrink-0 items-center justify-center bg-white px-5">
           <div className="w-full max-w-[560px] rounded-[12px] focus-within:ring-2 focus-within:ring-ui-primary-tint">
             <TrialSearchField
               key={isSearch ? route.keyword : route.name}
@@ -75,7 +74,7 @@ function App({ request }: { request?: typeof fetch }) {
             />
           </div>
         </header>
-      ) : (
+      ) : !isMobileEditor && (
         <TopBar
           onWrite={showWriteButton ? () => navigateTo(TRIAL_WRITE_PATH) : undefined}
           className={isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5'}
@@ -94,13 +93,13 @@ function App({ request }: { request?: typeof fetch }) {
           )}
         </TopBar>
       )}
-      navigation={isDesktop ? <DesktopNavigation route={route} /> : (
+      navigation={isDesktop ? <DesktopNavigation route={route} /> : !isMobileEditor && (
         <TopNav active={getActiveTab(route)} onChange={handleTabChange} />
       )}
     >
       {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
       <AppRoutes route={route} request={appRequest} />
-      {showHomeProfile && <HomeProfileCard request={appRequest} />}
+      {showProfileSidebar && <ProfileSidebarCard request={appRequest} />}
       {warmTab && <WarmTabData request={appRequest} activeTab={warmTab} />}
       <TitleEarnedToast />
     </AppFrame>

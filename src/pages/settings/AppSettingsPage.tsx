@@ -8,6 +8,7 @@ import { StatusMessage } from '../../shared/components/StatusMessage'
 
 // Figma 기준 표시 버전. 배포 버전 관리가 정해지면 빌드 값으로 바꾼다.
 const APP_VERSION = '1.0.0'
+const SETTINGS_ROW_CLASS = 'min-h-13 min-[1024px]:[font:inherit]'
 
 // 이전 화면이 없으면 마이 탭으로 돌아간다.
 function handleBack() {
@@ -32,14 +33,14 @@ export function AppSettingsPage({
       <section aria-label="앱 설정">
         <PageHeader title="앱 설정" onBack={handleBack} />
         <div className="grid">
-          <MenuRow className="min-h-13" onClick={() => handlePreparing('공지사항')}>
+          <MenuRow className={SETTINGS_ROW_CLASS} onClick={() => handlePreparing('공지사항')}>
             공지사항
           </MenuRow>
-          <MenuRow className="min-h-13" onClick={() => handlePreparing('이용약관')}>
+          <MenuRow className={SETTINGS_ROW_CLASS} onClick={() => handlePreparing('이용약관')}>
             이용약관
           </MenuRow>
           <MenuRow
-            className="min-h-13"
+            className={SETTINGS_ROW_CLASS}
             onClick={() => handlePreparing('개인정보 처리방침')}
           >
             개인정보 처리방침

@@ -14,43 +14,43 @@ const links = [
 ] as const
 
 export function DesktopNavigation({ route }: { route: AppRoute }) {
-  const compact = route.name === 'shorts'
-  const active = route.name === 'settings' ? 'settings' : getActiveTab(route)
+  const active = route.name === 'settings' || route.name === 'write' ? route.name : getActiveTab(route)
 
   return (
-    <nav
-      aria-label="주요 메뉴"
-      className={cn(
-        'fixed inset-y-0 left-0 z-10 box-border flex w-[var(--sidebar-width)] flex-col gap-1 overflow-y-auto border-r border-ui-soft bg-white px-4 py-5',
-      )}
-    >
+    <>
       <AppLink
         href={TAB_ROUTES.home}
-        className="mb-auto flex min-h-12 items-center gap-3 px-2 pb-6 text-[21px] font-extrabold tracking-tight text-ui-strong no-underline focus-visible:outline-ui-primary"
+        className="fixed top-6 left-6 z-10 flex items-center gap-3 whitespace-nowrap text-[21px] font-extrabold tracking-tight text-ui-strong no-underline focus-visible:outline-ui-primary"
         aria-label="버드나무 홈"
       >
-        <img src={logo} alt="" />
-        {!compact && '버드나무'}
+        <img className="block shrink-0" src={logo} alt="" />
+        <span>버드나무</span>
       </AppLink>
-      {links.map(([name, label, href]) => (
-        <AppLink
-          key={name}
-          href={href}
-          title={compact ? label : undefined}
-          aria-label={label}
-          aria-current={active === name ? 'page' : undefined}
-          className={cn(
-            'flex min-h-12 items-center gap-4 rounded-[14px] text-[16px] font-medium text-ui-text no-underline transition-colors hover:bg-ui-soft focus-visible:outline-ui-primary',
-            compact ? 'justify-center' : 'px-4',
-            name === 'settings' && 'mt-auto',
-            name === 'write' && 'mt-4 mb-6 text-ui-primary-dark',
-            active === name && 'bg-ui-primary-pale font-bold text-ui-primary-dark hover:bg-ui-primary-pale',
-          )}
-        >
-          <NavigationIcon name={name} />
-          {!compact && label}
-        </AppLink>
-      ))}
-    </nav>
+      <nav
+        aria-label="주요 메뉴"
+        className="group/sidebar fixed top-[var(--desktop-header-height)] bottom-0 left-0 z-10 box-border flex w-[var(--sidebar-width)] flex-col gap-1 overflow-x-hidden overflow-y-auto bg-white px-4 pb-5 hover:w-[232px] has-[:focus-visible]:w-[232px] motion-safe:transition-[width] motion-safe:duration-200"
+      >
+        {links.map(([name, label, href]) => (
+          <AppLink
+            key={name}
+            href={href}
+            aria-label={label}
+            aria-current={active === name ? 'page' : undefined}
+            className={cn(
+              'flex min-h-12 shrink-0 items-center gap-3 rounded-[14px] px-3 text-[16px] font-medium text-ui-text no-underline transition-colors hover:bg-ui-soft focus-visible:outline-ui-primary',
+              name === 'home' && 'mt-auto',
+              name === 'settings' && 'mt-auto',
+              name === 'write' && 'mt-4 mb-6 text-ui-primary-dark',
+              active === name && 'bg-ui-primary-pale font-bold text-ui-primary-dark hover:bg-ui-primary-pale',
+            )}
+          >
+            <NavigationIcon name={name} className="shrink-0" />
+            <span className="invisible whitespace-nowrap group-hover/sidebar:visible group-has-[:focus-visible]/sidebar:visible">
+              {label}
+            </span>
+          </AppLink>
+        ))}
+      </nav>
+    </>
   )
 }

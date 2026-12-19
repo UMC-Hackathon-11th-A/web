@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BottomSheet } from '../../../shared/components/BottomSheet'
 import { Button } from '../../../shared/components/Button'
+import { Spinner } from '../../../shared/components/Spinner'
 import { MenuRow } from '../../../shared/components/MenuRow'
 import { useLogout } from '../hooks/useLogout'
 
@@ -45,7 +46,7 @@ export function LogoutMenuRow({ request, showChevron, tone }: LogoutMenuRowProps
             disabled={isLoggingOut}
             onClick={handleLogout}
           >
-            {isLoggingOut ? '로그아웃하는 중' : '로그아웃'}
+            {isLoggingOut ? <Spinner label="로그아웃 중">로그아웃</Spinner> : '로그아웃'}
           </Button>
         </div>
       </BottomSheet>

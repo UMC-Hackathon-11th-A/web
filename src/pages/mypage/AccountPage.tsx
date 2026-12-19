@@ -14,7 +14,9 @@ import { AppFrame } from '../../shared/components/AppFrame'
 import { BottomSheet } from '../../shared/components/BottomSheet'
 import { MenuRow } from '../../shared/components/MenuRow'
 import { PageHeader } from '../../shared/components/PageHeader'
-import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
+import { Skeleton } from '../../shared/components/Skeleton'
+import { Spinner } from '../../shared/components/Spinner'
+import { RetryMessage } from '../../shared/components/StatusMessage'
 import { TextField } from '../../shared/components/TextField'
 import { StatusBar } from '../../shared/components/StatusBar'
 import { TopBar } from '../../shared/components/TopBar'
@@ -42,12 +44,11 @@ function ProfileForm({ profile, titles, request }: {
 
   let hint = '한글·영문·숫자 2~10자'
   if (nickname && !valid) hint = '한글·영문·숫자 2~10자로 입력해 주세요'
-  else if (check.state.status === 'checking') hint = '확인하고 있어요'
   else if (check.state.status === 'available') hint = '사용할 수 있는 닉네임이에요'
   else if (check.state.status === 'taken') hint = '이미 사용 중인 닉네임이에요'
   else if (check.state.status === 'invalid') hint = check.state.message
   else if (check.state.status === 'failed') hint = '확인하지 못했어요. 다시 시도해 주세요'
-  else if (changedNickname) hint = '중복확인을 눌러 주세요'
+  else if (changedNickname && check.state.status !== 'checking') hint = '중복확인을 눌러 주세요'
   const hasNicknameError = (!!nickname && !valid) || ['taken', 'invalid', 'failed'].includes(check.state.status)
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
@@ -82,7 +83,11 @@ function ProfileForm({ profile, titles, request }: {
     <AppFrame mobileStatusBar={<StatusBar />} header={
       <TopBar variant="close" title="프로필 변경" onClose={() => navigateTo(MY_ROUTES.account)}
         className="gap-2.5 border-b-0 pr-2 pl-3.5"
-        action={<button type="submit" form="profile-edit" disabled={!canSave} className="h-11 cursor-pointer border-0 bg-transparent px-2 text-[16px]/[24px] font-bold text-ui-primary disabled:cursor-default disabled:text-ui-disabled">{isSaving ? '저장 중' : '저장'}</button>} />
+        action={
+          <button type="submit" form="profile-edit" disabled={!canSave} className="h-11 cursor-pointer border-0 bg-transparent px-2 text-[16px]/[24px] font-bold text-ui-primary disabled:cursor-default disabled:text-ui-disabled">
+            {isSaving ? <Spinner label="프로필 저장 중">저장</Spinner> : '저장'}
+          </button>
+        } />
     }>
     <form id="profile-edit" className="grid gap-6 pt-1" onSubmit={handleSave}>
       <TextField
@@ -93,7 +98,13 @@ function ProfileForm({ profile, titles, request }: {
         onChange={(event) => { setNickname(event.target.value); check.reset(); setMessage('') }}
         hint={hint}
         state={hasNicknameError ? 'error' : checked ? 'success' : 'default'}
-        action={<AvailabilityButton disabled={!valid || !changedNickname || isSaving || check.state.status === 'checking'} onClick={() => check.check(nickname)} />}
+        action={
+          <AvailabilityButton
+            checking={check.state.status === 'checking'}
+            disabled={!valid || !changedNickname || isSaving || check.state.status === 'checking'}
+            onClick={() => check.check(nickname)}
+          />
+        }
       />
       <div className="grid gap-2 text-[14px] font-semibold">
         <span id="featured-title-label">대표 칭호</span>
@@ -133,9 +144,16 @@ export function AccountPage({ request = authFetch }: { request?: typeof fetch })
   return (
     <section aria-label="계정" className="pb-5">
       <PageHeader title="계정" onBack={() => navigateTo(TAB_ROUTES.my)} />
-      {state.status === 'loading' && <StatusMessage>내 정보를 불러오는 중이에요.</StatusMessage>}
-      {state.status === 'failed' && <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
-      {state.status === 'loaded' && <div className="flex min-h-13 items-center justify-between border-b border-ui-border"><span>아이디</span><span>{state.data.loginId}</span></div>}
+      {state.status === 'failed' ? (
+        <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>
+      ) : (
+        <div className="flex min-h-13 items-center justify-between border-b border-ui-border">
+          <span>아이디</span>
+          {state.status === 'loading' ? (
+            <div role="status" aria-label="내 정보 불러오는 중"><Skeleton className="h-4 w-20" /></div>
+          ) : <span>{state.data.loginId}</span>}
+        </div>
+      )}
       <MenuRow className="min-h-13 cursor-pointer" onClick={() => navigateTo(MY_ROUTES.profileEdit)}>프로필 변경</MenuRow>
       <MenuRow className="min-h-13 cursor-pointer" tone="danger" onClick={() => setIsWithdrawOpen(true)}>회원 탈퇴</MenuRow>
       <WithdrawSheet open={isWithdrawOpen} onClose={() => setIsWithdrawOpen(false)} request={request} />
@@ -151,6 +169,18 @@ export function ProfileEditPage({ request = authFetch }: { request?: typeof fetc
   const { state, retry } = useMyData(load)
   if (state.status === 'loaded') return <ProfileForm profile={state.data[0]} titles={state.data[1]} request={request} />
   return <AppFrame mobileStatusBar={<StatusBar />} header={<TopBar variant="close" title="프로필 변경" onClose={() => navigateTo(MY_ROUTES.account)} />}>
-    {state.status === 'loading' ? <StatusMessage>내 정보를 불러오는 중이에요.</StatusMessage> : <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
+    {state.status === 'loading' ? (
+      <div role="status" aria-label="프로필 불러오는 중" className="grid gap-6 pt-1">
+        <div className="grid gap-2">
+          <Skeleton className="my-1 h-3 w-12" />
+          <Skeleton className="h-12 rounded-[12px]" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <div className="grid gap-2">
+          <Skeleton className="my-1 h-3 w-16" />
+          <Skeleton className="h-12 rounded-[12px]" />
+        </div>
+      </div>
+    ) : <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
   </AppFrame>
 }

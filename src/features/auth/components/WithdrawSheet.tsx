@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BottomSheet } from '../../../shared/components/BottomSheet'
 import { Button } from '../../../shared/components/Button'
+import { Spinner } from '../../../shared/components/Spinner'
 import { Checkbox } from '../../../shared/components/Checkbox'
 import { useWithdraw } from '../hooks/useWithdraw'
 
@@ -58,7 +59,7 @@ export function WithdrawSheet({ open, onClose, request }: WithdrawSheetProps) {
             disabled={!isConfirmed || isSubmitting}
             onClick={handleWithdraw}
           >
-            {isSubmitting ? '탈퇴하는 중' : '탈퇴하기'}
+            {isSubmitting ? <Spinner label="탈퇴 중">탈퇴하기</Spinner> : '탈퇴하기'}
           </Button>
         </div>
       </div>

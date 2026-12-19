@@ -6,6 +6,7 @@ import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
 import type { OpinionAreaProps, OpinionListCounts, OpinionSort } from '../types/opinion'
 import { LockedOpinionPreview } from './LockedOpinionPreview'
 import { OpinionComposer } from './OpinionComposer'
+import { OpinionSkeleton } from './OpinionSkeleton'
 import { OpinionFilterRail } from './OpinionFilterRail'
 import { OpinionReplies } from './OpinionReplies'
 import { OpinionRow } from './OpinionRow'
@@ -147,9 +148,12 @@ function OpinionList({
           </span>
         </button>
       </div>
-      {!result && <StatusMessage>의견을 불러오는 중이에요.</StatusMessage>}
+      {!result && <OpinionSkeleton />}
       {result?.status === 'failed' && (
-        <RetryMessage onRetry={() => setAttempt((value) => value + 1)}>
+        <RetryMessage onRetry={() => {
+          setResponse(undefined)
+          setAttempt((value) => value + 1)
+        }}>
           의견을 불러오지 못했어요.
         </RetryMessage>
       )}

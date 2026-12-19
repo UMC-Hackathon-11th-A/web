@@ -57,7 +57,7 @@ function availabilityFeedback(
 ): FieldFeedback {
   if (value === '') return { state: 'default', hint: labels.hint }
   if (!isFormatValid) return { state: 'error', hint: labels.formatError }
-  if (state.status === 'checking') return { state: 'default', hint: '확인하고 있어요' }
+  if (state.status === 'checking') return { state: 'default', hint: labels.hint }
   if (state.status === 'invalid') return { state: 'error', hint: state.message }
   if (state.status === 'failed') {
     return { state: 'error', hint: '확인하지 못했어요. 다시 눌러 주세요' }
@@ -190,6 +190,8 @@ export function useSignupForm(request: typeof fetch = fetch) {
     formError,
     isSubmitting,
     canSubmit,
+    isCheckingLoginId: loginIdCheck.state.status === 'checking',
+    isCheckingNickname: nicknameCheck.state.status === 'checking',
     canCheckLoginId: isLoginIdValid && loginIdCheck.state.status !== 'checking',
     canCheckNickname: isNicknameValid && nicknameCheck.state.status !== 'checking',
     handleChange,

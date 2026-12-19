@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { cn } from '../utils/cn'
 import { Button } from './Button'
+import { Spinner } from './Spinner'
 
 interface CommentInputProps {
   value: string
@@ -11,6 +12,7 @@ interface CommentInputProps {
   leading?: ReactNode
   maxLength?: number
   disabled?: boolean
+  submitting?: boolean
   variant?: 'default' | 'inline'
 }
 
@@ -22,10 +24,12 @@ export function CommentInput({
   label = '의견',
   leading,
   maxLength,
-  disabled,
+  disabled: isDisabled = false,
+  submitting = false,
   variant = 'default',
 }: CommentInputProps) {
   const inline = variant === 'inline'
+  const disabled = isDisabled || submitting
   const fieldProps = {
     'aria-label': label,
     value,
@@ -70,7 +74,7 @@ export function CommentInput({
         className={inline ? 'min-h-7 min-w-0 shrink-0 border-transparent px-0 text-[13px] text-ui-primary-dark focus-visible:outline-2' : undefined}
         disabled={disabled || !value.trim()}
       >
-        등록
+        {submitting ? <Spinner label={label + ' 등록 중'}>등록</Spinner> : '등록'}
       </Button>
     </form>
   )

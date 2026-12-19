@@ -1,3 +1,4 @@
+import { TrialDetailSkeleton } from '../../features/court/components/TrialDetailSkeleton'
 import { readTrialSort } from '../../features/court/types/trial'
 import { OpinionArea } from '../../features/opinion/components/OpinionArea'
 import { LoginPage } from '../../pages/auth/LoginPage'
@@ -34,7 +35,7 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
       return <BoardPage key={route.categoryId} categoryId={route.categoryId} request={request} />
     case 'trialDetail':
       return (
-        <RequireAuth>
+        <RequireAuth fallback={<TrialDetailSkeleton />}>
           <TrialDetailPage
             key={route.trialId}
             trialId={route.trialId}

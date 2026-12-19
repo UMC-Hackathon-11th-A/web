@@ -80,7 +80,7 @@ export function OpinionComposer({
         label={subject}
         placeholder={replyTo ? "답글 달기..." : "댓글 달기..."}
         maxLength={MAX_LENGTH}
-        disabled={submitting}
+        submitting={submitting}
         variant="inline"
       />
       <div className="flex items-start justify-between gap-2 text-[12px] text-ui-muted">

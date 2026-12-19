@@ -15,6 +15,7 @@ import { ShortsPage } from '../../pages/shorts/ShortsPage'
 import { WritePage } from '../../pages/write/WritePage'
 import { TrialDetailPage } from '../../pages/trial/TrialDetailPage'
 import { RequireAuth } from '../../shared/components/RequireAuth'
+import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
 import type { AppRoute } from './routes'
 
 interface AppRoutesProps {
@@ -46,7 +47,7 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
       )
     case 'shorts':
       return (
-        <RequireAuth>
+        <RequireAuth fallback={<ScreenSkeleton screen="shorts" />}>
           <ShortsPage request={request} />
         </RequireAuth>
       )
@@ -63,7 +64,7 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
       )
     case 'my':
       return (
-        <RequireAuth>
+        <RequireAuth fallback={<div className="pt-4"><ScreenSkeleton screen="my" /></div>}>
           <MyPage request={request} />
         </RequireAuth>
       )

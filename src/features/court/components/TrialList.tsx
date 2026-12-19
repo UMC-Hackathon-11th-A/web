@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from 'react'
 import type { TrialPagesState } from '../hooks/useTrialPages'
 import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMessage'
+import { ScreenSkeleton } from '../../../shared/components/ScreenSkeleton'
+import { Skeleton } from '../../../shared/components/Skeleton'
 import { TrialCard } from './TrialCard'
 
 interface TrialListProps {
@@ -24,7 +26,7 @@ export function TrialList({
   showCategory = true,
 }: TrialListProps) {
   if (state.status === 'loading') {
-    return <StatusMessage>재판을 불러오는 중이에요.</StatusMessage>
+    return <ScreenSkeleton screen="feed" />
   }
   if (state.status === 'unauthorized') {
     return <StatusMessage>재판을 보려면 로그인해 주세요.</StatusMessage>
@@ -49,7 +51,10 @@ export function TrialList({
         ))}
       </ul>
       {state.isLoadingMore && (
-        <StatusMessage>더 불러오는 중이에요.</StatusMessage>
+        <div role="status" aria-label="다음 재판 불러오는 중" className="grid gap-2 py-3">
+          <Skeleton className="h-5 w-2/5" />
+          <Skeleton className="h-3 w-3/5" />
+        </div>
       )}
       {state.hasMoreError && (
         <RetryMessage onRetry={onRetryMore}>

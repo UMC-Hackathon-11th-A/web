@@ -35,7 +35,8 @@ function SearchResults({ keyword, initialSort, request }: SearchPageProps) {
       searchTrials({ keyword, sort, page }, signal, request),
     [keyword, sort, request],
   )
-  const { state, sentinelRef, retry, retryMore } = useTrialPages(loadPage)
+  const cacheKey = JSON.stringify(['search', keyword, sort])
+  const { state, sentinelRef, retry, retryMore } = useTrialPages(cacheKey, loadPage, request)
 
   // 새로고침·뒤로 가기 후에도 같은 정렬이 보이도록 주소에 남긴다.
   function handleSortChange(next: TrialSort) {

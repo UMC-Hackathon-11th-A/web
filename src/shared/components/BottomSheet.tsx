@@ -1,5 +1,13 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { cn } from '../utils/cn'
 import { SHEET_CLASS } from './sheetStyles'
+
+const DESKTOP_FRAME_CLASS = [
+  'min-[1024px]:top-[var(--desktop-header-height,0px)] min-[1024px]:left-[var(--sidebar-width,0px)]',
+  'min-[1024px]:my-0 min-[1024px]:h-auto min-[1024px]:max-h-none min-[1024px]:max-w-[600px]',
+  'min-[1024px]:open:grid min-[1024px]:place-items-center min-[1024px]:rounded-none',
+  'min-[1024px]:bg-black/50 min-[1024px]:p-5 min-[1024px]:shadow-none min-[1024px]:backdrop:bg-transparent',
+].join(' ')
 
 interface BottomSheetProps {
   open: boolean
@@ -16,8 +24,12 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
   useEffect(() => {
     const dialog = dialogRef.current
     if (!open || !dialog) return
+    const trigger = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
   }, [open])
 
   if (!open) return null
@@ -25,7 +37,7 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
   return (
     <dialog
       ref={dialogRef}
-      className={SHEET_CLASS + ' min-[1024px]:max-w-[448px]'}
+      className={cn(SHEET_CLASS, DESKTOP_FRAME_CLASS)}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
@@ -35,7 +47,7 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="px-5 pb-[max(24px,env(safe-area-inset-bottom))] min-[1024px]:p-6">
+      <div className="px-5 pb-[max(24px,env(safe-area-inset-bottom))] min-[1024px]:box-border min-[1024px]:w-full min-[1024px]:max-w-[448px] min-[1024px]:rounded-[20px] min-[1024px]:bg-white min-[1024px]:p-6 min-[1024px]:shadow-xl">
         <div className="grid justify-items-center gap-3 pt-2 pb-3 min-[1024px]:justify-items-start min-[1024px]:pt-0">
           <span className="h-1 w-9 rounded-full bg-ui-disabled min-[1024px]:hidden" aria-hidden="true" />
           <h2

@@ -91,6 +91,21 @@ npm run build
 npm run lint
 ```
 
+### 8. Vercel 배포
+
+Vercel 프로젝트 설정은 아래와 같습니다.
+
+| 항목 | 값 |
+| --- | --- |
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | 기본값(`npm install`) |
+
+Environment Variables에는 `VITE_API_BASE_URL` 하나만 등록합니다. 값은 HTTPS API 주소이고, 끝에 `/api`를 붙이지 않습니다. `VITE_` 변수는 빌드할 때 코드에 들어가므로 값을 바꾼 뒤에는 다시 배포해야 적용됩니다. `DEV_API_PROXY_TARGET`은 로컬 개발 서버 전용이라 등록하지 않습니다.
+
+이 앱은 브라우저 주소로 화면을 나눕니다. 그래서 저장소 루트의 `vercel.json`이 모든 경로를 `index.html`로 보냅니다. 덕분에 `/login`, `/settings` 같은 주소로 바로 들어가거나 새로고침해도 404가 나지 않습니다. 실제 파일(`/assets/...`)은 그대로 제공됩니다. 운영에서는 브라우저가 API를 직접 호출하므로 `/api` 경로는 따로 설정하지 않습니다.
+
 ## 폴더 구조
 
 ```text

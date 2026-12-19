@@ -3,12 +3,11 @@ import { getCategories } from '../../features/court/api/courtApi'
 import { TrialWriteForm } from '../../features/court/components/TrialWriteForm'
 import { useTrialDraft } from '../../features/court/hooks/useTrialDraft'
 import type { Category } from '../../features/court/types/trial'
-import { AppFrame } from '../../shared/components/AppFrame'
 import { BottomSheet } from '../../shared/components/BottomSheet'
 import { Button } from '../../shared/components/Button'
+import { EditorFrame } from '../../shared/components/EditorFrame'
 import { Spinner } from '../../shared/components/Spinner'
 import { RequireAuth } from '../../shared/components/RequireAuth'
-import { StatusBar } from '../../shared/components/StatusBar'
 import { TopBar } from '../../shared/components/TopBar'
 
 // 이전 화면이 없으면(주소로 바로 들어온 경우) 홈으로 간다.
@@ -58,13 +57,12 @@ function WriteScreen({ request }: { request?: typeof fetch }) {
   const isSubmitDisabled = !form.canSubmit || form.isSubmitting
 
   return (
-    <AppFrame
-      mobileStatusBar={<StatusBar />}
+    <EditorFrame
       header={
         <TopBar
           variant="close"
           title="글쓰기"
-          className="mx-auto w-full max-w-[600px] gap-2.5 border-b-0 pr-2 pl-3.5"
+          className="mx-auto w-full max-w-[600px] gap-2.5 border-b-0 pr-2 pl-3.5 min-[1024px]:px-0"
           onClose={handleClose}
           action={
             <button
@@ -106,6 +104,6 @@ function WriteScreen({ request }: { request?: typeof fetch }) {
           </Button>
         </div>
       </BottomSheet>
-    </AppFrame>
+    </EditorFrame>
   )
 }

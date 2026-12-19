@@ -10,15 +10,14 @@ import { getMyProfile, getMyTitles, updateFeaturedTitle, updateProfile } from '.
 import { useMyData } from '../../features/mypage/hooks/useMyData'
 import type { MyProfile, MyTitles } from '../../features/mypage/types/mypage'
 import { authFetch } from '../../shared/api/authFetch'
-import { AppFrame } from '../../shared/components/AppFrame'
 import { BottomSheet } from '../../shared/components/BottomSheet'
+import { EditorFrame } from '../../shared/components/EditorFrame'
 import { MenuRow } from '../../shared/components/MenuRow'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { Skeleton } from '../../shared/components/Skeleton'
 import { Spinner } from '../../shared/components/Spinner'
 import { RetryMessage } from '../../shared/components/StatusMessage'
 import { TextField } from '../../shared/components/TextField'
-import { StatusBar } from '../../shared/components/StatusBar'
 import { TopBar } from '../../shared/components/TopBar'
 import { navigateTo } from '../../shared/utils/navigation'
 
@@ -80,9 +79,9 @@ function ProfileForm({ profile, titles, request }: {
   }
 
   return (
-    <AppFrame mobileStatusBar={<StatusBar />} header={
+    <EditorFrame header={
       <TopBar variant="close" title="프로필 변경" onClose={() => navigateTo(MY_ROUTES.account)}
-        className="gap-2.5 border-b-0 pr-2 pl-3.5"
+        className="gap-2.5 border-b-0 pr-2 pl-3.5 min-[1024px]:px-0"
         action={
           <button type="submit" form="profile-edit" disabled={!canSave} className="h-11 cursor-pointer border-0 bg-transparent px-2 text-[16px]/[24px] font-bold text-ui-primary disabled:cursor-default disabled:text-ui-disabled">
             {isSaving ? <Spinner label="프로필 저장 중">저장</Spinner> : '저장'}
@@ -132,7 +131,7 @@ function ProfileForm({ profile, titles, request }: {
         {!titles.titles.some((title) => title.earned) && <p>획득한 칭호가 없어요.</p>}
       </div>
     </BottomSheet>
-    </AppFrame>
+    </EditorFrame>
   )
 }
 
@@ -168,7 +167,10 @@ export function ProfileEditPage({ request = authFetch }: { request?: typeof fetc
   ]), [request])
   const { state, retry } = useMyData(load)
   if (state.status === 'loaded') return <ProfileForm profile={state.data[0]} titles={state.data[1]} request={request} />
-  return <AppFrame mobileStatusBar={<StatusBar />} header={<TopBar variant="close" title="프로필 변경" onClose={() => navigateTo(MY_ROUTES.account)} />}>
+  return <EditorFrame header={
+    <TopBar variant="close" title="프로필 변경" onClose={() => navigateTo(MY_ROUTES.account)}
+      className="min-[1024px]:gap-2.5 min-[1024px]:border-b-0 min-[1024px]:px-0" />
+  }>
     {state.status === 'loading' ? (
       <div role="status" aria-label="프로필 불러오는 중" className="grid gap-6 pt-1">
         <div className="grid gap-2">
@@ -182,5 +184,5 @@ export function ProfileEditPage({ request = authFetch }: { request?: typeof fetc
         </div>
       </div>
     ) : <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
-  </AppFrame>
+  </EditorFrame>
 }

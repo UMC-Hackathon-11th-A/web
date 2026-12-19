@@ -30,6 +30,7 @@ function App({ request }: { request?: typeof fetch }) {
   const { pathname, search } = new URL(path)
   const route = parseRoute(pathname, search)
   const isDesktop = useDesktop()
+  const isMobileEditor = !isDesktop && (route.name === 'write' || route.name === 'profileEdit')
   const showHomeProfile = isDesktop && route.name === 'home'
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
@@ -45,7 +46,6 @@ function App({ request }: { request?: typeof fetch }) {
     return () => window.removeEventListener(TITLE_EARNED_EVENT, refresh)
   }, [appRequest])
 
-  // 로그인·회원가입은 상단 바·탭 없이 화면이 직접 틀을 그린다.
   if (hasOwnFrame(route)) {
     return <AppRoutes route={route} request={appRequest} />
   }
@@ -56,17 +56,16 @@ function App({ request }: { request?: typeof fetch }) {
 
   return (
     <AppFrame
-      className={isDesktop ? cn(
-        'pl-[var(--sidebar-width)]',
-        isShorts ? '[--sidebar-width:80px]' : '[--sidebar-width:232px]',
-      ) : undefined}
+      className={isDesktop
+        ? 'pl-[var(--sidebar-width)] [--sidebar-width:80px] [--desktop-header-height:88px]'
+        : undefined}
       mobileStatusBar={<StatusBar />}
       bodyClassName={cn(
         isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
         showHomeProfile && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
       )}
       header={isDesktop ? (
-        <header className="box-border flex h-[88px] items-center justify-center border-b border-ui-soft px-5">
+        <header className="sticky top-0 z-5 box-border flex h-[var(--desktop-header-height)] shrink-0 items-center justify-center bg-white px-5">
           <div className="w-full max-w-[560px] rounded-[12px] focus-within:ring-2 focus-within:ring-ui-primary-tint">
             <TrialSearchField
               key={isSearch ? route.keyword : route.name}
@@ -75,7 +74,7 @@ function App({ request }: { request?: typeof fetch }) {
             />
           </div>
         </header>
-      ) : (
+      ) : !isMobileEditor && (
         <TopBar
           onWrite={showWriteButton ? () => navigateTo(TRIAL_WRITE_PATH) : undefined}
           className={isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5'}
@@ -94,7 +93,7 @@ function App({ request }: { request?: typeof fetch }) {
           )}
         </TopBar>
       )}
-      navigation={isDesktop ? <DesktopNavigation route={route} /> : (
+      navigation={isDesktop ? <DesktopNavigation route={route} /> : !isMobileEditor && (
         <TopNav active={getActiveTab(route)} onChange={handleTabChange} />
       )}
     >

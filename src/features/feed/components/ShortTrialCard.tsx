@@ -103,6 +103,11 @@ export function ShortTrialCard({
   const voteVersion = useRef(0)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [sheetOffset, setSheetOffset] = useState(0)
+  const usesSidePanel = Boolean(onTogglePanel)
+
+  useEffect(() => {
+    if (usesSidePanel && dialogRef.current?.open) dialogRef.current.close()
+  }, [usesSidePanel])
 
   useEffect(() => {
     if (preview) return
@@ -290,7 +295,7 @@ export function ShortTrialCard({
           disabled={!detail}
           title={'의견 ' + trial.opinionCount + '개'}
           onClick={() => {
-            if (onTogglePanel && window.matchMedia('(min-width: 1024px)').matches) {
+            if (onTogglePanel) {
               onTogglePanel()
               return
             }

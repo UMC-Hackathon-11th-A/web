@@ -20,11 +20,8 @@ export function ShortsOpinionPanel({ trialId, onTarget, onClose }: ShortsOpinion
         !document.querySelector('dialog[open]')) onClose()
     }
 
-    const desktop = window.matchMedia('(min-width: 1024px)')
-    desktop.addEventListener('change', onClose)
     window.addEventListener('keydown', handleKeyDown)
     return () => {
-      desktop.removeEventListener('change', onClose)
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [onClose])

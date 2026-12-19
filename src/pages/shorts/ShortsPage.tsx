@@ -12,6 +12,7 @@ import { ShortsOpinionPanel } from '../../features/feed/components/ShortsOpinion
 import { useShortCarousel } from '../../features/feed/hooks/useShortCarousel'
 import { useShortFeed } from '../../features/feed/hooks/useShortFeed'
 import { OpinionArea } from '../../features/opinion/components/OpinionArea'
+import { subscribeDesktopChange, useDesktop } from '../../shared/hooks/useDesktop'
 import { cn } from '../../shared/utils/cn'
 
 const ARROW_CLASS =
@@ -80,8 +81,12 @@ export function ShortsPage({
   renderOpinions,
 }: ShortsPageProps) {
   const feed = useShortFeed(request)
+  const isDesktop = useDesktop()
   const [panelOpen, setPanelOpen] = useState(false)
   const [opinionTarget, setOpinionTarget] = useState<HTMLDivElement | null>(null)
+  const showPanel = isDesktop && panelOpen
+  useEffect(() => subscribeDesktopChange(() => setPanelOpen(false)), [])
+
   const active = feed.trials[feed.index]
   const previous = feed.trials[feed.index - 1]
   const next = feed.trials[feed.index + 1]
@@ -140,7 +145,7 @@ export function ShortsPage({
             trial={active}
             request={request}
             opinionTarget={opinionTarget}
-            onTogglePanel={() => setPanelOpen((open) => !open)}
+            onTogglePanel={isDesktop ? () => setPanelOpen((open) => !open) : undefined}
             renderOpinions={renderOpinions ?? ((context) => (
               <OpinionArea {...context} request={request} />
             ))}
@@ -193,10 +198,10 @@ export function ShortsPage({
   return (
     <div className={cn(
       'relative right-0 mx-auto flex w-full max-w-[600px] min-w-0 flex-1 [--panel-width:clamp(288px,28vw,400px)] motion-safe:transition-[right] motion-safe:duration-200',
-      panelOpen && active && 'right-[max(0px,calc(340px_+_var(--panel-width)_-_50%))]',
+      showPanel && active && 'right-[max(0px,calc(340px_+_var(--panel-width)_-_50%))]',
     )}>
       {stage}
-      {panelOpen && active && (
+      {showPanel && active && (
         <ShortsOpinionPanel trialId={active.trialId} onTarget={setOpinionTarget} onClose={closePanel} />
       )}
     </div>

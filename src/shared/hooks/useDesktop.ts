@@ -2,11 +2,11 @@ import { useSyncExternalStore } from 'react'
 
 const desktop = window.matchMedia('(min-width: 1024px)')
 
-function subscribe(listener: () => void) {
+export function subscribeDesktopChange(listener: () => void) {
   desktop.addEventListener('change', listener)
   return () => desktop.removeEventListener('change', listener)
 }
 
 export function useDesktop() {
-  return useSyncExternalStore(subscribe, () => desktop.matches)
+  return useSyncExternalStore(subscribeDesktopChange, () => desktop.matches)
 }

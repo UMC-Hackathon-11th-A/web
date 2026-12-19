@@ -30,7 +30,7 @@ export function LogoutMenuRow({ request, showChevron, tone }: LogoutMenuRowProps
       >
         로그아웃
       </MenuRow>
-      <BottomSheet open={isOpen} title="로그아웃할까요?" onClose={handleClose}>
+      <BottomSheet open={isOpen} title="로그아웃할까요?" onClose={handleClose} dimDesktopBackground={false}>
         <div className="flex gap-2 pt-2">
           <Button
             variant="ghost"

@@ -2,7 +2,6 @@ import check from '../../../assets/ui/0a6f08ac1a8e737e.svg'
 import trophy from '../../../assets/ui/885cef9f86f01142.svg'
 import lock from '../../../assets/ui/d31142312afd45f0.svg'
 import { StatusMessage } from '../../../shared/components/StatusMessage'
-import { Spinner } from '../../../shared/components/Spinner'
 import { cn } from '../../../shared/utils/cn'
 import type { MyTitles } from '../types/mypage'
 
@@ -54,7 +53,7 @@ export function MyTitleList({ data, savingId, onSelect }: MyTitleListProps) {
                 disabled={savingId !== undefined}
                 onClick={() => onSelect(title.titleId)}
               >
-                {savingId === title.titleId ? <Spinner label="대표 칭호 설정 중">대표로 설정</Spinner> : '대표로 설정'}
+                {savingId === title.titleId ? '설정 중' : '대표로 설정'}
               </button>
             )}
           </li>

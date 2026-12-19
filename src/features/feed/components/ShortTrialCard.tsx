@@ -3,6 +3,7 @@ import eye from '../../../assets/ui/62850f6aab5fac70.svg'
 import opinions from '../../../assets/ui/7e17af63d2340191.svg'
 import { Button } from '../../../shared/components/Button'
 import { ResultBar } from '../../../shared/components/ResultBar'
+import { SHEET_CLASS } from '../../../shared/components/sheetStyles'
 import { ShortformAction } from '../../../shared/components/ShortformAction'
 import { VoteOption } from '../../../shared/components/VoteOption'
 import { VsVote } from '../../../shared/components/VsVote'
@@ -256,7 +257,7 @@ export function ShortTrialCard({
       />
       <dialog
         ref={dialogRef}
-        className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:starting:translate-y-full"
+        className={SHEET_CLASS}
         style={sheetOffset > 0 ? { transform: 'translateY(' + sheetOffset + 'px)' } : undefined}
         aria-label="의견"
         onClose={(event) => {

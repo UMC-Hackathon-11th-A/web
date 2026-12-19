@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getShortFeed, shortErrorMessage, shortFeedResource, type ShortTrial } from '../api/shortsApi'
 
 interface FeedState {
   trials: ShortTrial[]
   index: number
   nextCursor: string | null
+}
+
+interface PendingPage {
+  controller: AbortController
+  promise: Promise<boolean>
+  reportFailure: boolean
 }
 
 const EMPTY_FEED: FeedState = {
@@ -27,7 +33,8 @@ export function useShortFeed(request: typeof fetch) {
   const [paging, setPaging] = useState(false)
   const [message, setMessage] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const pendingPage = useRef<AbortController | null>(null)
+  const pendingPage = useRef<PendingPage | null>(null)
+  const preloadedCursor = useRef<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -57,12 +64,14 @@ export function useShortFeed(request: typeof fetch) {
     })
     return () => {
       controller.abort()
-      pendingPage.current?.abort()
+      pendingPage.current?.controller.abort()
       pendingPage.current = null
     }
   }, [request, attempt])
 
   function reload() {
+    preloadedCursor.current = null
+    setPaging(false)
     setFeed(EMPTY_FEED)
     setMessage('')
     setLoading(true)
@@ -70,7 +79,6 @@ export function useShortFeed(request: typeof fetch) {
   }
 
   function previous() {
-    if (pendingPage.current) return
     setMessage('')
     setFeed((current) => ({
       ...current,
@@ -86,49 +94,74 @@ export function useShortFeed(request: typeof fetch) {
     }))
   }
 
-  async function loadNext() {
-    if (pendingPage.current || !feed.nextCursor) return false
-    setMessage('')
+  const loadNext = useCallback((background = false): Promise<boolean> => {
+    if (pendingPage.current) {
+      if (!background) pendingPage.current.reportFailure = true
+      return pendingPage.current.promise
+    }
+    if (!feed.nextCursor) return Promise.resolve(false)
+    if (!background) setMessage('')
 
     const controller = new AbortController()
-    pendingPage.current = controller
     setPaging(true)
-    try {
-      let cursor: string | null = feed.nextCursor
-      const seenCursors = new Set<string>()
-      const knownIds = new Set(feed.trials.map((trial) => trial.trialId))
-      const added: ShortTrial[] = []
-
-      while (cursor && !seenCursors.has(cursor) && added.length === 0) {
-        seenCursors.add(cursor)
-        const page = await getShortFeed(cursor, controller.signal, request)
-        for (const trial of page.content) {
-          if (knownIds.has(trial.trialId)) continue
-          knownIds.add(trial.trialId)
-          added.push(trial)
-        }
-        cursor = page.nextCursor
-      }
-
+    const promise = Promise.resolve().then(async () => {
       if (controller.signal.aborted) return false
-      setFeed((current) => ({
-        ...current,
-        trials: [...current.trials, ...added],
-        nextCursor: cursor && !seenCursors.has(cursor) ? cursor : null,
-      }))
-      return added.length > 0
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setMessage(shortErrorMessage(error, '다음 재판을 불러오지 못했어요.'))
+
+      try {
+        let cursor: string | null = feed.nextCursor
+        const seenCursors = new Set<string>()
+        const knownIds = new Set(feed.trials.map((trial) => trial.trialId))
+        const added: ShortTrial[] = []
+
+        while (cursor && !seenCursors.has(cursor) && added.length === 0) {
+          seenCursors.add(cursor)
+          const page = await getShortFeed(cursor, controller.signal, request)
+          for (const trial of page.content) {
+            if (knownIds.has(trial.trialId)) continue
+            knownIds.add(trial.trialId)
+            added.push(trial)
+          }
+          cursor = page.nextCursor
+        }
+
+        if (controller.signal.aborted) return false
+        setFeed((current) => ({
+          ...current,
+          trials: [...current.trials, ...added],
+          nextCursor: cursor && !seenCursors.has(cursor) ? cursor : null,
+        }))
+        return added.length > 0
+      } catch (error) {
+        if (!controller.signal.aborted && pendingPage.current?.reportFailure) {
+          setMessage(shortErrorMessage(error, '다음 재판을 불러오지 못했어요.'))
+        }
+        return false
+      } finally {
+        if (pendingPage.current?.controller === controller) {
+          pendingPage.current = null
+          setPaging(false)
+        }
       }
-      return false
-    } finally {
-      if (pendingPage.current === controller) {
-        pendingPage.current = null
-        setPaging(false)
-      }
-    }
-  }
+    })
+    pendingPage.current = { controller, promise, reportFailure: !background }
+    return promise
+  }, [feed.nextCursor, feed.trials, request])
+
+  useEffect(() => {
+    const cursor = feed.nextCursor
+    if (
+      loading || !cursor || !feed.trials.length ||
+      feed.trials.length - feed.index > 2 || preloadedCursor.current === cursor
+    ) return
+
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      preloadedCursor.current = cursor
+      void loadNext(true)
+    })
+    return () => { cancelled = true }
+  }, [feed.index, feed.nextCursor, feed.trials.length, loadNext, loading])
 
   return { ...feed, loading, paging, message, previous, next, loadNext, reload }
 }

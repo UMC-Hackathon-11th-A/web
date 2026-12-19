@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
-import type { ShortTrial } from '../../features/feed/api/shortsApi'
+import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
+import { getShortPreviewResource, type ShortTrial } from '../../features/feed/api/shortsApi'
 import {
   ShortTrialCard,
   type ShortsOpinionContext,
@@ -44,13 +45,25 @@ function Neighbor({
       className={cn(
         'pointer-events-none absolute top-4 bottom-[22px] left-6 box-border flex w-[calc(100%-48px)] overflow-hidden rounded-[20px] [transform:translate3d(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)),calc((1_-_var(--peek-progress))_*_10px),calc((var(--peek-progress)_-_1)_*_48px))_rotateY(calc((1_-_var(--peek-progress))_*_var(--peek-angle)))_scale(calc(0.94_+_0.06_*_var(--peek-progress)))] motion-reduce:[transform:translateX(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)))]',
         NEIGHBOR_SIDE_CLASS[side],
+        'bg-white',
         SETTLING_CLASS,
       )}
       aria-hidden="true"
       inert
     >
       {trial && (
-        <ShortTrialCard trial={trial} request={request} className="h-full" />
+        <ShortTrialCard
+          key={trial.trialId}
+          trial={trial}
+          request={request}
+          className={cn(
+            'invisible h-full',
+            side === 'previous'
+              ? 'group-data-[direction=previous]/stage:visible'
+              : 'group-data-[direction=next]/stage:visible',
+          )}
+          preview
+        />
       )}
     </div>
   )
@@ -64,6 +77,7 @@ export function ShortsPage({
   const active = feed.trials[feed.index]
   const previous = feed.trials[feed.index - 1]
   const next = feed.trials[feed.index + 1]
+  const afterNext = feed.trials[feed.index + 2]
   const hasPrevious = Boolean(previous)
   const hasNext = Boolean(next || feed.nextCursor)
   const carousel = useShortCarousel({
@@ -75,6 +89,15 @@ export function ShortsPage({
     previous: feed.previous,
     next: feed.next,
   })
+
+  const nextId = next?.trialId
+  const afterNextId = afterNext?.trialId
+  useEffect(() => {
+    if (nextId !== undefined) void getShortPreviewResource(nextId).load(request)
+    if (afterNextId !== undefined) void getShortPreviewResource(afterNextId).load(request)
+  }, [afterNextId, nextId, request])
+
+  if (feed.loading) return <ScreenSkeleton screen="shorts" />
 
   return (
     <section
@@ -111,11 +134,9 @@ export function ShortsPage({
       ) : (
         <div className="grid w-full gap-2 self-center justify-items-center rounded-[20px] bg-white p-5 text-center text-[14px] text-ui-muted">
           <p role="status" className="m-0">
-            {feed.loading
-              ? '숏폼을 불러오는 중이에요.'
-              : feed.message || '아직 숏폼에 올라온 재판이 없어요.'}
+            {feed.message || '아직 숏폼에 올라온 재판이 없어요.'}
           </p>
-          {!feed.loading && feed.message && (
+          {feed.message && (
             <Button size="medium" variant="secondary" onClick={feed.reload}>
               다시 시도
             </Button>
@@ -127,7 +148,6 @@ export function ShortsPage({
           className={cn(ARROW_CLASS, 'left-2')}
           type="button"
           aria-label="이전 재판"
-          disabled={feed.paging}
           onClick={() => void carousel.move('previous')}
         >
           <img className="block flex-none" src={previousIcon} alt="" />
@@ -138,8 +158,7 @@ export function ShortsPage({
           className={cn(ARROW_CLASS, 'right-2')}
           type="button"
           aria-label="다음 재판"
-          aria-busy={feed.paging}
-          disabled={feed.paging}
+          aria-busy={feed.paging && !next}
           onClick={() => void carousel.move('next')}
         >
           <img className="block flex-none" src={nextIcon} alt="" />

@@ -1,15 +1,20 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import eye from '../../../assets/ui/62850f6aab5fac70.svg'
 import opinions from '../../../assets/ui/7e17af63d2340191.svg'
+import { ShortCardSkeleton } from '../../../shared/components/ShortCardSkeleton'
 import { Button } from '../../../shared/components/Button'
 import { ResultBar } from '../../../shared/components/ResultBar'
 import { ShortformAction } from '../../../shared/components/ShortformAction'
 import { VoteOption } from '../../../shared/components/VoteOption'
 import { VsVote } from '../../../shared/components/VsVote'
+import { createSessionCache } from '../../../shared/api/sessionCache'
+import { getResourceSession } from '../../../shared/api/tabResource'
+import { useTabResource } from '../../../shared/hooks/useTabResource'
 import { cn } from '../../../shared/utils/cn'
 import { ShortsSheetHandle } from './ShortsSheetHandle'
 import {
   getShortDetail,
+  getShortPreviewResource,
   shortErrorMessage,
   ShortsRequestError,
   submitShortVote,
@@ -29,10 +34,12 @@ interface ShortTrialCardProps {
   request: typeof fetch
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
   className?: string
+  preview?: boolean
 }
 
 const STATUS_CLASS = 'grid gap-2 text-[14px] text-ui-muted'
 const STAT_CLASS = 'ms-1.5 flex flex-wrap items-center gap-1'
+const detailCache = createSessionCache<number, ShortDetail>()
 
 function VoteRows({
   detail,
@@ -73,19 +80,34 @@ export function ShortTrialCard({
   request,
   renderOpinions,
   className,
+  preview = false,
 }: ShortTrialCardProps) {
-  const [detail, setDetail] = useState<ShortDetail | null>(null)
+  const saved = detailCache.read(trial.trialId, request)
+  const [activeDetail, setDetail] = useState<ShortDetail | null>(() => saved ?? null)
+  const previewResource = getShortPreviewResource(trial.trialId)
+  const { state: previewResult } = useTabResource(previewResource, request, false)
   const [detailError, setDetailError] = useState('')
+  const previewDetail = previewResult.status === 'loaded' && !detailError ? previewResult.data : null
+  const detail = (preview ? saved : activeDetail) ?? previewDetail
   const [voteError, setVoteError] = useState('')
   const [voting, setVoting] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [opinionDialog, setOpinionDialog] = useState({ open: false, opening: 0 })
   const voteRequest = useRef<AbortController | null>(null)
+  const voteVersion = useRef(0)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [sheetOffset, setSheetOffset] = useState(0)
 
   useEffect(() => {
+    if (preview) return
     const controller = new AbortController()
+    const session = getResourceSession()
+    const requestedAtVoteVersion = voteVersion.current
+
+    function isCurrent() {
+      return !controller.signal.aborted && session === getResourceSession() &&
+        requestedAtVoteVersion === voteVersion.current
+    }
 
     async function loadDetail() {
       try {
@@ -94,9 +116,20 @@ export function ShortTrialCard({
           controller.signal,
           request,
         )
-        if (!controller.signal.aborted) setDetail(result)
+        if (isCurrent()) {
+          setDetail(detailCache.write(trial.trialId, request, result, session))
+        }
       } catch (error) {
-        if (!controller.signal.aborted) {
+        if (isCurrent()) {
+          if (error instanceof ShortsRequestError && error.status === 404) {
+            detailCache.remove(trial.trialId, request)
+            setDetail(null)
+          } else if (
+            detailCache.read(trial.trialId, request) ||
+            previewResource.read(request).status === 'loaded'
+          ) {
+            return
+          }
           setDetailError(
             shortErrorMessage(error, '재판 본문을 불러오지 못했어요.'),
           )
@@ -113,13 +146,14 @@ export function ShortTrialCard({
       voteRequest.current?.abort()
       voteRequest.current = null
     }
-  }, [trial.trialId, request, attempt])
+  }, [trial.trialId, request, attempt, preview, previewResource])
 
   async function handleVote(optionId: number) {
-    if (!detail || detail.voted || voteRequest.current) return
+    if (preview || !detail || detail.voted || voteRequest.current) return
     setVoteError('')
     setVoting(true)
     const controller = new AbortController()
+    const session = getResourceSession()
     voteRequest.current = controller
 
     try {
@@ -129,8 +163,9 @@ export function ShortTrialCard({
         controller.signal,
         request,
       )
-      if (controller.signal.aborted) return
-      setDetail({
+      if (controller.signal.aborted || session !== getResourceSession()) return
+      voteVersion.current += 1
+      const updated = {
         ...detail,
         voted: true,
         myOptionId: result.myOptionId,
@@ -141,7 +176,8 @@ export function ShortTrialCard({
               (updated) => updated.optionId === option.optionId,
             ) ?? option,
         ),
-      })
+      }
+      setDetail(detailCache.write(trial.trialId, request, updated, session))
     } catch (error) {
       if (controller.signal.aborted) return
       const fallback =
@@ -161,6 +197,8 @@ export function ShortTrialCard({
     setDetailError('')
     setAttempt((value) => value + 1)
   }
+
+  if (!detail && !detailError) return <ShortCardSkeleton className={className} showAction={false} />
 
   const options = detail?.options ?? []
   const [first, second] = options
@@ -215,8 +253,8 @@ export function ShortTrialCard({
         {detail && options.length === 2 ? (
           <VsVote
             options={[
-              { label: first.label, percent: first.voteRatio ?? undefined },
-              { label: second.label, percent: second.voteRatio ?? undefined },
+              { label: first.label, percent: first.voteRatio ?? undefined, voteCount: first.voteCount ?? undefined },
+              { label: second.label, percent: second.voteRatio ?? undefined, voteCount: second.voteCount ?? undefined },
             ]}
             showResult={detail.voted}
             selectedIndex={selectedIndex}
@@ -230,10 +268,6 @@ export function ShortTrialCard({
             disabled={voting}
             onVote={(id) => void handleVote(id)}
           />
-        ) : !detailError ? (
-          <p role="status" className={STATUS_CLASS}>
-            재판을 불러오는 중이에요.
-          </p>
         ) : null}
         {voteError && (
           <p role="status" className={STATUS_CLASS}>
@@ -241,19 +275,21 @@ export function ShortTrialCard({
           </p>
         )}
       </footer>
-      <ShortformAction
-        className="absolute -right-1 -bottom-1 z-1 h-12 w-12 rounded-full bg-ui-primary-pale shadow-[0_2px_16px_#0000001f] [&>span]:hidden"
-        label="의견 보기"
-        disabled={!detail}
-        title={'의견 ' + trial.opinionCount + '개'}
-        onClick={() => {
-          const dialog = dialogRef.current
-          if (!dialog || dialog.open) return
+      {!preview && (
+        <ShortformAction
+          className="absolute -right-1 -bottom-1 z-1 h-12 w-12 rounded-full bg-ui-primary-pale shadow-[0_2px_16px_#0000001f] group-data-dragging/stage:invisible group-data-settling/stage:invisible group-data-moving/stage:invisible [&>span]:hidden"
+          label="의견 보기"
+          disabled={!detail}
+          title={'의견 ' + trial.opinionCount + '개'}
+          onClick={() => {
+            const dialog = dialogRef.current
+            if (!dialog || dialog.open) return
 
-          dialog.showModal()
-          setOpinionDialog(({ opening }) => ({ open: true, opening: opening + 1 }))
-        }}
-      />
+            dialog.showModal()
+            setOpinionDialog(({ opening }) => ({ open: true, opening: opening + 1 }))
+          }}
+        />
+      )}
       <dialog
         ref={dialogRef}
         className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:starting:translate-y-full"
@@ -268,38 +304,38 @@ export function ShortTrialCard({
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
-        <div className="mx-auto box-border grid min-h-[min(320px,65svh)] min-w-0 max-w-[600px] grid-cols-[minmax(0,1fr)] content-start gap-3 px-5 pt-3 pb-6">
-          <ShortsSheetHandle
-            onMove={setSheetOffset}
-            onClose={() => dialogRef.current?.close()}
-          />
-          {detail && (
-            <>
-              <VoteRows
-                detail={detail}
-                disabled={voting}
-                onVote={(id) => void handleVote(id)}
-              />
-              {detail.voted && (
-                <p className="m-0 text-[12px] text-ui-subtle">
-                  응답 {detail.voteCount.toLocaleString('ko-KR')}개
-                </p>
-              )}
-              {voteError && (
-                <p role="status" className={STATUS_CLASS}>
-                  {voteError}
-                </p>
-              )}
-              {opinionDialog.open && (
+        {opinionDialog.open && (
+          <div className="mx-auto box-border grid min-h-[min(320px,65svh)] min-w-0 max-w-[600px] grid-cols-[minmax(0,1fr)] content-start gap-3 px-5 pt-3 pb-6">
+            <ShortsSheetHandle
+              onMove={setSheetOffset}
+              onClose={() => dialogRef.current?.close()}
+            />
+            {detail && (
+              <>
+                <VoteRows
+                  detail={detail}
+                  disabled={voting}
+                  onVote={(id) => void handleVote(id)}
+                />
+                {detail.voted && (
+                  <p className="m-0 text-[12px] text-ui-subtle">
+                    응답 {detail.voteCount.toLocaleString('ko-KR')}개
+                  </p>
+                )}
+                {voteError && (
+                  <p role="status" className={STATUS_CLASS}>
+                    {voteError}
+                  </p>
+                )}
                 <Fragment key={opinionDialog.opening}>
                   {renderOpinions?.({ trialId: trial.trialId, voted: detail.voted, options }) ?? (
                     detail.voted && <p role="status" className={STATUS_CLASS}>의견 목록 연결을 준비 중이에요.</p>
                   )}
                 </Fragment>
-              )}
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )}
       </dialog>
     </article>
   )

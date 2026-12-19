@@ -19,11 +19,12 @@ import { Spinner } from '../../shared/components/Spinner'
 import { RetryMessage } from '../../shared/components/StatusMessage'
 import { TextField } from '../../shared/components/TextField'
 import { TopBar } from '../../shared/components/TopBar'
+import { useDesktop } from '../../shared/hooks/useDesktop'
 import { navigateTo } from '../../shared/utils/navigation'
 
 function ProfileForm({ profile, titles, request }: {
   profile: MyProfile
-  titles: MyTitles
+  titles: MyTitles | null
   request: typeof fetch
 }) {
   const [savedNickname, setSavedNickname] = useState(profile.nickname)
@@ -38,7 +39,7 @@ function ProfileForm({ profile, titles, request }: {
   const valid = /^[가-힣A-Za-z0-9]{2,10}$/.test(nickname)
   const changedNickname = nickname !== savedNickname
   const checked = check.state.status === 'available' && check.state.value === nickname
-  const changedTitle = titleId !== savedTitle && titleId !== null
+  const changedTitle = titles !== null && titleId !== savedTitle && titleId !== null
   const canSave = valid && (!changedNickname || checked) && (changedNickname || changedTitle) && !isSaving
 
   let hint = '한글·영문·숫자 2~10자'
@@ -105,7 +106,7 @@ function ProfileForm({ profile, titles, request }: {
           />
         }
       />
-      <div className="grid gap-2 text-[14px] font-semibold">
+      {titles && <div className="grid gap-2 text-[14px] font-semibold">
         <span id="featured-title-label">대표 칭호</span>
         <button type="button" aria-labelledby="featured-title-label featured-title-value"
           className="flex min-h-12 items-center justify-between rounded-[12px] border border-ui-border bg-ui-field px-4 text-left text-[16px] font-normal"
@@ -114,10 +115,10 @@ function ProfileForm({ profile, titles, request }: {
           <img src={dropdown} alt="" />
         </button>
         {!titles.titles.some((title) => title.earned) && <span className="text-xs text-ui-subtle">획득한 칭호가 없어요.</span>}
-      </div>
+      </div>}
       {message && <p role="status" className="m-0 text-sm">{message}</p>}
     </form>
-    <BottomSheet open={isTitleOpen} title="대표 칭호 선택" onClose={() => setIsTitleOpen(false)}>
+    {titles && <BottomSheet open={isTitleOpen} title="대표 칭호 선택" onClose={() => setIsTitleOpen(false)}>
       <div className="max-h-[60vh] overflow-y-auto">
         {titles.titles.filter((title) => title.earned).map((title) => (
           <button key={title.titleId} type="button" aria-pressed={title.titleId === titleId}
@@ -130,7 +131,7 @@ function ProfileForm({ profile, titles, request }: {
         ))}
         {!titles.titles.some((title) => title.earned) && <p>획득한 칭호가 없어요.</p>}
       </div>
-    </BottomSheet>
+    </BottomSheet>}
     </EditorFrame>
   )
 }
@@ -161,12 +162,15 @@ export function AccountPage({ request = authFetch }: { request?: typeof fetch })
 }
 
 export function ProfileEditPage({ request = authFetch }: { request?: typeof fetch }) {
+  const isDesktop = useDesktop()
   const load = useCallback((signal: AbortSignal) => Promise.all([
     getMyProfile(signal, request),
-    getMyTitles(signal, request),
-  ]), [request])
+    isDesktop ? null : getMyTitles(signal, request),
+  ]), [request, isDesktop])
   const { state, retry } = useMyData(load)
-  if (state.status === 'loaded') return <ProfileForm profile={state.data[0]} titles={state.data[1]} request={request} />
+  if (state.status === 'loaded') {
+    return <ProfileForm profile={state.data[0]} titles={isDesktop ? null : state.data[1]} request={request} />
+  }
   return <EditorFrame header={
     <TopBar variant="close" title="프로필 변경" onClose={() => navigateTo(MY_ROUTES.account)}
       className="min-[1024px]:gap-2.5 min-[1024px]:border-b-0 min-[1024px]:px-0" />
@@ -178,10 +182,10 @@ export function ProfileEditPage({ request = authFetch }: { request?: typeof fetc
           <Skeleton className="h-12 rounded-[12px]" />
           <Skeleton className="h-4 w-32" />
         </div>
-        <div className="grid gap-2">
+        {!isDesktop && <div className="grid gap-2">
           <Skeleton className="my-1 h-3 w-16" />
           <Skeleton className="h-12 rounded-[12px]" />
-        </div>
+        </div>}
       </div>
     ) : <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
   </EditorFrame>

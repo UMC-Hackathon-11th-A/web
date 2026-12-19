@@ -94,6 +94,7 @@ export function ShortTrialCard({
   const [attempt, setAttempt] = useState(0)
   const [opinionDialog, setOpinionDialog] = useState({ open: false, opening: 0 })
   const voteRequest = useRef<AbortController | null>(null)
+  const voteVersion = useRef(0)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [sheetOffset, setSheetOffset] = useState(0)
 
@@ -101,6 +102,12 @@ export function ShortTrialCard({
     if (preview) return
     const controller = new AbortController()
     const session = getResourceSession()
+    const requestedAtVoteVersion = voteVersion.current
+
+    function isCurrent() {
+      return !controller.signal.aborted && session === getResourceSession() &&
+        requestedAtVoteVersion === voteVersion.current
+    }
 
     async function loadDetail() {
       try {
@@ -109,11 +116,11 @@ export function ShortTrialCard({
           controller.signal,
           request,
         )
-        if (!controller.signal.aborted && session === getResourceSession()) {
+        if (isCurrent()) {
           setDetail(detailCache.write(trial.trialId, request, result, session))
         }
       } catch (error) {
-        if (!controller.signal.aborted && session === getResourceSession()) {
+        if (isCurrent()) {
           if (error instanceof ShortsRequestError && error.status === 404) {
             detailCache.remove(trial.trialId, request)
             setDetail(null)
@@ -157,6 +164,7 @@ export function ShortTrialCard({
         request,
       )
       if (controller.signal.aborted || session !== getResourceSession()) return
+      voteVersion.current += 1
       const updated = {
         ...detail,
         voted: true,

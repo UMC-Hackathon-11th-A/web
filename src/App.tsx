@@ -1,4 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { refreshEarnedTitles } from './features/mypage/api/myApi'
+import { TITLE_EARNED_EVENT } from './shared/utils/titleEarned'
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { AppRoutes } from './app/routes/AppRoutes'
 import { WarmTabData } from './app/routes/WarmTabData'
@@ -32,6 +34,12 @@ function App({ request }: { request?: typeof fetch }) {
   const warmTab = route.name === 'home' || route.name === 'categories' ||
     route.name === 'shorts' || route.name === 'my' ? route.name : undefined
   const appRequest = request ?? authFetch
+
+  useEffect(() => {
+    const refresh = () => refreshEarnedTitles(appRequest)
+    window.addEventListener(TITLE_EARNED_EVENT, refresh)
+    return () => window.removeEventListener(TITLE_EARNED_EVENT, refresh)
+  }, [appRequest])
 
   // 로그인·회원가입은 상단 바·탭 없이 화면이 직접 틀을 그린다.
   if (hasOwnFrame(route)) {

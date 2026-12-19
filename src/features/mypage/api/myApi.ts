@@ -1,6 +1,7 @@
 import type { TrialSummary } from '../../court/types/trial'
 import { apiUrl } from '../../../shared/api/apiUrl'
-import { createTabResource } from '../../../shared/api/tabResource'
+import { createSessionCache } from '../../../shared/api/sessionCache'
+import { createTabResource, getResourceSession } from '../../../shared/api/tabResource'
 import type { ApiResponse } from '../../../shared/types/api'
 import type {
   LikedOpinion,
@@ -33,6 +34,21 @@ export function getMyOverview(signal: AbortSignal, request: typeof fetch) {
 }
 
 export const myOverviewResource = createTabResource(getMyOverview)
+export const titlesCache = createSessionCache<string, MyTitles>()
+
+export function refreshEarnedTitles(request: typeof fetch) {
+  titlesCache.remove('titles', request)
+  void myOverviewResource.load(request, true)
+}
+
+export async function updateFeaturedTitle(titleId: number, request: typeof fetch) {
+  const session = getResourceSession()
+  await updateProfile('/featured-title', { titleId }, request)
+  if (session !== getResourceSession()) return
+  const previous = titlesCache.read('titles', request)
+  if (previous) titlesCache.write('titles', request, { ...previous, featuredTitleId: titleId })
+  void myOverviewResource.load(request, true)
+}
 
 export function getMyTitles(signal: AbortSignal, request: typeof fetch) {
   return getMyData<MyTitles>('/titles', signal, request)

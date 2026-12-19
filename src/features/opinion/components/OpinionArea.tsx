@@ -150,7 +150,10 @@ function OpinionList({
       </div>
       {!result && <OpinionSkeleton />}
       {result?.status === 'failed' && (
-        <RetryMessage onRetry={() => setAttempt((value) => value + 1)}>
+        <RetryMessage onRetry={() => {
+          setResponse(undefined)
+          setAttempt((value) => value + 1)
+        }}>
           의견을 불러오지 못했어요.
         </RetryMessage>
       )}

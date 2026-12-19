@@ -4,6 +4,7 @@ import { TrialDetailSkeleton } from '../../features/court/components/TrialDetail
 import { getShortDetail, ShortsRequestError, submitShortVote, type ShortDetail, type ShortOption } from '../../features/feed/api/shortsApi'
 import { authFetch } from '../../shared/api/authFetch'
 import { ResultBar } from '../../shared/components/ResultBar'
+import { Spinner } from '../../shared/components/Spinner'
 import { RetryMessage } from '../../shared/components/StatusMessage'
 import { VoteOption } from '../../shared/components/VoteOption'
 
@@ -23,7 +24,7 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
   const [detail, setDetail] = useState<ShortDetail | null>(null)
   const [loadError, setLoadError] = useState('')
   const [voteError, setVoteError] = useState('')
-  const [isVoting, setIsVoting] = useState(false)
+  const [pendingOptionId, setPendingOptionId] = useState<number | null>(null)
   const [attempt, setAttempt] = useState(0)
   const voteRequest = useRef<AbortController | null>(null)
 
@@ -51,7 +52,7 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
     if (!detail || detail.voted || voteRequest.current) return
     const controller = new AbortController()
     voteRequest.current = controller
-    setIsVoting(true)
+    setPendingOptionId(optionId)
     setVoteError('')
     try {
       const result = await submitShortVote(trialId, optionId, controller.signal, request)
@@ -72,7 +73,7 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
     } finally {
       if (voteRequest.current === controller) {
         voteRequest.current = null
-        setIsVoting(false)
+        setPendingOptionId(null)
       }
     }
   }
@@ -103,11 +104,16 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
           <ResultBar key={option.optionId} label={String.fromCharCode(65 + index) + '. ' + option.label}
             percent={option.voteRatio ?? 0} mine={detail.myOptionId === option.optionId} />
         ) : (
-          <VoteOption key={option.optionId} marker={String.fromCharCode(65 + index) + '.'}
-            disabled={isVoting} onClick={() => void handleVote(option.optionId)}>{option.label}</VoteOption>
+          <VoteOption
+            key={option.optionId}
+            marker={String.fromCharCode(65 + index) + '.'}
+            disabled={pendingOptionId !== null}
+            onClick={() => void handleVote(option.optionId)}
+          >
+            {pendingOptionId === option.optionId ? <Spinner label="투표 중">{option.label}</Spinner> : option.label}
+          </VoteOption>
         ))}
         {detail.voted && <p className="m-0 mt-1 text-[12px] text-ui-subtle">응답 {detail.voteCount.toLocaleString('ko-KR')}개</p>}
-        {isVoting && <p role="status" className="m-0 text-sm">투표 중이에요.</p>}
         {voteError && <p role="alert" className="m-0 text-sm text-ui-danger">{voteError}</p>}
         {voteError.includes('이미 투표') && <button type="button" className="justify-self-start" onClick={reload}>결과 다시 불러오기</button>}
       </section>

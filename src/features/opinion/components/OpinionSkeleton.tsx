@@ -2,7 +2,11 @@ import { Skeleton } from '../../../shared/components/Skeleton'
 
 export function OpinionSkeleton({ reply = false }: { reply?: boolean }) {
   return (
-    <div role="status" aria-label={reply ? '답글 불러오는 중' : '의견 불러오는 중'} className="divide-y divide-ui-soft">
+    <div
+      role="status"
+      aria-label={reply ? '답글 불러오는 중' : '의견 불러오는 중'}
+      className={reply ? '[--ui-soft:var(--ui-border)]' : 'divide-y divide-ui-soft'}
+    >
       {Array.from({ length: reply ? 1 : 2 }, (_, index) => (
         <div key={index} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3">
           <div className="grid gap-2">

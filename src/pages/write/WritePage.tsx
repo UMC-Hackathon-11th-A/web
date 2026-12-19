@@ -6,6 +6,7 @@ import type { Category } from '../../features/court/types/trial'
 import { AppFrame } from '../../shared/components/AppFrame'
 import { BottomSheet } from '../../shared/components/BottomSheet'
 import { Button } from '../../shared/components/Button'
+import { Spinner } from '../../shared/components/Spinner'
 import { RequireAuth } from '../../shared/components/RequireAuth'
 import { StatusBar } from '../../shared/components/StatusBar'
 import { TopBar } from '../../shared/components/TopBar'
@@ -72,7 +73,7 @@ function WriteScreen({ request }: { request?: typeof fetch }) {
               disabled={isSubmitDisabled}
               onClick={() => void form.handleSubmit()}
             >
-              {form.isSubmitting ? '등록 중' : '등록'}
+              {form.isSubmitting ? <Spinner label="게시글 등록 중">등록</Spinner> : '등록'}
             </button>
           }
         />

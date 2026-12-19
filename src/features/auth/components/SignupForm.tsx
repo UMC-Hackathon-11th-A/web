@@ -1,4 +1,5 @@
 import { Button } from '../../../shared/components/Button'
+import { Spinner } from '../../../shared/components/Spinner'
 import { TextField } from '../../../shared/components/TextField'
 import { useSignupForm } from '../hooks/useSignupForm'
 import { AvailabilityButton } from './AvailabilityButton'
@@ -31,6 +32,7 @@ export function SignupForm({ request }: { request?: typeof fetch }) {
           }
           action={
             <AvailabilityButton
+              checking={form.isCheckingLoginId}
               disabled={!form.canCheckLoginId}
               onClick={form.handleCheckLoginId}
             />
@@ -75,6 +77,7 @@ export function SignupForm({ request }: { request?: typeof fetch }) {
           }
           action={
             <AvailabilityButton
+              checking={form.isCheckingNickname}
               disabled={!form.canCheckNickname}
               onClick={form.handleCheckNickname}
             />
@@ -89,7 +92,7 @@ export function SignupForm({ request }: { request?: typeof fetch }) {
           </p>
         )}
         <Button type="submit" disabled={!form.canSubmit}>
-          {form.isSubmitting ? '가입하는 중' : '가입하고 시작하기'}
+          {form.isSubmitting ? <Spinner label="회원가입 중">가입하고 시작하기</Spinner> : '가입하고 시작하기'}
         </Button>
       </div>
     </form>

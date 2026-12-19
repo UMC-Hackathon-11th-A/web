@@ -1,4 +1,5 @@
 import { Button } from '../../../shared/components/Button'
+import { Spinner } from '../../../shared/components/Spinner'
 import { TextField } from '../../../shared/components/TextField'
 import { useLoginForm } from '../hooks/useLoginForm'
 
@@ -32,7 +33,7 @@ export function LoginForm({ request }: { request?: typeof fetch }) {
       {/* 로그인·회원가입 버튼 */}
       <div className="grid gap-2 pt-2">
         <Button type="submit" disabled={!form.canSubmit}>
-          {form.isSubmitting ? '로그인하는 중' : '로그인'}
+          {form.isSubmitting ? <Spinner label="로그인 중">로그인</Spinner> : '로그인'}
         </Button>
         <Button
           variant="ghost"

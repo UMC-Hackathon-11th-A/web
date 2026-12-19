@@ -21,14 +21,12 @@ interface ShortsPageProps {
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
 }
 
-// 슬라이드 중에는 transform을 부드럽게 이어 주고, 모션 줄이기 설정이면 옆 카드를 평면으로만 둔다.
 const SETTLING_CLASS =
   'group-data-settling/stage:transition-[transform] group-data-settling/stage:duration-[var(--shorts-slide-time)] group-data-settling/stage:ease-[cubic-bezier(0.22,0.7,0.23,1)] motion-reduce:group-data-settling/stage:transition-none'
 
 const NEIGHBOR_SIDE_CLASS = {
-  previous:
-    '[--peek-offset:calc(-100%_-_var(--shorts-card-gap))] [--peek-progress:var(--shorts-progress-previous,0)] [--peek-angle:9deg]',
-  next: '[--peek-offset:calc(100%_+_var(--shorts-card-gap))] [--peek-progress:var(--shorts-progress-next,0)] [--peek-angle:-9deg]',
+  previous: '[--peek-offset:calc(-100%_-_var(--shorts-card-gap))]',
+  next: '[--peek-offset:calc(100%_+_var(--shorts-card-gap))]',
 }
 
 function Neighbor({
@@ -43,9 +41,9 @@ function Neighbor({
   return (
     <div
       className={cn(
-        'pointer-events-none absolute top-4 bottom-[22px] left-6 box-border flex w-[calc(100%-48px)] overflow-hidden rounded-[20px] [transform:translate3d(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)),calc((1_-_var(--peek-progress))_*_10px),calc((var(--peek-progress)_-_1)_*_48px))_rotateY(calc((1_-_var(--peek-progress))_*_var(--peek-angle)))_scale(calc(0.94_+_0.06_*_var(--peek-progress)))] motion-reduce:[transform:translateX(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)))]',
+        'pointer-events-none absolute top-4 bottom-[22px] left-6 box-border flex w-[calc(100%-48px)] overflow-hidden rounded-[20px] bg-white',
+        '[transform:translateX(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)))]',
         NEIGHBOR_SIDE_CLASS[side],
-        'bg-white',
         SETTLING_CLASS,
       )}
       aria-hidden="true"
@@ -101,7 +99,7 @@ export function ShortsPage({
 
   return (
     <section
-      className="group/stage relative box-border flex min-h-[410px] w-full min-w-0 flex-1 touch-pan-y items-stretch overflow-clip bg-ui-border px-6 pt-4 pb-[22px] perspective-[900px] [--shorts-card-gap:12px] data-dragging:cursor-grabbing data-dragging:select-none"
+      className="group/stage relative box-border flex min-h-[410px] w-full min-w-0 flex-1 touch-pan-y items-stretch overflow-clip bg-ui-border px-6 pt-4 pb-[22px] [--shorts-card-gap:12px] data-dragging:cursor-grabbing data-dragging:select-none"
       aria-label="숏폼"
       ref={carousel.stageRef}
       onPointerDown={carousel.handlePointerDown}

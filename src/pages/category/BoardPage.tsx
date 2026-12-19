@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { readCategoryName, rememberCategoryName } from '../../features/court/api/categoryNames'
 import { getCategoryTrials } from '../../features/court/api/courtApi'
 import { StatusMessage } from '../../shared/components/StatusMessage'
 import { TrialList } from '../../features/court/components/TrialList'
@@ -14,11 +15,8 @@ interface BoardPageProps {
 
 /** P-111 게시판 상세 (카테고리별 재판 목록) */
 export function BoardPage({ categoryId, request }: BoardPageProps) {
-  const { state: categories } = useCategories(request)
   const [sort, setSort] = useState<TrialSort>('popular')
-  const categoryName = categories.status === 'loaded'
-    ? categories.data.find((item) => item.categoryId === categoryId)?.name ?? ''
-    : ''
+  const [rememberedName] = useState(() => readCategoryName(categoryId))
 
   // 카테고리나 정렬이 바뀌면 첫 페이지부터 다시 읽는다.
   const loadPage = useCallback(
@@ -26,11 +24,26 @@ export function BoardPage({ categoryId, request }: BoardPageProps) {
       getCategoryTrials({ categoryId, sort, page }, signal, request),
     [categoryId, sort, request],
   )
-  const { state, sentinelRef, retry, retryMore } = useTrialPages(loadPage)
+  const cacheKey = JSON.stringify(['board', categoryId, sort])
+  const { state, sentinelRef, retry, retryMore } = useTrialPages(cacheKey, loadPage, request)
+  const nameFromTrials = state.status === 'loaded' ? state.trials[0]?.categoryName : undefined
+  const needsCategoryName = state.status === 'loaded' && !nameFromTrials && !rememberedName
+  const { state: categories } = useCategories(request, needsCategoryName)
+  const nameFromCategories = categories.status === 'loaded'
+    ? categories.data.find((item) => item.categoryId === categoryId)?.name
+    : undefined
+  const knownName = nameFromTrials || nameFromCategories || rememberedName
+  const titleLoading = !knownName && (state.status === 'loading' ||
+    (needsCategoryName && categories.status === 'loading'))
+  const categoryName = knownName || '게시판'
+
+  useEffect(() => {
+    if (nameFromTrials) rememberCategoryName(categoryId, nameFromTrials)
+  }, [categoryId, nameFromTrials])
 
   return (
-    <section className="pb-2" aria-label={categoryName || '게시판'}>
-      <TrialListHeader title={categoryName} sort={sort} onSortChange={setSort} />
+    <section className="pb-2" aria-label={categoryName}>
+      <TrialListHeader title={categoryName} titleLoading={titleLoading} sort={sort} onSortChange={setSort} />
       <TrialList
         state={state}
         sentinelRef={sentinelRef}

@@ -1,39 +1,16 @@
-import { useEffect, useState } from 'react'
 import { TrialCard } from '../../features/court/components/TrialCard'
-import { getHotTrials } from '../../features/feed/api/hotTrials'
+import { hotTrialsResource } from '../../features/feed/api/hotTrials'
+import { HomeFeedSkeleton } from '../../features/feed/components/HomeFeedSkeleton'
 import { SectionHeader } from '../../shared/components/SectionHeader'
 import {
   RetryMessage,
   StatusMessage,
 } from '../../shared/components/StatusMessage'
+import { useTabResource } from '../../shared/hooks/useTabResource'
 
-type HomeFeed = Awaited<ReturnType<typeof getHotTrials>> | { status: 'loading' }
-
-export function HomePage({ request }: { request?: typeof fetch }) {
-  const [feed, setFeed] = useState<HomeFeed>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return
-      void getHotTrials(controller.signal, request)
-        .then((result) => {
-          if (!controller.signal.aborted) setFeed(result)
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setFeed({ status: 'failed' })
-        })
-    })
-
-    return () => controller.abort()
-  }, [attempt, request])
-
-  function handleRetry() {
-    setFeed({ status: 'loading' })
-    setAttempt((previous) => previous + 1)
-  }
+export function HomePage({ request = fetch }: { request?: typeof fetch }) {
+  const { state, retry } = useTabResource(hotTrialsResource, request)
+  const feed = state.status === 'loaded' ? state.data : state
 
   return (
     <section className="pt-6 pb-2.5" aria-label="인기 게시물">
@@ -41,14 +18,12 @@ export function HomePage({ request }: { request?: typeof fetch }) {
         <span className="min-[600px]:hidden">인기 게시물</span>
         <span className="hidden min-[600px]:inline">지금 뜨거운 재판</span>
       </SectionHeader>
-      {feed.status === 'loading' && (
-        <StatusMessage>인기 게시물을 불러오는 중이에요.</StatusMessage>
-      )}
+      {feed.status === 'loading' && <HomeFeedSkeleton />}
       {feed.status === 'unauthorized' && (
         <StatusMessage>인기 게시물을 보려면 로그인해 주세요.</StatusMessage>
       )}
       {feed.status === 'failed' && (
-        <RetryMessage onRetry={handleRetry}>
+        <RetryMessage onRetry={retry}>
           인기 게시물을 불러오지 못했어요.
         </RetryMessage>
       )}

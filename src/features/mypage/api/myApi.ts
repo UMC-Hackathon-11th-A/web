@@ -1,5 +1,6 @@
 import type { TrialSummary } from '../../court/types/trial'
 import { apiUrl } from '../../../shared/api/apiUrl'
+import { createTabResource } from '../../../shared/api/tabResource'
 import type { ApiResponse } from '../../../shared/types/api'
 import type {
   LikedOpinion,
@@ -30,6 +31,8 @@ export function getMyOverview(signal: AbortSignal, request: typeof fetch) {
     getMyData<MyStats>('/stats', signal, request),
   ])
 }
+
+export const myOverviewResource = createTabResource(getMyOverview)
 
 export function getMyTitles(signal: AbortSignal, request: typeof fetch) {
   return getMyData<MyTitles>('/titles', signal, request)

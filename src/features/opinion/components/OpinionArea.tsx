@@ -30,7 +30,9 @@ function OpinionList({
   const [optionId, setOptionId] = useState<number>()
   const [page, setPage] = useState(0)
   const [attempt, setAttempt] = useState(0)
-  const [likeRevision, setLikeRevision] = useState(0)
+  const [replyDeletions, setReplyDeletions] = useState<Record<number, number>>({})
+  const [opinionRevision, setOpinionRevision] = useState(0)
+  const [editingId, setEditingId] = useState<string>()
   const [activeReplyId, setActiveReplyId] = useState<number>()
   const [expandedThreads, setExpandedThreads] = useState<Record<number, boolean>>({})
   const [response, setResponse] = useState<{
@@ -49,6 +51,9 @@ function OpinionList({
         trialId, sort, optionId, page, controller.signal, request,
       ).catch((): OpinionPageResult => ({ status: 'failed' }))
       if (controller.signal.aborted) return
+      if (page > 0 && value.status === 'loaded' && value.data.content.length === 0) {
+        setPage((current) => Math.max(0, current - 1))
+      }
 
       setResponse((previous) => ({
         key,
@@ -59,7 +64,7 @@ function OpinionList({
 
     void load()
     return () => controller.abort()
-  }, [attempt, key, likeRevision, optionId, page, request, sort, trialId])
+  }, [attempt, key, opinionRevision, optionId, page, request, sort, trialId])
 
   const updateCounts = useCallback((counts: OpinionListCounts) => {
     setResponse((current) => current && { ...current, counts })
@@ -79,6 +84,7 @@ function OpinionList({
 
   function changePage(next: number) {
     setActiveReplyId(undefined)
+    setEditingId(undefined)
     setPage(next)
   }
 
@@ -87,8 +93,18 @@ function OpinionList({
     changePage(0)
   }
 
-  function handleLikeChanged() {
-    setLikeRevision((current) => current + 1)
+  function handleOpinionChanged() {
+    setOpinionRevision((current) => current + 1)
+  }
+
+  function handleDeleted(parentOpinionId: number | null) {
+    if (parentOpinionId != null) {
+      setReplyDeletions((current) => ({
+        ...current,
+        [parentOpinionId]: (current[parentOpinionId] ?? 0) + 1,
+      }))
+    }
+    handleOpinionChanged()
   }
 
   function refreshOpinions() {
@@ -98,11 +114,7 @@ function OpinionList({
 
   return (
     <section className="grid min-w-0 grid-cols-1 gap-2" aria-label="의견 목록">
-      <OpinionComposer
-        trialId={trialId}
-        request={request}
-        onCreated={refreshOpinions}
-      />
+      <OpinionComposer trialId={trialId} request={request} onCreated={refreshOpinions} />
       <div className="flex min-w-0 items-center gap-2">
         <OpinionFilterRail label="선택지 필터">
           <Chip className="shrink-0" selected={optionId === undefined}
@@ -149,7 +161,8 @@ function OpinionList({
             <div className="divide-y divide-ui-border border-b border-ui-border">
               {visibleOpinions.map((opinion) => (
                 <div key={opinion.opinionId} className="flow-root">
-                  <OpinionRow opinion={opinion} request={request} onLikeChanged={handleLikeChanged} showReplyLabel={opinion.parentOpinionId != null}
+                  <OpinionRow opinion={opinion} request={request} onOpinionChanged={handleOpinionChanged} onDeleted={handleDeleted} showReplyLabel={opinion.parentOpinionId != null}
+                    editingId={editingId} onEdit={setEditingId}
                     optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
                   {opinion.parentOpinionId == null && (
                     <OpinionReplies
@@ -166,8 +179,12 @@ function OpinionList({
                         [opinion.opinionId]: expanded,
                       }))}
                       onCountsChange={updateCounts}
-                      likeRevision={likeRevision}
-                      onLikeChanged={handleLikeChanged}
+                      opinionRevision={opinionRevision}
+                      onOpinionChanged={handleOpinionChanged}
+                      onDeleted={handleDeleted}
+                      deletionRevision={replyDeletions[opinion.opinionId] ?? 0}
+                      editingId={editingId}
+                      onEdit={setEditingId}
                     />
                   )}
                 </div>

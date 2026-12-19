@@ -45,10 +45,12 @@ interface ShortVote {
 
 export class ShortsRequestError extends Error {
   readonly status: number
+  readonly code?: string
 
-  constructor(status: number) {
+  constructor(status: number, code?: string) {
     super('숏폼 API 요청에 실패했습니다.')
     this.status = status
+    this.code = code
   }
 }
 
@@ -58,7 +60,10 @@ async function fetchData<T>(
   request: typeof fetch,
 ): Promise<T> {
   const response = await request(apiUrl(path), init)
-  if (!response.ok) throw new ShortsRequestError(response.status)
+  if (!response.ok) {
+    const error: { code?: string } | null = await response.json().catch(() => null)
+    throw new ShortsRequestError(response.status, error?.code)
+  }
 
   const result: { success?: boolean; data?: T } = await response.json()
   if (result?.success !== true || result.data == null) {
@@ -76,8 +81,6 @@ export function getShortFeed(
   const query = cursor ? '?' + new URLSearchParams({ cursor }) : ''
   return fetchData<ShortFeed>('/api/feeds/shorts' + query, { signal }, request)
 }
-
-export const shortFeedResource = createTabResource((signal, request) => getShortFeed(null, signal, request))
 
 export function getShortDetail(
   trialId: number,

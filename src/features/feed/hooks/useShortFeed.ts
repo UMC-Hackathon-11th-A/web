@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getShortFeed, shortErrorMessage, shortFeedResource, type ShortTrial } from '../api/shortsApi'
+import { getShortFeed, shortErrorMessage, ShortsRequestError, type ShortTrial } from '../api/shortsApi'
 
 interface FeedState {
   trials: ShortTrial[]
@@ -25,11 +25,8 @@ function firstPage(content: ShortTrial[], nextCursor: string | null): FeedState 
 }
 
 export function useShortFeed(request: typeof fetch) {
-  const [feed, setFeed] = useState<FeedState>(() => {
-    const saved = shortFeedResource.read(request)
-    return saved.status === 'loaded' ? firstPage(saved.data.content, saved.data.nextCursor) : EMPTY_FEED
-  })
-  const [loading, setLoading] = useState(() => shortFeedResource.read(request).status !== 'loaded')
+  const [feed, setFeed] = useState<FeedState>(EMPTY_FEED)
+  const [loading, setLoading] = useState(true)
   const [paging, setPaging] = useState(false)
   const [message, setMessage] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -38,28 +35,20 @@ export function useShortFeed(request: typeof fetch) {
 
   useEffect(() => {
     const controller = new AbortController()
-    const cached = shortFeedResource.read(request)
-    const hasCachedPage = attempt === 0 && cached.status === 'loaded'
 
     async function initialize() {
-      const result = await shortFeedResource.load(request, attempt > 0)
-      if (controller.signal.aborted) return
-      if (hasCachedPage && cached.status === 'loaded' && cached.data.content.length > 0) return
-
-      if (result.status === 'loaded') {
-        setFeed(firstPage(result.data.content, result.data.nextCursor))
-      } else if (result.status === 'failed') {
-        setMessage(shortErrorMessage(result.error, '숏폼을 불러오지 못했어요.'))
+      try {
+        const page = await getShortFeed(null, controller.signal, request)
+        if (!controller.signal.aborted) setFeed(firstPage(page.content, page.nextCursor))
+      } catch (error) {
+        if (!controller.signal.aborted) setMessage(shortErrorMessage(error, '숏폼을 불러오지 못했어요.'))
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
       }
-      setLoading(false)
     }
 
     queueMicrotask(() => {
       if (controller.signal.aborted) return
-      if (hasCachedPage && cached.status === 'loaded') {
-        setFeed(firstPage(cached.data.content, cached.data.nextCursor))
-        setLoading(false)
-      }
       void initialize()
     })
     return () => {
@@ -112,10 +101,19 @@ export function useShortFeed(request: typeof fetch) {
         const seenCursors = new Set<string>()
         const knownIds = new Set(feed.trials.map((trial) => trial.trialId))
         const added: ShortTrial[] = []
+        let recoveredCursor = false
 
         while (cursor && !seenCursors.has(cursor) && added.length === 0) {
           seenCursors.add(cursor)
-          const page = await getShortFeed(cursor, controller.signal, request)
+          let page: Awaited<ReturnType<typeof getShortFeed>>
+          try {
+            page = await getShortFeed(cursor, controller.signal, request)
+          } catch (error) {
+            if (recoveredCursor || !(error instanceof ShortsRequestError) || error.code !== 'INVALID_CURSOR') throw error
+            recoveredCursor = true
+            seenCursors.clear()
+            page = await getShortFeed(null, controller.signal, request)
+          }
           for (const trial of page.content) {
             if (knownIds.has(trial.trialId)) continue
             knownIds.add(trial.trialId)

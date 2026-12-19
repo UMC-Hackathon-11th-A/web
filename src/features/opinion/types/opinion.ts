@@ -2,6 +2,7 @@ export type OpinionSort = 'recommended' | 'latest'
 
 export interface OpinionItem {
   opinionId: number
+  parentOpinionId: number | null
   authorNickname: string
   featuredTitle: { titleId: number; name: string } | null
   optionId: number
@@ -16,9 +17,12 @@ export interface OpinionItem {
 export interface OpinionPage {
   content: OpinionItem[]
   hasNext: boolean
+  totalElements: number
   totalOpinionCount: number
   optionOpinionCounts: { optionId: number; opinionCount: number }[]
 }
+
+export type OpinionListCounts = Pick<OpinionPage, 'totalOpinionCount' | 'optionOpinionCounts'>
 
 export interface OpinionAreaProps {
   trialId: number

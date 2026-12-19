@@ -11,11 +11,12 @@ export async function createOpinion(
   body: string,
   signal: AbortSignal,
   request: typeof fetch,
+  parentOpinionId?: number,
 ): Promise<void> {
   const response = await request(apiUrl('/api/trials/' + trialId + '/opinions'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ body }),
+    body: JSON.stringify({ body, parentOpinionId }),
     signal,
   })
   const result: Partial<ApiResponse<unknown>> | null = await response.json().catch(() => null)
@@ -25,8 +26,13 @@ export async function createOpinion(
   if (response.status === 403 && result?.code === 'VOTE_REQUIRED') {
     throw new Error('투표한 뒤에 의견을 쓸 수 있어요.')
   }
+  if (response.status === 404 && result?.code === 'OPINION_NOT_FOUND') {
+    throw new Error('답글을 달 의견을 찾을 수 없어요.')
+  }
   if (response.status === 400 && result?.code === 'INVALID_INPUT') {
-    throw new Error('의견을 1~300자로 입력해 주세요.')
+    throw new Error(parentOpinionId === undefined
+      ? '의견을 1~300자로 입력해 주세요.'
+      : '이 의견에 답글을 달 수 없어요.')
   }
   throw new Error('의견을 등록하지 못했어요. 다시 시도해 주세요.')
 }
@@ -38,9 +44,13 @@ export async function getOpinionPage(
   page: number,
   signal: AbortSignal,
   request: typeof fetch,
+  parentOpinionId?: number,
+  size?: number,
 ): Promise<OpinionPageResult> {
   const query = new URLSearchParams({ sort, page: String(page) })
   if (optionId !== undefined) query.set('optionId', String(optionId))
+  if (parentOpinionId !== undefined) query.set('parentOpinionId', String(parentOpinionId))
+  if (size !== undefined) query.set('size', String(size))
 
   const response = await request(
     apiUrl('/api/trials/' + trialId + '/opinions?' + query),

@@ -30,9 +30,11 @@ const activityCache = createSessionCache<string, Awaited<ReturnType<typeof getMy
 export function MyActivityPage({
   activity,
   request = authFetch,
+  embedded = false,
 }: {
   activity: MyActivity
   request?: typeof fetch
+  embedded?: boolean
 }) {
   const [page, setPage] = useState(0)
   const load = useCallback(
@@ -47,7 +49,7 @@ export function MyActivityPage({
 
   return (
     <section className="pb-5" aria-label={TITLES[activity]}>
-      <PageHeader title={TITLES[activity]} onBack={() => navigateTo(TAB_ROUTES.my)} />
+      {!embedded && <PageHeader title={TITLES[activity]} onBack={() => navigateTo(TAB_ROUTES.my)} />}
       {state.status === 'loading' && <ScreenSkeleton screen="feed" label="내 활동 목록 불러오는 중" />}
       {state.status === 'failed' && <RetryMessage onRetry={retry}>목록을 불러오지 못했어요.</RetryMessage>}
       {state.status === 'loaded' && renderActivity(state.data, handlePageChange)}

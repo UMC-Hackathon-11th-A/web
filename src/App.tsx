@@ -25,12 +25,21 @@ import { useDesktop } from './shared/hooks/useDesktop'
 import { cn } from './shared/utils/cn'
 import { getLocationSnapshot, navigateTo, subscribeLocation } from './shared/utils/navigation'
 
+const PROFILE_SIDEBAR_LAYOUT = [
+  'grid max-w-[1000px] px-8 [--profile-column:clamp(276px,24vw,320px)]',
+  '[--feed-gap:clamp(28px,4vw,56px)] gap-x-[var(--feed-gap)]',
+  '[--feed-extension:clamp(8px,calc((100vw_-_1112px)/2),56px)]',
+  'grid-cols-[calc(100%_-_var(--profile-column)_-_var(--feed-gap)_+_var(--feed-extension))_var(--profile-column)]',
+].join(' ')
+
 function App({ request }: { request?: typeof fetch }) {
   const path = useSyncExternalStore(subscribeLocation, getLocationSnapshot)
   const { pathname, search } = new URL(path)
   const route = parseRoute(pathname, search)
   const isDesktop = useDesktop()
   const isMobileEditor = !isDesktop && (route.name === 'write' || route.name === 'profileEdit')
+  const showDesktopMy = isDesktop && route.name === 'my'
+  const isTitlesPage = route.name === 'myTitles'
   const showProfileSidebar = isDesktop && (route.name === 'home' || route.name === 'categories')
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
@@ -56,13 +65,16 @@ function App({ request }: { request?: typeof fetch }) {
 
   return (
     <AppFrame
-      className={isDesktop
-        ? 'pl-[var(--sidebar-width)] [--sidebar-width:80px] [--desktop-header-height:88px]'
-        : undefined}
+      className={cn(
+        isDesktop && 'pl-[var(--sidebar-width)] [--sidebar-width:80px] [--desktop-header-height:88px]',
+        isTitlesPage && 'h-dvh min-h-0 flex-none',
+      )}
       mobileStatusBar={<StatusBar />}
       bodyClassName={cn(
         isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
-        showProfileSidebar && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
+        showProfileSidebar && PROFILE_SIDEBAR_LAYOUT,
+        showDesktopMy && 'max-w-[1000px] px-8',
+        isTitlesPage && 'flex min-h-0 flex-col',
       )}
       header={isDesktop ? (
         <header className="sticky top-0 z-5 box-border flex h-[var(--desktop-header-height)] shrink-0 items-center justify-center bg-white px-5">

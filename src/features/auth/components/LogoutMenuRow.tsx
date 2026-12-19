@@ -3,15 +3,17 @@ import { BottomSheet } from '../../../shared/components/BottomSheet'
 import { Button } from '../../../shared/components/Button'
 import { Spinner } from '../../../shared/components/Spinner'
 import { MenuRow } from '../../../shared/components/MenuRow'
+import { cn } from '../../../shared/utils/cn'
 import { useLogout } from '../hooks/useLogout'
 
 interface LogoutMenuRowProps {
   request?: typeof fetch
   showChevron?: boolean
   tone?: 'default' | 'danger'
+  className?: string
 }
 
-export function LogoutMenuRow({ request, showChevron, tone }: LogoutMenuRowProps) {
+export function LogoutMenuRow({ request, showChevron, tone, className }: LogoutMenuRowProps) {
   const [isOpen, setIsOpen] = useState(false)
   const { isLoggingOut, handleLogout } = useLogout(request)
 
@@ -22,7 +24,7 @@ export function LogoutMenuRow({ request, showChevron, tone }: LogoutMenuRowProps
   return (
     <>
       <MenuRow
-        className="min-h-13 cursor-pointer"
+        className={cn('min-h-13 cursor-pointer', className)}
         showChevron={showChevron}
         tone={tone}
         disabled={isLoggingOut}
@@ -30,7 +32,7 @@ export function LogoutMenuRow({ request, showChevron, tone }: LogoutMenuRowProps
       >
         로그아웃
       </MenuRow>
-      <BottomSheet open={isOpen} title="로그아웃할까요?" onClose={handleClose} dimDesktopBackground={false}>
+      <BottomSheet open={isOpen} title="로그아웃할까요?" onClose={handleClose} desktopBackdrop="page">
         <div className="flex gap-2 pt-2">
           <Button
             variant="ghost"

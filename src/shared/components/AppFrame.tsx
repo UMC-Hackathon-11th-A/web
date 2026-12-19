@@ -3,6 +3,7 @@ import { cn } from '../utils/cn'
 
 interface AppFrameProps {
   children: ReactNode
+  className?: string
   header?: ReactNode
   navigation?: ReactNode
   mobileStatusBar?: ReactNode
@@ -12,13 +13,17 @@ interface AppFrameProps {
 
 export function AppFrame({
   children,
+  className,
   header,
   navigation,
   mobileStatusBar,
   bodyClassName,
 }: AppFrameProps) {
   return (
-    <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-white font-app text-[15px]/[1.5] tracking-[0] text-ui-text scheme-light">
+    <div className={cn(
+      'box-border flex min-h-svh min-w-0 flex-1 flex-col bg-white font-app text-[15px]/[1.5] tracking-[0] text-ui-text scheme-light',
+      className,
+    )}>
       {mobileStatusBar && (
         <div className="min-[600px]:hidden">{mobileStatusBar}</div>
       )}

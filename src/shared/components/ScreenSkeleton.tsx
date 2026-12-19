@@ -6,7 +6,7 @@ type Screen = 'feed' | 'categories' | 'shorts' | 'my'
 export function ScreenSkeleton({ screen, label }: { screen: Screen; label?: string }) {
   if (screen === 'shorts') {
     return (
-      <div className="box-border flex min-h-[410px] min-w-0 flex-1 bg-ui-border px-6 pt-4 pb-[22px]">
+      <div className="mx-auto box-border flex min-h-[410px] w-full max-w-[600px] min-w-0 flex-1 bg-ui-border px-6 pt-4 pb-[22px]">
         <ShortCardSkeleton />
       </div>
     )

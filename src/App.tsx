@@ -3,6 +3,7 @@ import { refreshEarnedTitles } from './features/mypage/api/myApi'
 import { TITLE_EARNED_EVENT } from './shared/utils/titleEarned'
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { AppRoutes } from './app/routes/AppRoutes'
+import { DesktopNavigation } from './app/routes/DesktopNavigation'
 import { WarmTabData } from './app/routes/WarmTabData'
 import {
   getActiveTab,
@@ -12,6 +13,7 @@ import {
   TRIAL_WRITE_PATH,
 } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
+import { HomeProfileCard } from './features/mypage/components/HomeProfileCard'
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
@@ -19,12 +21,16 @@ import { StatusBar } from './shared/components/StatusBar'
 import { TitleEarnedToast } from './shared/components/TitleEarnedToast'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
+import { useDesktop } from './shared/hooks/useDesktop'
+import { cn } from './shared/utils/cn'
 import { getLocationSnapshot, navigateTo, subscribeLocation } from './shared/utils/navigation'
 
 function App({ request }: { request?: typeof fetch }) {
   const path = useSyncExternalStore(subscribeLocation, getLocationSnapshot)
   const { pathname, search } = new URL(path)
   const route = parseRoute(pathname, search)
+  const isDesktop = useDesktop()
+  const showHomeProfile = isDesktop && route.name === 'home'
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
   const showWriteButton =
@@ -50,9 +56,26 @@ function App({ request }: { request?: typeof fetch }) {
 
   return (
     <AppFrame
+      className={isDesktop ? cn(
+        'pl-[var(--sidebar-width)]',
+        isShorts ? '[--sidebar-width:80px]' : '[--sidebar-width:232px]',
+      ) : undefined}
       mobileStatusBar={<StatusBar />}
-      bodyClassName={isShorts ? 'flex flex-col px-0' : undefined}
-      header={
+      bodyClassName={cn(
+        isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
+        showHomeProfile && 'grid max-w-[1000px] grid-cols-[minmax(0,1fr)_clamp(276px,24vw,320px)] gap-x-[clamp(28px,4vw,56px)] px-8',
+      )}
+      header={isDesktop ? (
+        <header className="box-border flex h-[88px] items-center justify-center border-b border-ui-soft px-5">
+          <div className="w-full max-w-[560px] rounded-[12px] focus-within:ring-2 focus-within:ring-ui-primary-tint">
+            <TrialSearchField
+              key={isSearch ? route.keyword : route.name}
+              initialKeyword={isSearch ? route.keyword : ''}
+              autoFocus={isSearch && !route.keyword}
+            />
+          </div>
+        </header>
+      ) : (
         <TopBar
           onWrite={showWriteButton ? () => navigateTo(TRIAL_WRITE_PATH) : undefined}
           className={isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5'}
@@ -70,13 +93,14 @@ function App({ request }: { request?: typeof fetch }) {
             </AppLink>
           )}
         </TopBar>
-      }
-      navigation={
+      )}
+      navigation={isDesktop ? <DesktopNavigation route={route} /> : (
         <TopNav active={getActiveTab(route)} onChange={handleTabChange} />
-      }
+      )}
     >
       {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
       <AppRoutes route={route} request={appRequest} />
+      {showHomeProfile && <HomeProfileCard request={appRequest} />}
       {warmTab && <WarmTabData request={appRequest} activeTab={warmTab} />}
       <TitleEarnedToast />
     </AppFrame>

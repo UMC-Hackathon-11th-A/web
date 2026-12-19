@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Button } from '../../../shared/components/Button'
 import { Chip } from '../../../shared/components/Chip'
 import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMessage'
 import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
-import type { OpinionAreaProps, OpinionPage, OpinionSort } from '../types/opinion'
+import type { OpinionAreaProps, OpinionListCounts, OpinionSort } from '../types/opinion'
 import { LockedOpinionPreview } from './LockedOpinionPreview'
 import { OpinionComposer } from './OpinionComposer'
 import { OpinionFilterRail } from './OpinionFilterRail'
+import { OpinionReplies } from './OpinionReplies'
 import { OpinionRow } from './OpinionRow'
 
 const SORTS = {
@@ -29,12 +30,14 @@ function OpinionList({
   const [optionId, setOptionId] = useState<number>()
   const [page, setPage] = useState(0)
   const [attempt, setAttempt] = useState(0)
+  const [activeReplyId, setActiveReplyId] = useState<number>()
+  const [expandedThreads, setExpandedThreads] = useState<Record<number, boolean>>({})
   const [response, setResponse] = useState<{
     key: string
     result: OpinionPageResult
-    counts?: Pick<OpinionPage, 'totalOpinionCount' | 'optionOpinionCounts'>
+    counts?: OpinionListCounts
   }>()
-  const key = JSON.stringify([sort, optionId, page, attempt])
+  const key = JSON.stringify([sort, optionId, page])
   const result = response?.key === key ? response.result : undefined
 
   useEffect(() => {
@@ -55,15 +58,37 @@ function OpinionList({
 
     void load()
     return () => controller.abort()
-  }, [key, optionId, page, request, sort, trialId])
+  }, [attempt, key, optionId, page, request, sort, trialId])
+
+  const updateCounts = useCallback((counts: OpinionListCounts) => {
+    setResponse((current) => current && { ...current, counts })
+  }, [])
 
   if (result?.status === 'locked') return <LockedOpinionPreview options={options} />
   if (result?.status === 'unauthorized') return <StatusMessage>로그인한 뒤 의견을 볼 수 있어요.</StatusMessage>
   if (result?.status === 'notFound') return <StatusMessage>재판을 찾을 수 없어요.</StatusMessage>
 
+  const content = result?.status === 'loaded' ? result.data.content : []
+  const visibleRoots = new Set(content.filter((opinion) => opinion.parentOpinionId == null)
+    .map((opinion) => opinion.opinionId))
+  // The endpoint returns a flat page. Keep promoted replies and replies whose parent is on another page visible.
+  const visibleOpinions = content.filter((opinion) => opinion.parentOpinionId == null
+    || !visibleRoots.has(opinion.parentOpinionId)
+    || (sort === 'recommended' && opinion.isBest))
+
+  function changePage(next: number) {
+    setActiveReplyId(undefined)
+    setPage(next)
+  }
+
   function selectOption(value?: number) {
     setOptionId(value)
+    changePage(0)
+  }
+
+  function refreshOpinions() {
     setPage(0)
+    setAttempt((value) => value + 1)
   }
 
   return (
@@ -71,10 +96,7 @@ function OpinionList({
       <OpinionComposer
         trialId={trialId}
         request={request}
-        onCreated={() => {
-          setPage(0)
-          setAttempt((value) => value + 1)
-        }}
+        onCreated={refreshOpinions}
       />
       <div className="flex min-w-0 items-center gap-2">
         <OpinionFilterRail label="선택지 필터">
@@ -99,7 +121,7 @@ function OpinionList({
           className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[12px] font-bold text-ui-primary-dark inherit-font focus-visible:outline-2 focus-visible:outline-offset-2"
           onClick={() => {
             setSort((current) => current === 'latest' ? 'recommended' : 'latest')
-            setPage(0)
+            changePage(0)
           }}
         >
           <span aria-hidden="true" className="grid text-start text-[11px] leading-tight">
@@ -116,24 +138,43 @@ function OpinionList({
       )}
       {result?.status === 'loaded' && (
         <>
-          {result.data.content.length === 0 ? (
+          {visibleOpinions.length === 0 ? (
             <StatusMessage>아직 의견이 없어요.</StatusMessage>
           ) : (
             <div className="divide-y divide-ui-border border-b border-ui-border">
-              {result.data.content.map((opinion) => (
-                <OpinionRow key={opinion.opinionId} opinion={opinion}
-                  optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
+              {visibleOpinions.map((opinion) => (
+                <div key={opinion.opinionId} className="flow-root">
+                  <OpinionRow opinion={opinion} showReplyLabel={opinion.parentOpinionId != null}
+                    optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
+                  {opinion.parentOpinionId == null && (
+                    <OpinionReplies
+                      trialId={trialId}
+                      parent={opinion}
+                      options={options}
+                      request={request}
+                      isComposing={activeReplyId === opinion.opinionId}
+                      isExpanded={Boolean(expandedThreads[opinion.opinionId])}
+                      onCompose={() => setActiveReplyId(opinion.opinionId)}
+                      onCancel={() => setActiveReplyId(undefined)}
+                      onExpandedChange={(expanded) => setExpandedThreads((current) => ({
+                        ...current,
+                        [opinion.opinionId]: expanded,
+                      }))}
+                      onCountsChange={updateCounts}
+                    />
+                  )}
+                </div>
               ))}
             </div>
           )}
           {(page > 0 || result.data.hasNext) && (
             <nav aria-label="의견 페이지" className="flex justify-center gap-2">
               <Button size="medium" variant="secondary" disabled={page === 0}
-                onClick={() => setPage((value) => value - 1)}>
+                onClick={() => changePage(page - 1)}>
                 이전
               </Button>
               <Button size="medium" variant="secondary" disabled={!result.data.hasNext}
-                onClick={() => setPage((value) => value + 1)}>
+                onClick={() => changePage(page + 1)}>
                 다음
               </Button>
             </nav>

@@ -25,9 +25,11 @@ function formatOpinionTime(value: string) {
 export function OpinionRow({
   opinion,
   optionIndex,
+  showReplyLabel = false,
 }: {
   opinion: OpinionItem
   optionIndex: number
+  showReplyLabel?: boolean
 }) {
   return (
     <article className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-3 text-left text-ui-text">
@@ -44,6 +46,7 @@ export function OpinionRow({
           >
             {optionIndex < 0 ? opinion.optionLabel : String.fromCharCode(65 + optionIndex)}
           </span>
+          {showReplyLabel && <span className="text-[11px] text-ui-subtle">답글</span>}
           <strong className="text-[13px]">{opinion.authorNickname}</strong>
           {opinion.featuredTitle && <TitleBadge>{opinion.featuredTitle.name}</TitleBadge>}
           <time className="text-[11px] text-ui-subtle" dateTime={opinion.createdAt}>

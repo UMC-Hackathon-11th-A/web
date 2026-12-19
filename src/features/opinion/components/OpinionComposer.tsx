@@ -8,17 +8,27 @@ export function OpinionComposer({
   trialId,
   request,
   onCreated,
+  replyTo,
+  onCancelReply,
 }: {
   trialId: number
   request: typeof fetch
   onCreated: () => void
+  replyTo?: { opinionId: number; authorNickname: string }
+  onCancelReply?: () => void
 }) {
   const [value, setValue] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<{ message: string; failed: boolean }>()
   const pending = useRef<AbortController | null>(null)
 
+  const container = useRef<HTMLDivElement>(null)
+  const subject = replyTo ? '답글' : '의견'
+
   useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => {
+    if (replyTo) container.current?.querySelector('textarea')?.focus()
+  }, [replyTo])
 
   async function submit(body: string) {
     if (pending.current || !body || body.length > MAX_LENGTH) return
@@ -28,18 +38,18 @@ export function OpinionComposer({
     setSubmitting(true)
     setResult(undefined)
     try {
-      await createOpinion(trialId, body, controller.signal, request)
+      await createOpinion(trialId, body, controller.signal, request, replyTo?.opinionId)
       if (controller.signal.aborted) return
 
       setValue('')
-      setResult({ message: '의견을 등록했어요.', failed: false })
+      setResult({ message: subject + '을 등록했어요.', failed: false })
       onCreated()
     } catch (error) {
       if (controller.signal.aborted) return
       setResult({
         message: error instanceof Error && !(error instanceof TypeError)
           ? error.message
-          : '의견을 등록하지 못했어요. 다시 시도해 주세요.',
+          : subject + '을 등록하지 못했어요. 다시 시도해 주세요.',
         failed: true,
       })
     } finally {
@@ -49,7 +59,17 @@ export function OpinionComposer({
   }
 
   return (
-    <div className="grid gap-1">
+    <div ref={container} className="grid gap-1">
+      {replyTo && (
+        <div className="flex items-center justify-between gap-2 px-3 text-[12px] text-ui-muted">
+          <span className="min-w-0 truncate">{replyTo.authorNickname}님에게 답글 작성 중</span>
+          <button type="button" className="shrink-0 cursor-pointer border-0 bg-transparent p-0 inherit-font text-[12px] text-ui-subtle hover:text-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-50"
+            disabled={submitting}
+            onClick={onCancelReply}>
+            취소
+          </button>
+        </div>
+      )}
       <CommentInput
         value={value}
         onChange={(next) => {
@@ -57,7 +77,8 @@ export function OpinionComposer({
           setResult(undefined)
         }}
         onSubmit={(body) => void submit(body)}
-        placeholder="댓글 달기..."
+        label={subject}
+        placeholder={replyTo ? "답글 달기..." : "댓글 달기..."}
         maxLength={MAX_LENGTH}
         disabled={submitting}
         variant="inline"

@@ -31,10 +31,11 @@ function slideDistance(stage: HTMLElement) {
   )
 }
 
-function positionCards(stage: HTMLElement, x: number) {
+function positionCards(stage: HTMLElement, x: number, progress: number) {
   if (x !== 0) stage.dataset.direction = x > 0 ? 'previous' : 'next'
   else if (!stage.dataset.settling) delete stage.dataset.direction
   stage.style.setProperty('--shorts-drag-x', x + 'px')
+  stage.style.setProperty('--shorts-travel', String(progress))
 }
 
 export function useShortCarousel(options: CarouselOptions) {
@@ -54,7 +55,7 @@ export function useShortCarousel(options: CarouselOptions) {
     delete stage.dataset.dragging
     delete stage.dataset.settling
     delete stage.dataset.moving
-    positionCards(stage, 0)
+    positionCards(stage, 0, 0)
 
     return () => {
       releaseTransition.current?.()
@@ -70,8 +71,9 @@ export function useShortCarousel(options: CarouselOptions) {
     const skipMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
+    const endProgress = target === 0 ? 0 : 1
     if (skipMotion || offset.current === target) {
-      positionCards(stage, target)
+      positionCards(stage, target, endProgress)
       offset.current = target
       complete()
       return
@@ -102,7 +104,7 @@ export function useShortCarousel(options: CarouselOptions) {
     const timeout = window.setTimeout(finish, SLIDE_MS + 64)
     stage.addEventListener('transitionend', handleEnd)
     releaseTransition.current = cleanup
-    positionCards(stage, target)
+    positionCards(stage, target, endProgress)
     offset.current = target
   }
 
@@ -194,7 +196,7 @@ export function useShortCarousel(options: CarouselOptions) {
     }
 
     offset.current = dragOffset(deltaX, start.travel)
-    positionCards(event.currentTarget, offset.current)
+    positionCards(event.currentTarget, offset.current, Math.abs(offset.current) / start.travel)
   }
 
   function handlePointerUp(event: PointerEvent<HTMLElement>) {

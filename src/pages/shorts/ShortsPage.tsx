@@ -22,11 +22,17 @@ interface ShortsPageProps {
 }
 
 const SETTLING_CLASS =
-  'group-data-settling/stage:transition-[transform] group-data-settling/stage:duration-[var(--shorts-slide-time)] group-data-settling/stage:ease-[cubic-bezier(0.22,0.7,0.23,1)] motion-reduce:group-data-settling/stage:transition-none'
+  'group-data-settling/stage:duration-[var(--shorts-slide-time)] group-data-settling/stage:ease-[cubic-bezier(0.22,0.7,0.23,1)] motion-reduce:group-data-settling/stage:transition-none'
+
+// 전환 양 끝에서는 깊이를 0으로 맞춰 미리보기와 실제 카드가 같은 크기로 교체되게 한다.
+const NEIGHBOR_DEPTH = [
+  '[--depth:calc(4_*_var(--shorts-progress)_*_(1_-_var(--shorts-progress)))]',
+  'motion-safe:[transform:perspective(900px)_translate3d(0,calc(10px_*_var(--depth)),calc(-48px_*_var(--depth)))_rotateY(calc(var(--angle)_*_var(--depth)))_scale(calc(1_-_0.06_*_var(--depth)))]',
+].join(' ')
 
 const NEIGHBOR_SIDE_CLASS = {
-  previous: '[--peek-offset:calc(-100%_-_var(--shorts-card-gap))]',
-  next: '[--peek-offset:calc(100%_+_var(--shorts-card-gap))]',
+  previous: '[--peek-offset:calc(-100%_-_var(--shorts-card-gap))] [--angle:9deg] group-data-[direction=previous]/stage:[--shorts-progress:var(--shorts-travel)]',
+  next: '[--peek-offset:calc(100%_+_var(--shorts-card-gap))] [--angle:-9deg] group-data-[direction=next]/stage:[--shorts-progress:var(--shorts-travel)]',
 }
 
 function Neighbor({
@@ -42,7 +48,8 @@ function Neighbor({
     <div
       className={cn(
         'pointer-events-none absolute top-4 bottom-[22px] left-6 box-border flex w-[calc(100%-48px)] overflow-hidden rounded-[20px] bg-white',
-        '[transform:translateX(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)))]',
+        'translate-x-[calc(var(--peek-offset)_+_var(--shorts-drag-x,0px))] group-data-settling/stage:transition-[translate,--shorts-progress]',
+        NEIGHBOR_DEPTH,
         NEIGHBOR_SIDE_CLASS[side],
         SETTLING_CLASS,
       )}
@@ -117,7 +124,7 @@ export function ShortsPage({
           key={active.trialId}
           data-active-card
           className={cn(
-            'relative z-1 flex w-full min-w-0 [transform:translateX(var(--shorts-drag-x,0px))]',
+            'relative z-1 flex w-full min-w-0 [transform:translateX(var(--shorts-drag-x,0px))] group-data-settling/stage:transition-[transform]',
             SETTLING_CLASS,
           )}
         >

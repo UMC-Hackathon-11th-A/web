@@ -63,7 +63,7 @@ function WriteScreen({ request }: { request?: typeof fetch }) {
         <TopBar
           variant="close"
           title="글쓰기"
-          className="gap-2.5 border-b-0 pr-2 pl-3.5"
+          className="mx-auto w-full max-w-[600px] gap-2.5 border-b-0 pr-2 pl-3.5"
           onClose={handleClose}
           action={
             <button

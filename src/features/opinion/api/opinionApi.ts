@@ -28,6 +28,28 @@ export async function setOpinionLike(
   throw new Error('좋아요를 변경하지 못했어요. 다시 시도해 주세요.')
 }
 
+export async function updateOpinion(
+  opinionId: number,
+  body: string,
+  request: typeof fetch,
+  signal: AbortSignal,
+): Promise<void> {
+  const response = await request(apiUrl('/api/opinions/' + opinionId), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body }),
+    signal,
+  })
+  const result: Partial<ApiResponse<{ opinionId: number }>> | null =
+    await response.json().catch(() => null)
+  if (response.ok && result?.success && result.data?.opinionId === opinionId) return
+  if (response.status === 400) throw new Error('의견을 1~300자로 입력해 주세요.')
+  if (response.status === 401) throw new Error('로그인한 뒤 의견을 수정할 수 있어요.')
+  if (response.status === 403) throw new Error('내가 쓴 의견만 수정할 수 있어요.')
+  if (response.status === 404) throw new Error('의견을 찾을 수 없어요.')
+  throw new Error('의견을 수정하지 못했어요. 다시 시도해 주세요.')
+}
+
 export async function createOpinion(
   trialId: number,
   body: string,

@@ -1,4 +1,4 @@
-export type MyActivity = 'trials' | 'opinions' | 'liked-opinions'
+export type MyActivity = 'trials' | 'opinions' | 'liked-opinions' | 'votes'
 
 export interface MyProfile {
   memberId: number

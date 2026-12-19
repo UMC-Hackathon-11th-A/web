@@ -3,6 +3,7 @@ import chevron from '../../../assets/ui/e5677055ee3e519e.svg'
 import { AppLink } from '../../../shared/components/AppLink'
 import { TitleBadge } from '../../../shared/components/TitleBadge'
 import type { MyProfile, MyStats } from '../types/mypage'
+import { getLevelProgress } from '../utils/levelProgress'
 
 const countFormat = new Intl.NumberFormat('ko-KR')
 
@@ -14,11 +15,7 @@ interface MyProfileSummaryProps {
 
 export function MyProfileSummary({ profile, stats, variant = 'my' }: MyProfileSummaryProps) {
   const { receivedLikeCount } = stats
-  const nextLevelMinLikes = stats.level >= 50 ? null : stats.nextLevelMinLikes
-  const remaining = nextLevelMinLikes === null ? null : Math.max(0, nextLevelMinLikes - receivedLikeCount)
-  const progress = nextLevelMinLikes === null
-    ? 100
-    : Math.min(100, Math.max(0, receivedLikeCount / Math.max(1, nextLevelMinLikes) * 100))
+  const { nextLevelMinLikes, remaining, progress } = getLevelProgress(stats)
 
   const activity = [
     ['작성 글', stats.trialCount],

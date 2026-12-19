@@ -13,23 +13,25 @@ const links = [
   ['settings', '앱 설정', MY_ROUTES.settings],
 ] as const
 
+const LABEL_CLASS = 'invisible whitespace-nowrap group-hover/sidebar:visible group-has-[:focus-visible]/sidebar:visible'
+
 export function DesktopNavigation({ route }: { route: AppRoute }) {
   const active = route.name === 'settings' || route.name === 'write' ? route.name : getActiveTab(route)
 
   return (
-    <>
+    <nav
+      aria-label="주요 메뉴"
+      className="group/sidebar fixed inset-y-0 left-0 z-10 box-border flex w-[var(--sidebar-width)] flex-col overflow-x-hidden overflow-y-auto bg-white px-4 pt-6 pb-5 hover:w-[232px] has-[:focus-visible]:w-[232px] motion-safe:transition-[width] motion-safe:duration-200"
+    >
       <AppLink
         href={TAB_ROUTES.home}
-        className="fixed top-6 left-6 z-10 flex items-center gap-3 whitespace-nowrap text-[21px] font-extrabold tracking-tight text-ui-strong no-underline focus-visible:outline-ui-primary"
+        className="flex h-16 shrink-0 items-start gap-3 px-2 text-[21px] font-extrabold tracking-tight text-ui-strong no-underline focus-visible:outline-ui-primary"
         aria-label="버드나무 홈"
       >
         <img className="block shrink-0" src={logo} alt="" />
-        <span>버드나무</span>
+        <span className={LABEL_CLASS}>버드나무</span>
       </AppLink>
-      <nav
-        aria-label="주요 메뉴"
-        className="group/sidebar fixed top-[var(--desktop-header-height)] bottom-0 left-0 z-10 box-border flex w-[var(--sidebar-width)] flex-col gap-1 overflow-x-hidden overflow-y-auto bg-white px-4 pb-5 hover:w-[232px] has-[:focus-visible]:w-[232px] motion-safe:transition-[width] motion-safe:duration-200"
-      >
+      <div className="flex flex-1 flex-col gap-1">
         {links.map(([name, label, href]) => (
           <AppLink
             key={name}
@@ -38,19 +40,19 @@ export function DesktopNavigation({ route }: { route: AppRoute }) {
             aria-current={active === name ? 'page' : undefined}
             className={cn(
               'flex min-h-12 shrink-0 items-center gap-3 rounded-[14px] px-3 text-[16px] font-medium text-ui-text no-underline transition-colors hover:bg-ui-soft focus-visible:outline-ui-primary',
-              name === 'home' && 'mt-auto',
+              name === 'home' && 'mt-[clamp(16px,calc(25svh_-_74px),176px)]',
               name === 'settings' && 'mt-auto',
               name === 'write' && 'mt-4 mb-6 text-ui-primary-dark',
               active === name && 'bg-ui-primary-pale font-bold text-ui-primary-dark hover:bg-ui-primary-pale',
             )}
           >
             <NavigationIcon name={name} className="shrink-0" />
-            <span className="invisible whitespace-nowrap group-hover/sidebar:visible group-has-[:focus-visible]/sidebar:visible">
+            <span className={LABEL_CLASS}>
               {label}
             </span>
           </AppLink>
         ))}
-      </nav>
-    </>
+      </div>
+    </nav>
   )
 }

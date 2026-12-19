@@ -6,15 +6,21 @@ const DESKTOP_FRAME_CLASS = [
   'min-[1024px]:top-[var(--desktop-header-height,0px)] min-[1024px]:left-[var(--sidebar-width,0px)]',
   'min-[1024px]:my-0 min-[1024px]:h-auto min-[1024px]:max-h-none min-[1024px]:max-w-[600px]',
   'min-[1024px]:open:grid min-[1024px]:place-items-center min-[1024px]:rounded-none',
-  'min-[1024px]:p-5 min-[1024px]:shadow-none min-[1024px]:backdrop:bg-transparent',
+  'min-[1024px]:p-5 min-[1024px]:shadow-none',
 ].join(' ')
+
+const DESKTOP_BACKDROP_CLASS = {
+  frame: 'min-[1024px]:bg-black/50 min-[1024px]:backdrop:bg-transparent',
+  page: 'min-[1024px]:bg-transparent min-[1024px]:backdrop:bg-black/50',
+  none: 'min-[1024px]:bg-transparent min-[1024px]:backdrop:bg-transparent',
+}
 
 interface BottomSheetProps {
   open: boolean
   title: string
   onClose: () => void
   children: ReactNode
-  dimDesktopBackground?: boolean
+  desktopBackdrop?: keyof typeof DESKTOP_BACKDROP_CLASS
 }
 
 /** 모바일에서는 하단 시트, PC에서는 중앙 확인 창을 표시한다. */
@@ -23,7 +29,7 @@ export function BottomSheet({
   title,
   onClose,
   children,
-  dimDesktopBackground = true,
+  desktopBackdrop = 'frame',
 }: BottomSheetProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -47,7 +53,7 @@ export function BottomSheet({
       className={cn(
         SHEET_CLASS,
         DESKTOP_FRAME_CLASS,
-        dimDesktopBackground ? 'min-[1024px]:bg-black/50' : 'min-[1024px]:bg-transparent',
+        DESKTOP_BACKDROP_CLASS[desktopBackdrop],
       )}
       aria-labelledby={titleId}
       onCancel={(event) => {

@@ -17,7 +17,7 @@ export function MyTitleList({ data, onSelect }: MyTitleListProps) {
   return (
     <>
       {featured && (
-        <section className="mt-4 flex items-center gap-3.5 rounded-[16px] bg-ui-primary-pale p-4" aria-label="대표 칭호" aria-live="polite" aria-atomic="true">
+        <section className="mt-4 flex shrink-0 items-center gap-3.5 rounded-[16px] bg-ui-primary-pale p-4 min-[1024px]:[@media(max-height:730px)]:mt-0" aria-label="대표 칭호" aria-live="polite" aria-atomic="true">
           <img className="block shrink-0" src={trophy} alt="" />
           <div className="min-w-0">
             <p className="m-0 text-[12px]/[18px] font-bold text-ui-subtle">대표 칭호</p>
@@ -26,11 +26,15 @@ export function MyTitleList({ data, onSelect }: MyTitleListProps) {
           </div>
         </section>
       )}
-      <h2 className="m-0 mt-6 mb-3 text-[14px]/[22px] font-bold text-ui-strong">
+      <h2 className="m-0 mt-6 mb-3 shrink-0 text-[14px]/[22px] font-bold text-ui-strong min-[1024px]:[@media(max-height:730px)]:mt-3 min-[1024px]:[@media(max-height:730px)]:mb-2">
         획득 {earned.length} / {data.titles.length}
       </h2>
       {earned.length === 0 && <StatusMessage>아직 획득한 칭호가 없어요.</StatusMessage>}
-      <ul className="m-0 list-none p-0">
+      <ul
+        aria-label="칭호 목록"
+        tabIndex={0}
+        className="m-0 min-h-0 flex-1 list-none overflow-y-auto overscroll-contain p-0 pr-2 [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-primary"
+      >
         {data.titles.map((title) => {
           const selected = title.titleId === featured?.titleId
           return (

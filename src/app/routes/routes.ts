@@ -12,6 +12,7 @@ export const MY_ROUTES = {
   trials: '/my/trials',
   opinions: '/my/opinions',
   likedOpinions: '/my/liked-opinions',
+  votes: '/my/votes',
   titles: '/my/titles',
   account: '/my/account',
   profileEdit: '/my/account/profile',
@@ -54,6 +55,7 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (path === MY_ROUTES.trials) return { name: 'myActivity', activity: 'trials' }
   if (path === MY_ROUTES.opinions) return { name: 'myActivity', activity: 'opinions' }
   if (path === MY_ROUTES.likedOpinions) return { name: 'myActivity', activity: 'liked-opinions' }
+  if (path === MY_ROUTES.votes) return { name: 'myActivity', activity: 'votes' }
   if (path === MY_ROUTES.titles) return { name: 'myTitles' }
   if (path === MY_ROUTES.account) return { name: 'myAccount' }
   if (path === MY_ROUTES.profileEdit) return { name: 'profileEdit' }

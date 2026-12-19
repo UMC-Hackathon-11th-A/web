@@ -1,0 +1,55 @@
+import { TitleBadge } from '../../../shared/components/TitleBadge'
+import type { MyProfile, MyStats } from '../types/mypage'
+import { getLevelProgress } from '../utils/levelProgress'
+
+const numberFormat = new Intl.NumberFormat('ko-KR')
+
+export function DesktopProfileHeader({ profile, stats }: { profile: MyProfile; stats: MyStats }) {
+  const { remaining, progress } = getLevelProgress(stats)
+  const counts = [
+    ['작성 글', stats.trialCount],
+    ['댓글', stats.opinionCount],
+    ['받은 공감', stats.receivedLikeCount],
+  ] as const
+
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-7">
+      <div
+        aria-hidden="true"
+        className="grid size-22 shrink-0 place-items-center rounded-full bg-ui-primary-pale text-[34px] font-extrabold text-ui-primary-dark"
+      >
+        {Array.from(profile.nickname.trim())[0]}
+      </div>
+      <div className="grid min-w-0 gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="m-0 text-[28px]/[36px] font-extrabold break-all text-ui-strong">{profile.nickname}</h1>
+          {profile.featuredTitle && <TitleBadge className="rounded-full px-2.5 py-1">{profile.featuredTitle.name}</TitleBadge>}
+        </div>
+        <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2">
+          {counts.map(([label, count]) => (
+            <div key={label} className="flex items-baseline gap-2">
+              <dt className="text-[13px] text-ui-muted">{label}</dt>
+              <dd className="m-0 text-[16px] font-bold text-ui-strong">{numberFormat.format(count)}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="grid max-w-[420px] gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13px]">
+            <strong className="text-ui-strong">Lv.{stats.level} · {stats.rankName}</strong>
+            <span className="text-ui-muted">
+              {remaining === null ? '최고 레벨' : '다음 레벨까지 공감 ' + numberFormat.format(remaining) + '개'}
+            </span>
+          </div>
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-ui-soft"
+            role="progressbar"
+            aria-label="레벨 진행률"
+            aria-valuenow={Math.round(progress)}
+          >
+            <div className="h-full rounded-full bg-ui-primary" style={{ width: progress + '%' }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -81,6 +81,8 @@ export async function getMyActivity(
   switch (activity) {
     case 'trials':
       return { activity, ...await getMyData<MyPageResult<TrialSummary>>(path, signal, request) }
+    case 'votes':
+      return { activity, ...await getMyData<MyPageResult<TrialSummary>>(path, signal, request) }
     case 'opinions':
       return { activity, ...await getMyData<MyPageResult<MyOpinion>>(path, signal, request) }
     case 'liked-opinions':

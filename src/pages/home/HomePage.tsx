@@ -14,10 +14,7 @@ export function HomePage({ request = fetch }: { request?: typeof fetch }) {
 
   return (
     <section className="pt-6 pb-2.5" aria-label="인기 게시물">
-      <SectionHeader>
-        <span className="min-[600px]:hidden">인기 게시물</span>
-        <span className="hidden min-[600px]:inline">지금 뜨거운 재판</span>
-      </SectionHeader>
+      <SectionHeader>인기 게시물</SectionHeader>
       {feed.status === 'loading' && <HomeFeedSkeleton />}
       {feed.status === 'unauthorized' && (
         <StatusMessage>인기 게시물을 보려면 로그인해 주세요.</StatusMessage>

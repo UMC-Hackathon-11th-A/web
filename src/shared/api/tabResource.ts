@@ -59,7 +59,7 @@ export function createTabResource<T>(
 
   function load(request: typeof fetch, force = false) {
     const entry = entryFor(request)
-    if (entry.pending) return entry.pending
+    if (entry.pending && !force) return entry.pending
     if (!force && Date.now() < entry.expiresAt) return Promise.resolve(entry.state)
 
     const startedInSession = session
@@ -77,8 +77,10 @@ export function createTabResource<T>(
       )
       .then((result): TabState<T> => {
         activeRequests.delete(controller)
-        if (entry.pending === pending) entry.pending = undefined
         if (startedInSession !== session) return LOADING
+        // 칭호 변경 등으로 다시 조회한 뒤 이전 응답이 도착해도 최신 요청을 덮지 않는다.
+        if (entry.pending !== pending) return entry.state
+        entry.pending = undefined
 
         const success = result.status === 'loaded' && isSuccess(result.data)
         const hasData = entry.state.status === 'loaded' && isSuccess(entry.state.data)

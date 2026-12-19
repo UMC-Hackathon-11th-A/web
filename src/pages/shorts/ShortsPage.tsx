@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
+import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
 import type { ShortTrial } from '../../features/feed/api/shortsApi'
 import {
   ShortTrialCard,
@@ -50,7 +51,7 @@ function Neighbor({
       inert
     >
       {trial && (
-        <ShortTrialCard trial={trial} request={request} className="h-full" />
+        <ShortTrialCard key={trial.trialId} trial={trial} request={request} className="h-full" preview />
       )}
     </div>
   )
@@ -75,6 +76,8 @@ export function ShortsPage({
     previous: feed.previous,
     next: feed.next,
   })
+
+  if (feed.loading) return <ScreenSkeleton screen="shorts" />
 
   return (
     <section
@@ -111,11 +114,9 @@ export function ShortsPage({
       ) : (
         <div className="grid w-full gap-2 self-center justify-items-center rounded-[20px] bg-white p-5 text-center text-[14px] text-ui-muted">
           <p role="status" className="m-0">
-            {feed.loading
-              ? '숏폼을 불러오는 중이에요.'
-              : feed.message || '아직 숏폼에 올라온 재판이 없어요.'}
+            {feed.message || '아직 숏폼에 올라온 재판이 없어요.'}
           </p>
-          {!feed.loading && feed.message && (
+          {feed.message && (
             <Button size="medium" variant="secondary" onClick={feed.reload}>
               다시 시도
             </Button>

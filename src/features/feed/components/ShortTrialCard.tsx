@@ -3,9 +3,12 @@ import eye from '../../../assets/ui/62850f6aab5fac70.svg'
 import opinions from '../../../assets/ui/7e17af63d2340191.svg'
 import { Button } from '../../../shared/components/Button'
 import { ResultBar } from '../../../shared/components/ResultBar'
+import { ShortCardSkeleton } from '../../../shared/components/ShortCardSkeleton'
 import { ShortformAction } from '../../../shared/components/ShortformAction'
 import { VoteOption } from '../../../shared/components/VoteOption'
 import { VsVote } from '../../../shared/components/VsVote'
+import { createSessionCache } from '../../../shared/api/sessionCache'
+import { getResourceSession } from '../../../shared/api/tabResource'
 import { cn } from '../../../shared/utils/cn'
 import { ShortsSheetHandle } from './ShortsSheetHandle'
 import {
@@ -29,10 +32,12 @@ interface ShortTrialCardProps {
   request: typeof fetch
   renderOpinions?: (context: ShortsOpinionContext) => ReactNode
   className?: string
+  preview?: boolean
 }
 
 const STATUS_CLASS = 'grid gap-2 text-[14px] text-ui-muted'
 const STAT_CLASS = 'ms-1.5 flex flex-wrap items-center gap-1'
+const detailCache = createSessionCache<number, ShortDetail>()
 
 function VoteRows({
   detail,
@@ -73,8 +78,11 @@ export function ShortTrialCard({
   request,
   renderOpinions,
   className,
+  preview = false,
 }: ShortTrialCardProps) {
-  const [detail, setDetail] = useState<ShortDetail | null>(null)
+  const saved = detailCache.read(trial.trialId, request)
+  const [activeDetail, setDetail] = useState<ShortDetail | null>(() => saved ?? null)
+  const detail = preview ? saved ?? null : activeDetail
   const [detailError, setDetailError] = useState('')
   const [voteError, setVoteError] = useState('')
   const [voting, setVoting] = useState(false)
@@ -85,7 +93,9 @@ export function ShortTrialCard({
   const [sheetOffset, setSheetOffset] = useState(0)
 
   useEffect(() => {
+    if (preview) return
     const controller = new AbortController()
+    const session = getResourceSession()
 
     async function loadDetail() {
       try {
@@ -94,9 +104,16 @@ export function ShortTrialCard({
           controller.signal,
           request,
         )
-        if (!controller.signal.aborted) setDetail(result)
+        if (!controller.signal.aborted && session === getResourceSession()) {
+          setDetail(detailCache.write(trial.trialId, request, result, session))
+        }
       } catch (error) {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && session === getResourceSession()) {
+          if (error instanceof ShortsRequestError && error.status === 404) {
+            detailCache.remove(trial.trialId, request)
+            setDetail(null)
+          }
+          if (detailCache.read(trial.trialId, request)) return
           setDetailError(
             shortErrorMessage(error, '재판 본문을 불러오지 못했어요.'),
           )
@@ -113,13 +130,14 @@ export function ShortTrialCard({
       voteRequest.current?.abort()
       voteRequest.current = null
     }
-  }, [trial.trialId, request, attempt])
+  }, [trial.trialId, request, attempt, preview])
 
   async function handleVote(optionId: number) {
-    if (!detail || detail.voted || voteRequest.current) return
+    if (preview || !detail || detail.voted || voteRequest.current) return
     setVoteError('')
     setVoting(true)
     const controller = new AbortController()
+    const session = getResourceSession()
     voteRequest.current = controller
 
     try {
@@ -129,8 +147,8 @@ export function ShortTrialCard({
         controller.signal,
         request,
       )
-      if (controller.signal.aborted) return
-      setDetail({
+      if (controller.signal.aborted || session !== getResourceSession()) return
+      const updated = {
         ...detail,
         voted: true,
         myOptionId: result.myOptionId,
@@ -141,7 +159,8 @@ export function ShortTrialCard({
               (updated) => updated.optionId === option.optionId,
             ) ?? option,
         ),
-      })
+      }
+      setDetail(detailCache.write(trial.trialId, request, updated, session))
     } catch (error) {
       if (controller.signal.aborted) return
       const fallback =
@@ -161,6 +180,8 @@ export function ShortTrialCard({
     setDetailError('')
     setAttempt((value) => value + 1)
   }
+
+  if (!detail && !detailError) return <ShortCardSkeleton className={className} />
 
   const options = detail?.options ?? []
   const [first, second] = options
@@ -215,8 +236,8 @@ export function ShortTrialCard({
         {detail && options.length === 2 ? (
           <VsVote
             options={[
-              { label: first.label, percent: first.voteRatio ?? undefined },
-              { label: second.label, percent: second.voteRatio ?? undefined },
+              { label: first.label, percent: first.voteRatio ?? undefined, voteCount: first.voteCount ?? undefined },
+              { label: second.label, percent: second.voteRatio ?? undefined, voteCount: second.voteCount ?? undefined },
             ]}
             showResult={detail.voted}
             selectedIndex={selectedIndex}
@@ -230,10 +251,6 @@ export function ShortTrialCard({
             disabled={voting}
             onVote={(id) => void handleVote(id)}
           />
-        ) : !detailError ? (
-          <p role="status" className={STATUS_CLASS}>
-            재판을 불러오는 중이에요.
-          </p>
         ) : null}
         {voteError && (
           <p role="status" className={STATUS_CLASS}>

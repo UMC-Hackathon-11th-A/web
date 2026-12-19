@@ -10,7 +10,6 @@ import {
   TRIAL_WRITE_PATH,
 } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
-import { WriteFloatingButton } from './features/court/components/WriteFloatingButton'
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
@@ -18,7 +17,6 @@ import { StatusBar } from './shared/components/StatusBar'
 import { TitleEarnedToast } from './shared/components/TitleEarnedToast'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
-import { cn } from './shared/utils/cn'
 import { getLocationSnapshot, navigateTo, subscribeLocation } from './shared/utils/navigation'
 
 function App({ request }: { request?: typeof fetch }) {
@@ -45,9 +43,10 @@ function App({ request }: { request?: typeof fetch }) {
   return (
     <AppFrame
       mobileStatusBar={<StatusBar />}
-      bodyClassName={cn(showWriteButton && 'flex flex-col', isShorts && 'px-0')}
+      bodyClassName={isShorts ? 'flex flex-col px-0' : undefined}
       header={
         <TopBar
+          onWrite={showWriteButton ? () => navigateTo(TRIAL_WRITE_PATH) : undefined}
           className={isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5'}
         >
           {isSearch ? (
@@ -72,16 +71,6 @@ function App({ request }: { request?: typeof fetch }) {
       <AppRoutes route={route} request={appRequest} />
       {warmTab && <WarmTabData request={appRequest} activeTab={warmTab} />}
       <TitleEarnedToast />
-      {showWriteButton && (
-        <div
-          className={cn(
-            'pointer-events-none z-10 mt-auto flex shrink-0 justify-end pt-3 pb-[max(16px,env(safe-area-inset-bottom))]',
-            isShorts ? 'px-5' : 'sticky bottom-0',
-          )}
-        >
-          <WriteFloatingButton href={TRIAL_WRITE_PATH} />
-        </div>
-      )}
     </AppFrame>
   )
 }

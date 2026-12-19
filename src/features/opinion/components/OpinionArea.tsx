@@ -5,6 +5,7 @@ import { RetryMessage, StatusMessage } from '../../../shared/components/StatusMe
 import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
 import type { OpinionAreaProps, OpinionPage, OpinionSort } from '../types/opinion'
 import { LockedOpinionPreview } from './LockedOpinionPreview'
+import { OpinionComposer } from './OpinionComposer'
 import { OpinionFilterRail } from './OpinionFilterRail'
 import { OpinionRow } from './OpinionRow'
 
@@ -67,6 +68,14 @@ function OpinionList({
 
   return (
     <section className="grid min-w-0 grid-cols-1 gap-2" aria-label="의견 목록">
+      <OpinionComposer
+        trialId={trialId}
+        request={request}
+        onCreated={() => {
+          setPage(0)
+          setAttempt((value) => value + 1)
+        }}
+      />
       <div className="flex min-w-0 items-center gap-2">
         <OpinionFilterRail label="선택지 필터">
           <Chip className="shrink-0" selected={optionId === undefined}

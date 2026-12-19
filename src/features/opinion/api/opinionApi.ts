@@ -6,6 +6,31 @@ export type OpinionPageResult =
   | { status: 'loaded'; data: OpinionPage }
   | { status: 'unauthorized' | 'locked' | 'notFound' | 'failed' }
 
+export async function createOpinion(
+  trialId: number,
+  body: string,
+  signal: AbortSignal,
+  request: typeof fetch,
+): Promise<void> {
+  const response = await request(apiUrl('/api/trials/' + trialId + '/opinions'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body }),
+    signal,
+  })
+  const result: Partial<ApiResponse<unknown>> | null = await response.json().catch(() => null)
+
+  if (response.status === 201 && result?.success === true) return
+  if (response.status === 401) throw new Error('로그인한 뒤 의견을 쓸 수 있어요.')
+  if (response.status === 403 && result?.code === 'VOTE_REQUIRED') {
+    throw new Error('투표한 뒤에 의견을 쓸 수 있어요.')
+  }
+  if (response.status === 400 && result?.code === 'INVALID_INPUT') {
+    throw new Error('의견을 1~300자로 입력해 주세요.')
+  }
+  throw new Error('의견을 등록하지 못했어요. 다시 시도해 주세요.')
+}
+
 export async function getOpinionPage(
   trialId: number,
   sort: OpinionSort,

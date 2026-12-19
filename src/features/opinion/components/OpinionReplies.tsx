@@ -5,6 +5,7 @@ import { cn } from '../../../shared/utils/cn'
 import { getOpinionPage, type OpinionPageResult } from '../api/opinionApi'
 import type { OpinionAreaProps, OpinionListCounts } from '../types/opinion'
 import { OpinionComposer } from './OpinionComposer'
+import { OpinionSkeleton } from './OpinionSkeleton'
 import { OpinionRow } from './OpinionRow'
 
 const REPLY_PAGE_SIZE = 20
@@ -99,7 +100,7 @@ export function OpinionReplies({
           {showThread && (
             <div id={id} className="mt-1">
               {total === 0 ? (
-                <StatusMessage>답글을 불러오는 중이에요.</StatusMessage>
+                <OpinionSkeleton reply />
               ) : (
                 <ReplyPage key={revision + ':' + currentServerPage}
                   trialId={trialId} parentOpinionId={parent.opinionId} options={options}
@@ -154,7 +155,7 @@ function ReplyPage({
     return () => controller.abort()
   }, [attempt, opinionRevision, parentOpinionId, request, serverPage, trialId])
 
-  if (!result) return <StatusMessage>답글을 불러오는 중이에요.</StatusMessage>
+  if (!result) return <OpinionSkeleton reply />
   if (result.status === 'unauthorized') return <StatusMessage>로그인한 뒤 답글을 볼 수 있어요.</StatusMessage>
   if (result.status === 'locked') return <StatusMessage>투표한 뒤 답글을 볼 수 있어요.</StatusMessage>
   if (result.status === 'notFound') return <StatusMessage>답글을 볼 수 없어요.</StatusMessage>

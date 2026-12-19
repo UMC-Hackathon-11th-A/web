@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import eye from '../../assets/ui/62850f6aab5fac70.svg'
+import { TrialDetailSkeleton } from '../../features/court/components/TrialDetailSkeleton'
 import { getShortDetail, ShortsRequestError, submitShortVote, type ShortDetail, type ShortOption } from '../../features/feed/api/shortsApi'
 import { authFetch } from '../../shared/api/authFetch'
 import { ResultBar } from '../../shared/components/ResultBar'
-import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
+import { RetryMessage } from '../../shared/components/StatusMessage'
 import { VoteOption } from '../../shared/components/VoteOption'
 
 export interface TrialOpinionContext {
@@ -84,7 +85,7 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
   }
 
   if (loadError) return <RetryMessage onRetry={reload}>{loadError}</RetryMessage>
-  if (!detail) return <StatusMessage>재판을 불러오는 중이에요.</StatusMessage>
+  if (!detail) return <TrialDetailSkeleton />
 
   return (
     <article className="pb-8" aria-label="재판 상세">

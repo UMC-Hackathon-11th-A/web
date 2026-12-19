@@ -3,22 +3,21 @@ import trophy from '../../../assets/ui/885cef9f86f01142.svg'
 import lock from '../../../assets/ui/d31142312afd45f0.svg'
 import { StatusMessage } from '../../../shared/components/StatusMessage'
 import { cn } from '../../../shared/utils/cn'
-import type { MyTitles } from '../types/mypage'
+import type { MyTitle, MyTitles } from '../types/mypage'
 
 interface MyTitleListProps {
   data: MyTitles
-  savingId?: number
-  onSelect: (titleId: number) => void
+  onSelect: (title: MyTitle) => void
 }
 
-export function MyTitleList({ data, savingId, onSelect }: MyTitleListProps) {
+export function MyTitleList({ data, onSelect }: MyTitleListProps) {
   const earned = data.titles.filter((title) => title.earned)
   const featured = earned.find((title) => title.titleId === data.featuredTitleId)
 
   return (
     <>
       {featured && (
-        <section className="mt-4 flex items-center gap-3.5 rounded-[16px] bg-ui-primary-pale p-4" aria-label="대표 칭호">
+        <section className="mt-4 flex items-center gap-3.5 rounded-[16px] bg-ui-primary-pale p-4" aria-label="대표 칭호" aria-live="polite" aria-atomic="true">
           <img className="block shrink-0" src={trophy} alt="" />
           <div className="min-w-0">
             <p className="m-0 text-[12px]/[18px] font-bold text-ui-subtle">대표 칭호</p>
@@ -32,32 +31,34 @@ export function MyTitleList({ data, savingId, onSelect }: MyTitleListProps) {
       </h2>
       {earned.length === 0 && <StatusMessage>아직 획득한 칭호가 없어요.</StatusMessage>}
       <ul className="m-0 list-none p-0">
-        {data.titles.map((title) => (
-          <li
-            key={title.titleId}
-            className={cn('flex min-h-18 items-center gap-3 border-b border-ui-soft py-3', !title.earned && 'opacity-40')}
-          >
-            <div className="grid size-11 shrink-0 place-items-center">
-              <img className="block" src={title.earned ? trophy : lock} alt={title.earned ? '획득' : '미획득'} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="m-0 text-[16px]/[24px] font-bold text-ui-strong">{title.name}</p>
-              <p className="m-0 mt-1 text-[12px]/[18px] text-ui-subtle">{title.conditionText}</p>
-            </div>
-            {title.titleId === featured?.titleId && <img className="block shrink-0" src={check} alt="대표 칭호" />}
-            {title.earned && title.titleId !== featured?.titleId && (
+        {data.titles.map((title) => {
+          const selected = title.titleId === featured?.titleId
+          return (
+            <li key={title.titleId} className="border-b border-ui-soft py-1">
               <button
                 type="button"
-                className="min-h-10 shrink-0 cursor-pointer rounded-[10px] border-0 bg-ui-primary-pale px-3 text-[13px] font-semibold text-ui-primary-dark hover:bg-ui-primary-tint disabled:cursor-wait"
-                aria-label={title.name + ' 대표 칭호로 설정'}
-                disabled={savingId !== undefined}
-                onClick={() => onSelect(title.titleId)}
+                className={cn(
+                  'box-border flex min-h-16 w-full items-center gap-3 rounded-[12px] border-0 bg-transparent py-2 pr-3 pl-0 text-left inherit-font',
+                  'focus-visible:outline-2 focus-visible:outline-ui-primary disabled:opacity-40',
+                  'motion-safe:transition-[background-color,scale] motion-safe:duration-150',
+                  title.earned && !selected && 'cursor-pointer hover:bg-ui-primary-pale active:bg-ui-primary-tint motion-safe:active:scale-[0.98]',
+                )}
+                aria-pressed={selected}
+                disabled={!title.earned}
+                onClick={() => { if (!selected) onSelect(title) }}
               >
-                {savingId === title.titleId ? '설정 중' : '대표로 설정'}
+                <span className="grid size-11 shrink-0 place-items-center">
+                  <img className="block" src={title.earned ? trophy : lock} alt={title.earned ? '' : '미획득'} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px]/[24px] font-bold text-ui-strong">{title.name}</span>
+                  <span className="mt-1 block text-[12px]/[18px] text-ui-subtle">{title.conditionText}</span>
+                </span>
+                {selected && <img className="block shrink-0" src={check} alt="대표 칭호" />}
               </button>
-            )}
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
     </>
   )

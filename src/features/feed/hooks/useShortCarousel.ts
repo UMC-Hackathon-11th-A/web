@@ -59,6 +59,7 @@ export function useShortCarousel(options: CarouselOptions) {
     busy.current = false
     delete stage.dataset.dragging
     delete stage.dataset.settling
+    delete stage.dataset.moving
     positionCards(stage, 0, 1)
 
     return () => {
@@ -116,6 +117,7 @@ export function useShortCarousel(options: CarouselOptions) {
     busy.current = true
     glide(stage, 0, travel, () => {
       delete stage.dataset.settling
+      delete stage.dataset.moving
       busy.current = false
     })
   }
@@ -128,6 +130,7 @@ export function useShortCarousel(options: CarouselOptions) {
 
     busy.current = true
     const travel = slideDistance(stage)
+    stage.dataset.moving = 'true'
     if (direction === 'next' && !options.nextIsLoaded) {
       const loaded = await options.loadNext()
       if (!stage.isConnected) return
@@ -136,6 +139,7 @@ export function useShortCarousel(options: CarouselOptions) {
         return
       }
       if (options.activeId === undefined) {
+        delete stage.dataset.moving
         busy.current = false
         return
       }

@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import previousIcon from '../../assets/ui/119440c878bb7b92.svg'
 import nextIcon from '../../assets/ui/27a827b120222c10.svg'
 import { Button } from '../../shared/components/Button'
 import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
-import type { ShortTrial } from '../../features/feed/api/shortsApi'
+import { getShortPreviewResource, type ShortTrial } from '../../features/feed/api/shortsApi'
 import {
   ShortTrialCard,
   type ShortsOpinionContext,
@@ -65,6 +65,7 @@ export function ShortsPage({
   const active = feed.trials[feed.index]
   const previous = feed.trials[feed.index - 1]
   const next = feed.trials[feed.index + 1]
+  const afterNext = feed.trials[feed.index + 2]
   const hasPrevious = Boolean(previous)
   const hasNext = Boolean(next || feed.nextCursor)
   const carousel = useShortCarousel({
@@ -76,6 +77,13 @@ export function ShortsPage({
     previous: feed.previous,
     next: feed.next,
   })
+
+  const nextId = next?.trialId
+  const afterNextId = afterNext?.trialId
+  useEffect(() => {
+    if (nextId !== undefined) void getShortPreviewResource(nextId).load(request)
+    if (afterNextId !== undefined) void getShortPreviewResource(afterNextId).load(request)
+  }, [afterNextId, nextId, request])
 
   if (feed.loading) return <ScreenSkeleton screen="shorts" />
 
@@ -128,7 +136,6 @@ export function ShortsPage({
           className={cn(ARROW_CLASS, 'left-2')}
           type="button"
           aria-label="이전 재판"
-          disabled={feed.paging}
           onClick={() => void carousel.move('previous')}
         >
           <img className="block flex-none" src={previousIcon} alt="" />
@@ -139,8 +146,7 @@ export function ShortsPage({
           className={cn(ARROW_CLASS, 'right-2')}
           type="button"
           aria-label="다음 재판"
-          aria-busy={feed.paging}
-          disabled={feed.paging}
+          aria-busy={feed.paging && !next}
           onClick={() => void carousel.move('next')}
         >
           <img className="block flex-none" src={nextIcon} alt="" />

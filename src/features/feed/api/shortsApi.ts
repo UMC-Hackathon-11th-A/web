@@ -85,6 +85,24 @@ export function getShortDetail(
   return fetchData<ShortDetail>('/api/trials/' + trialId, { signal }, request)
 }
 
+const previewResources = new Map<number, ReturnType<typeof createTabResource<ShortDetail>>>()
+const MAX_PREVIEW_RESOURCES = 24
+
+export function getShortPreviewResource(trialId: number) {
+  const previous = previewResources.get(trialId)
+  if (previous) return previous
+
+  const resource = createTabResource((signal, request) =>
+    fetchData<ShortDetail>('/api/trials/' + trialId + '/preview', { signal }, request),
+  )
+  previewResources.set(trialId, resource)
+  if (previewResources.size > MAX_PREVIEW_RESOURCES) {
+    const oldest = previewResources.keys().next()
+    if (!oldest.done) previewResources.delete(oldest.value)
+  }
+  return resource
+}
+
 export function submitShortVote(
   trialId: number,
   optionId: number,

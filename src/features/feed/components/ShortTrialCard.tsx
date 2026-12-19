@@ -9,10 +9,12 @@ import { VoteOption } from '../../../shared/components/VoteOption'
 import { VsVote } from '../../../shared/components/VsVote'
 import { createSessionCache } from '../../../shared/api/sessionCache'
 import { getResourceSession } from '../../../shared/api/tabResource'
+import { useTabResource } from '../../../shared/hooks/useTabResource'
 import { cn } from '../../../shared/utils/cn'
 import { ShortsSheetHandle } from './ShortsSheetHandle'
 import {
   getShortDetail,
+  getShortPreviewResource,
   shortErrorMessage,
   ShortsRequestError,
   submitShortVote,
@@ -82,8 +84,11 @@ export function ShortTrialCard({
 }: ShortTrialCardProps) {
   const saved = detailCache.read(trial.trialId, request)
   const [activeDetail, setDetail] = useState<ShortDetail | null>(() => saved ?? null)
-  const detail = preview ? saved ?? null : activeDetail
+  const previewResource = getShortPreviewResource(trial.trialId)
+  const { state: previewResult } = useTabResource(previewResource, request, false)
   const [detailError, setDetailError] = useState('')
+  const previewDetail = previewResult.status === 'loaded' && !detailError ? previewResult.data : null
+  const detail = (preview ? saved : activeDetail) ?? previewDetail
   const [voteError, setVoteError] = useState('')
   const [voting, setVoting] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -112,8 +117,12 @@ export function ShortTrialCard({
           if (error instanceof ShortsRequestError && error.status === 404) {
             detailCache.remove(trial.trialId, request)
             setDetail(null)
+          } else if (
+            detailCache.read(trial.trialId, request) ||
+            previewResource.read(request).status === 'loaded'
+          ) {
+            return
           }
-          if (detailCache.read(trial.trialId, request)) return
           setDetailError(
             shortErrorMessage(error, '재판 본문을 불러오지 못했어요.'),
           )
@@ -130,7 +139,7 @@ export function ShortTrialCard({
       voteRequest.current?.abort()
       voteRequest.current = null
     }
-  }, [trial.trialId, request, attempt, preview])
+  }, [trial.trialId, request, attempt, preview, previewResource])
 
   async function handleVote(optionId: number) {
     if (preview || !detail || detail.voted || voteRequest.current) return
@@ -181,7 +190,7 @@ export function ShortTrialCard({
     setAttempt((value) => value + 1)
   }
 
-  if (!detail && !detailError) return <ShortCardSkeleton className={className} />
+  if (!detail && !detailError) return <ShortCardSkeleton className={className} showAction={false} />
 
   const options = detail?.options ?? []
   const [first, second] = options
@@ -258,66 +267,70 @@ export function ShortTrialCard({
           </p>
         )}
       </footer>
-      <ShortformAction
-        className="absolute -right-1 -bottom-1 z-1 h-12 w-12 rounded-full bg-ui-primary-pale shadow-[0_2px_16px_#0000001f] [&>span]:hidden"
-        label="의견 보기"
-        disabled={!detail}
-        title={'의견 ' + trial.opinionCount + '개'}
-        onClick={() => {
-          const dialog = dialogRef.current
-          if (!dialog || dialog.open) return
+      {!preview && (
+        <>
+          <ShortformAction
+            className="absolute -right-1 -bottom-1 z-1 h-12 w-12 rounded-full bg-ui-primary-pale shadow-[0_2px_16px_#0000001f] group-data-dragging/stage:invisible group-data-settling/stage:invisible group-data-moving/stage:invisible [&>span]:hidden"
+            label="의견 보기"
+            disabled={!detail}
+            title={'의견 ' + trial.opinionCount + '개'}
+            onClick={() => {
+              const dialog = dialogRef.current
+              if (!dialog || dialog.open) return
 
-          dialog.showModal()
-          setOpinionDialog(({ opening }) => ({ open: true, opening: opening + 1 }))
-        }}
-      />
-      <dialog
-        ref={dialogRef}
-        className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:starting:translate-y-full"
-        style={sheetOffset > 0 ? { transform: 'translateY(' + sheetOffset + 'px)' } : undefined}
-        aria-label="의견"
-        onClose={(event) => {
-          if (event.currentTarget.open) return
-          setOpinionDialog((current) => ({ ...current, open: false }))
-          setSheetOffset(0)
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close()
-        }}
-      >
-        <div className="mx-auto box-border grid min-h-[min(320px,65svh)] min-w-0 max-w-[600px] grid-cols-[minmax(0,1fr)] content-start gap-3 px-5 pt-3 pb-6">
-          <ShortsSheetHandle
-            onMove={setSheetOffset}
-            onClose={() => dialogRef.current?.close()}
+              dialog.showModal()
+              setOpinionDialog(({ opening }) => ({ open: true, opening: opening + 1 }))
+            }}
           />
-          {detail && (
-            <>
-              <VoteRows
-                detail={detail}
-                disabled={voting}
-                onVote={(id) => void handleVote(id)}
+          <dialog
+            ref={dialogRef}
+            className="fixed top-auto right-0 bottom-0 left-0 m-0 box-border max-h-[86svh] w-full max-w-none rounded-t-[20px] border-none bg-white p-0 text-ui-text backdrop:bg-[#0007] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:starting:translate-y-full"
+            style={sheetOffset > 0 ? { transform: 'translateY(' + sheetOffset + 'px)' } : undefined}
+            aria-label="의견"
+            onClose={(event) => {
+              if (event.currentTarget.open) return
+              setOpinionDialog((current) => ({ ...current, open: false }))
+              setSheetOffset(0)
+            }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) event.currentTarget.close()
+            }}
+          >
+            <div className="mx-auto box-border grid min-h-[min(320px,65svh)] min-w-0 max-w-[600px] grid-cols-[minmax(0,1fr)] content-start gap-3 px-5 pt-3 pb-6">
+              <ShortsSheetHandle
+                onMove={setSheetOffset}
+                onClose={() => dialogRef.current?.close()}
               />
-              {detail.voted && (
-                <p className="m-0 text-[12px] text-ui-subtle">
-                  응답 {detail.voteCount.toLocaleString('ko-KR')}개
-                </p>
-              )}
-              {voteError && (
-                <p role="status" className={STATUS_CLASS}>
-                  {voteError}
-                </p>
-              )}
-              {opinionDialog.open && (
-                <Fragment key={opinionDialog.opening}>
-                  {renderOpinions?.({ trialId: trial.trialId, voted: detail.voted, options }) ?? (
-                    detail.voted && <p role="status" className={STATUS_CLASS}>의견 목록 연결을 준비 중이에요.</p>
+              {detail && (
+                <>
+                  <VoteRows
+                    detail={detail}
+                    disabled={voting}
+                    onVote={(id) => void handleVote(id)}
+                  />
+                  {detail.voted && (
+                    <p className="m-0 text-[12px] text-ui-subtle">
+                      응답 {detail.voteCount.toLocaleString('ko-KR')}개
+                    </p>
                   )}
-                </Fragment>
+                  {voteError && (
+                    <p role="status" className={STATUS_CLASS}>
+                      {voteError}
+                    </p>
+                  )}
+                  {opinionDialog.open && (
+                    <Fragment key={opinionDialog.opening}>
+                      {renderOpinions?.({ trialId: trial.trialId, voted: detail.voted, options }) ?? (
+                        detail.voted && <p role="status" className={STATUS_CLASS}>의견 목록 연결을 준비 중이에요.</p>
+                      )}
+                    </Fragment>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </div>
-      </dialog>
+            </div>
+          </dialog>
+        </>
+      )}
     </article>
   )
 }

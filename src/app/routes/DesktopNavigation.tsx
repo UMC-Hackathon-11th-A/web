@@ -38,7 +38,7 @@ export function DesktopNavigation({ route }: { route: AppRoute }) {
             aria-current={active === name ? 'page' : undefined}
             className={cn(
               'flex min-h-12 shrink-0 items-center gap-3 rounded-[14px] px-3 text-[16px] font-medium text-ui-text no-underline transition-colors hover:bg-ui-soft focus-visible:outline-ui-primary',
-              name === 'home' && 'mt-auto',
+              name === 'home' && 'mt-[clamp(12px,calc(30svh_-_120px),80px)]',
               name === 'settings' && 'mt-auto',
               name === 'write' && 'mt-4 mb-6 text-ui-primary-dark',
               active === name && 'bg-ui-primary-pale font-bold text-ui-primary-dark hover:bg-ui-primary-pale',

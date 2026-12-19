@@ -15,6 +15,7 @@ import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
 import { StatusBar } from './shared/components/StatusBar'
+import { TitleEarnedToast } from './shared/components/TitleEarnedToast'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
 import { cn } from './shared/utils/cn'
@@ -70,6 +71,7 @@ function App({ request }: { request?: typeof fetch }) {
       {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
       <AppRoutes route={route} request={appRequest} />
       {warmTab && <WarmTabData request={appRequest} activeTab={warmTab} />}
+      <TitleEarnedToast />
       {showWriteButton && (
         <div
           className={cn(

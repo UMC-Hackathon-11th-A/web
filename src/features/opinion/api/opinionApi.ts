@@ -1,5 +1,6 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
 import type { ApiResponse } from '../../../shared/types/api'
+import { showEarnedTitle } from '../../../shared/utils/titleEarned'
 import type { OpinionItem, OpinionPage, OpinionSort } from '../types/opinion'
 
 export type OpinionPageResult =
@@ -77,9 +78,13 @@ export async function createOpinion(
     body: JSON.stringify({ body, parentOpinionId }),
     signal,
   })
-  const result: Partial<ApiResponse<unknown>> | null = await response.json().catch(() => null)
+  const result: Partial<ApiResponse<{ earnedTitle?: string | null }>> | null =
+    await response.json().catch(() => null)
 
-  if (response.status === 201 && result?.success === true) return
+  if (response.status === 201 && result?.success === true) {
+    if (!signal.aborted) showEarnedTitle(result.data?.earnedTitle)
+    return
+  }
   if (response.status === 401) throw new Error('로그인한 뒤 의견을 쓸 수 있어요.')
   if (response.status === 403 && result?.code === 'VOTE_REQUIRED') {
     throw new Error('투표한 뒤에 의견을 쓸 수 있어요.')

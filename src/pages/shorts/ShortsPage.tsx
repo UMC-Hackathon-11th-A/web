@@ -171,13 +171,11 @@ export function ShortsPage({
       ) : (
         <div className="grid w-full gap-2 self-center justify-items-center rounded-[20px] bg-white p-5 text-center text-[14px] text-ui-muted">
           <p role="status" className="m-0">
-            {feed.message || '아직 숏폼에 올라온 재판이 없어요.'}
+            {feed.message || '지금 투표할 수 있는 재판이 없어요.'}
           </p>
-          {feed.message && (
-            <Button size="medium" variant="secondary" onClick={feed.reload}>
-              다시 시도
-            </Button>
-          )}
+          <Button size="medium" variant="secondary" onClick={feed.reload}>
+            {feed.message ? '다시 시도' : '다시 확인'}
+          </Button>
         </div>
       )}
       {hasPrevious && (

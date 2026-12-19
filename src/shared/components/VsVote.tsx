@@ -76,18 +76,21 @@ export function VsVote({
         if (soloIndex !== undefined && index !== soloIndex) return null
         const option = options[index]
         const choiceClass = cn(
-          'grid min-w-0 content-center justify-items-center gap-[3px] border-0 bg-ui-soft px-2 py-3 text-center text-ui-strong inherit-font text-[14px] wrap-anywhere min-[600px]:px-4',
+          'grid min-w-0 content-center justify-items-center gap-[3px] border-0 bg-ui-soft px-1 py-3 text-center text-ui-strong inherit-font text-[14px] wrap-anywhere min-[600px]:px-4',
+          soloIndex === undefined && (index === 0 ? 'pr-4' : 'pl-4'),
           index === 1 && soloIndex === undefined && 'border-l border-ui-outline',
           showResult && (selectedIndex === index || soloIndex === index) && SELECTED_CLASS[index],
         )
         const content = (
           <>
             {showResult && (
-              <strong className="text-[clamp(14px,4.5vw,24px)] leading-[1.2]">
+              <strong className="text-[clamp(14px,4.5vw,24px)] leading-[1.2] tabular-nums">
                 {formatPercent(percentages[index])}
               </strong>
             )}
-            <span>{option.label}</span>
+            <span className={showResult ? 'line-clamp-3' : undefined} title={option.label}>
+              {option.label}
+            </span>
             {showResult && selectedIndex === index && (
               <small className="text-[10px]">내 선택</small>
             )}

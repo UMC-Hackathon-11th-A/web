@@ -29,6 +29,12 @@
 }
 
 @layer base {
+  @property --shorts-progress {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
   /* 버튼·입력처럼 브라우저 기본 글꼴을 쓰는 요소가 부모 글꼴을 따르게 한다. base 층이라 글자 크기·굵기 클래스가 항상 이긴다. */
   .inherit-font {
     font: inherit;

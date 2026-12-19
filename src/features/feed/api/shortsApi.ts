@@ -1,4 +1,5 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
+import { createTabResource } from '../../../shared/api/tabResource'
 import { showEarnedTitle } from '../../../shared/utils/titleEarned'
 
 export interface ShortTrial {
@@ -75,6 +76,8 @@ export function getShortFeed(
   const query = cursor ? '?' + new URLSearchParams({ cursor }) : ''
   return fetchData<ShortFeed>('/api/feeds/shorts' + query, { signal }, request)
 }
+
+export const shortFeedResource = createTabResource((signal, request) => getShortFeed(null, signal, request))
 
 export function getShortDetail(
   trialId: number,

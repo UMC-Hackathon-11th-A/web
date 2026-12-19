@@ -1,13 +1,13 @@
-import { useCallback } from 'react'
 import { MY_ROUTES } from '../../app/routes/routes'
 import { LogoutMenuRow } from '../../features/auth/components/LogoutMenuRow'
-import { getMyOverview } from '../../features/mypage/api/myApi'
+import { myOverviewResource } from '../../features/mypage/api/myApi'
 import { MyProfileSummary } from '../../features/mypage/components/MyProfileSummary'
-import { useMyData } from '../../features/mypage/hooks/useMyData'
 import { authFetch } from '../../shared/api/authFetch'
 import { MenuRow } from '../../shared/components/MenuRow'
 import { navigateTo } from '../../shared/utils/navigation'
-import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
+import { RetryMessage } from '../../shared/components/StatusMessage'
+import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
+import { useTabResource } from '../../shared/hooks/useTabResource'
 
 const MENU_GROUPS = [
   {
@@ -23,12 +23,11 @@ const MENU_GROUPS = [
 ] as const
 
 export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
-  const load = useCallback((signal: AbortSignal) => getMyOverview(signal, request), [request])
-  const { state, retry } = useMyData(load)
+  const { state, retry } = useTabResource(myOverviewResource, request)
 
   return (
     <section aria-label="마이페이지" className="pt-4 pb-5">
-      {state.status === 'loading' && <StatusMessage>내 정보를 불러오는 중이에요.</StatusMessage>}
+      {state.status === 'loading' && <ScreenSkeleton screen="my" />}
       {state.status === 'failed' && <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
       {state.status === 'loaded' && <MyProfileSummary profile={state.data[0]} stats={state.data[1]} />}
       {MENU_GROUPS.map(({ title, links }) => (

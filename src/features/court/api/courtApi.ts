@@ -1,4 +1,6 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
+import { createTabResource } from '../../../shared/api/tabResource'
+import { rememberCategoryName } from './categoryNames'
 import type { Category, TrialPage, TrialSort } from '../types/trial'
 
 export type ApiResult<T> =
@@ -26,12 +28,18 @@ async function getData<T>(
 }
 
 /** 카테고리 탭에 표시할 고정 카테고리 목록 (C101) */
-export function getCategories(
+export async function getCategories(
   signal: AbortSignal,
   request: typeof fetch = fetch,
 ) {
-  return getData<Category[]>('/api/categories', signal, request, Array.isArray)
+  const result = await getData<Category[]>('/api/categories', signal, request, Array.isArray)
+  if (result.status === 'loaded' && !signal.aborted) {
+    for (const { categoryId, name } of result.data) rememberCategoryName(categoryId, name)
+  }
+  return result
 }
+
+export const categoriesResource = createTabResource(getCategories, (result) => result.status === 'loaded')
 
 /** 재판 제목 검색 (C103). 모든 카테고리를 대상으로 한다. */
 export function searchTrials(

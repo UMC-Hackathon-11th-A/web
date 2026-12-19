@@ -1,5 +1,6 @@
 import { CategoryRow } from '../../features/court/components/CategoryRow'
 import { useCategories } from '../../features/court/hooks/useCategories'
+import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
 import {
   RetryMessage,
   StatusMessage,
@@ -11,9 +12,7 @@ export function CategoryPage({ request }: { request?: typeof fetch }) {
 
   return (
     <section className="py-2" aria-label="카테고리">
-      {state.status === 'loading' && (
-        <StatusMessage>카테고리를 불러오는 중이에요.</StatusMessage>
-      )}
+      {state.status === 'loading' && <ScreenSkeleton screen="categories" />}
       {state.status === 'unauthorized' && (
         <StatusMessage>카테고리를 보려면 로그인해 주세요.</StatusMessage>
       )}

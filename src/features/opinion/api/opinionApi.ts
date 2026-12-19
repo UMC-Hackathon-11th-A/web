@@ -29,6 +29,20 @@ export async function setOpinionLike(
   throw new Error('좋아요를 변경하지 못했어요. 다시 시도해 주세요.')
 }
 
+export async function deleteOpinion(
+  opinionId: number,
+  request: typeof fetch,
+  signal: AbortSignal,
+): Promise<void> {
+  const response = await request(apiUrl('/api/opinions/' + opinionId), { method: 'DELETE', signal })
+  const result: Partial<ApiResponse<null>> | null = await response.json().catch(() => null)
+  if (response.status === 200 && result?.success) return
+  if (response.status === 401) throw new Error('로그인한 뒤 의견을 삭제할 수 있어요.')
+  if (response.status === 403) throw new Error('내가 쓴 의견만 삭제할 수 있어요.')
+  if (response.status === 404) throw new Error('의견을 찾을 수 없어요.')
+  throw new Error('삭제하지 못했어요. 다시 시도해 주세요.')
+}
+
 export async function updateOpinion(
   opinionId: number,
   body: string,

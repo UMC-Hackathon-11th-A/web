@@ -1,4 +1,5 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
+import { createTabResource } from '../../../shared/api/tabResource'
 
 export interface HotTrial {
   trialId: number
@@ -31,3 +32,5 @@ export async function getHotTrials(
 
   return { status: 'loaded', trials: result.data }
 }
+
+export const hotTrialsResource = createTabResource(getHotTrials, (result) => result.status === 'loaded')

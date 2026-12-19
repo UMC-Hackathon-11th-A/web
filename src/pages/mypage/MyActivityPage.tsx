@@ -6,8 +6,10 @@ import { MyOpinionRow } from '../../features/mypage/components/MyOpinionRow'
 import { useMyData } from '../../features/mypage/hooks/useMyData'
 import type { MyActivity } from '../../features/mypage/types/mypage'
 import { authFetch } from '../../shared/api/authFetch'
+import { createSessionCache } from '../../shared/api/sessionCache'
 import { Button } from '../../shared/components/Button'
 import { PageHeader } from '../../shared/components/PageHeader'
+import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
 import { navigateTo } from '../../shared/utils/navigation'
 import { RetryMessage, StatusMessage } from '../../shared/components/StatusMessage'
 
@@ -23,6 +25,8 @@ const EMPTY_MESSAGES: Record<MyActivity, string> = {
   'liked-opinions': '좋아요한 댓글이 없어요.',
 }
 
+const activityCache = createSessionCache<string, Awaited<ReturnType<typeof getMyActivity>>>()
+
 export function MyActivityPage({
   activity,
   request = authFetch,
@@ -35,17 +39,16 @@ export function MyActivityPage({
     (signal: AbortSignal) => getMyActivity(activity, page, signal, request),
     [activity, page, request],
   )
-  const { state, retry } = useMyData(load)
+  const { state, retry } = useMyData(load, { key: activity + ':' + page, request, cache: activityCache })
 
   function handlePageChange(nextPage: number) {
     setPage(nextPage)
-    retry()
   }
 
   return (
     <section className="pb-5" aria-label={TITLES[activity]}>
       <PageHeader title={TITLES[activity]} onBack={() => navigateTo(TAB_ROUTES.my)} />
-      {state.status === 'loading' && <StatusMessage>목록을 불러오는 중이에요.</StatusMessage>}
+      {state.status === 'loading' && <ScreenSkeleton screen="feed" label="내 활동 목록 불러오는 중" />}
       {state.status === 'failed' && <RetryMessage onRetry={retry}>목록을 불러오지 못했어요.</RetryMessage>}
       {state.status === 'loaded' && renderActivity(state.data, handlePageChange)}
     </section>

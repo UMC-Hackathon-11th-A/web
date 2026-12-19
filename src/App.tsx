@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import searchIcon from './assets/ui/c668bc1fd139a67a.svg'
 import { AppRoutes } from './app/routes/AppRoutes'
+import { WarmTabData } from './app/routes/WarmTabData'
 import {
   getActiveTab,
   hasOwnFrame,
@@ -28,6 +29,8 @@ function App({ request }: { request?: typeof fetch }) {
   const isShorts = route.name === 'shorts'
   const showWriteButton =
     route.name === 'home' || route.name === 'categories' || route.name === 'board' || isShorts
+  const warmTab = route.name === 'home' || route.name === 'categories' ||
+    route.name === 'shorts' || route.name === 'my' ? route.name : undefined
   const appRequest = request ?? authFetch
 
   // 로그인·회원가입은 상단 바·탭 없이 화면이 직접 틀을 그린다.
@@ -67,6 +70,7 @@ function App({ request }: { request?: typeof fetch }) {
     >
       {/* 화면의 API 요청에 로그인 토큰을 붙이고 만료 시 재발급한다 (테스트는 request로 대체) */}
       <AppRoutes route={route} request={appRequest} />
+      {warmTab && <WarmTabData request={appRequest} activeTab={warmTab} />}
       <TitleEarnedToast />
       {showWriteButton && (
         <div

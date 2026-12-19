@@ -32,6 +32,8 @@ function slideDistance(stage: HTMLElement) {
 }
 
 function positionCards(stage: HTMLElement, x: number, travel: number) {
+  if (x !== 0) stage.dataset.direction = x > 0 ? 'previous' : 'next'
+  else if (!stage.dataset.settling) delete stage.dataset.direction
   stage.style.setProperty('--shorts-drag-x', x + 'px')
   stage.style.setProperty(
     '--shorts-progress-previous',
@@ -116,6 +118,7 @@ export function useShortCarousel(options: CarouselOptions) {
   function returnToCenter(stage: HTMLElement, travel: number) {
     busy.current = true
     glide(stage, 0, travel, () => {
+      delete stage.dataset.direction
       delete stage.dataset.settling
       delete stage.dataset.moving
       busy.current = false

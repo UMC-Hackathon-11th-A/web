@@ -45,13 +45,25 @@ function Neighbor({
       className={cn(
         'pointer-events-none absolute top-4 bottom-[22px] left-6 box-border flex w-[calc(100%-48px)] overflow-hidden rounded-[20px] [transform:translate3d(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)),calc((1_-_var(--peek-progress))_*_10px),calc((var(--peek-progress)_-_1)_*_48px))_rotateY(calc((1_-_var(--peek-progress))_*_var(--peek-angle)))_scale(calc(0.94_+_0.06_*_var(--peek-progress)))] motion-reduce:[transform:translateX(calc(var(--peek-offset)_+_var(--shorts-drag-x,0px)))]',
         NEIGHBOR_SIDE_CLASS[side],
+        'bg-white',
         SETTLING_CLASS,
       )}
       aria-hidden="true"
       inert
     >
       {trial && (
-        <ShortTrialCard key={trial.trialId} trial={trial} request={request} className="h-full" preview />
+        <ShortTrialCard
+          key={trial.trialId}
+          trial={trial}
+          request={request}
+          className={cn(
+            'invisible h-full',
+            side === 'previous'
+              ? 'group-data-[direction=previous]/stage:visible'
+              : 'group-data-[direction=next]/stage:visible',
+          )}
+          preview
+        />
       )}
     </div>
   )

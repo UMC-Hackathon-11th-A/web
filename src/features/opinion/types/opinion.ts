@@ -10,6 +10,7 @@ export interface OpinionItem {
   body: string
   likeCount: number
   liked: boolean
+  isMine: boolean
   isBest: boolean
   createdAt: string
 }

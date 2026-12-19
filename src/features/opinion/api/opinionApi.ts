@@ -1,10 +1,32 @@
 import { apiUrl } from '../../../shared/api/apiUrl'
 import type { ApiResponse } from '../../../shared/types/api'
-import type { OpinionPage, OpinionSort } from '../types/opinion'
+import type { OpinionItem, OpinionPage, OpinionSort } from '../types/opinion'
 
 export type OpinionPageResult =
   | { status: 'loaded'; data: OpinionPage }
   | { status: 'unauthorized' | 'locked' | 'notFound' | 'failed' }
+
+export async function setOpinionLike(
+  opinionId: number,
+  liked: boolean,
+  request: typeof fetch,
+  signal: AbortSignal,
+): Promise<Pick<OpinionItem, 'liked' | 'likeCount'>> {
+  const response = await request(apiUrl('/api/opinions/' + opinionId + '/like'), {
+    method: liked ? 'PUT' : 'DELETE',
+    signal,
+  })
+  const result: Partial<ApiResponse<Pick<OpinionItem, 'liked' | 'likeCount'>>> | null =
+    await response.json().catch(() => null)
+  if (response.ok && result?.success && result.data?.liked === liked
+    && typeof result.data.likeCount === 'number') return result.data
+
+  if (response.status === 401) throw new Error('로그인한 뒤 좋아요를 누를 수 있어요.')
+  if (result?.code === 'SELF_LIKE_NOT_ALLOWED') throw new Error('내 의견에는 좋아요를 누를 수 없어요.')
+  if (result?.code === 'VOTE_REQUIRED') throw new Error('투표한 뒤에 좋아요를 누를 수 있어요.')
+  if (response.status === 404) throw new Error('의견을 찾을 수 없어요.')
+  throw new Error('좋아요를 변경하지 못했어요. 다시 시도해 주세요.')
+}
 
 export async function createOpinion(
   trialId: number,

@@ -30,6 +30,7 @@ function OpinionList({
   const [optionId, setOptionId] = useState<number>()
   const [page, setPage] = useState(0)
   const [attempt, setAttempt] = useState(0)
+  const [likeRevision, setLikeRevision] = useState(0)
   const [activeReplyId, setActiveReplyId] = useState<number>()
   const [expandedThreads, setExpandedThreads] = useState<Record<number, boolean>>({})
   const [response, setResponse] = useState<{
@@ -58,7 +59,7 @@ function OpinionList({
 
     void load()
     return () => controller.abort()
-  }, [attempt, key, optionId, page, request, sort, trialId])
+  }, [attempt, key, likeRevision, optionId, page, request, sort, trialId])
 
   const updateCounts = useCallback((counts: OpinionListCounts) => {
     setResponse((current) => current && { ...current, counts })
@@ -84,6 +85,10 @@ function OpinionList({
   function selectOption(value?: number) {
     setOptionId(value)
     changePage(0)
+  }
+
+  function handleLikeChanged() {
+    setLikeRevision((current) => current + 1)
   }
 
   function refreshOpinions() {
@@ -144,7 +149,7 @@ function OpinionList({
             <div className="divide-y divide-ui-border border-b border-ui-border">
               {visibleOpinions.map((opinion) => (
                 <div key={opinion.opinionId} className="flow-root">
-                  <OpinionRow opinion={opinion} showReplyLabel={opinion.parentOpinionId != null}
+                  <OpinionRow opinion={opinion} request={request} onLikeChanged={handleLikeChanged} showReplyLabel={opinion.parentOpinionId != null}
                     optionIndex={options.findIndex((option) => option.optionId === opinion.optionId)} />
                   {opinion.parentOpinionId == null && (
                     <OpinionReplies
@@ -161,6 +166,8 @@ function OpinionList({
                         [opinion.opinionId]: expanded,
                       }))}
                       onCountsChange={updateCounts}
+                      likeRevision={likeRevision}
+                      onLikeChanged={handleLikeChanged}
                     />
                   )}
                 </div>

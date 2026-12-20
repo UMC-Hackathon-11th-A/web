@@ -6,12 +6,12 @@ const PREVIEW_LINES = ['w-11/12', 'w-4/5', 'w-9/12', 'w-10/12']
 
 export function LockedOpinionPreview({ options }: Pick<OpinionAreaProps, 'options'>) {
   return (
-    <section className="grid min-w-0 grid-cols-1 gap-3" aria-label="잠긴 의견">
-      <div className="grid min-w-0 grid-cols-1 gap-3 opacity-60">
-        <div aria-hidden="true" className="rounded-full bg-ui-soft px-4 py-3 text-[13px] text-ui-subtle">
+    <section className="grid min-w-0 grid-cols-1" aria-label="잠긴 의견">
+      <div className="grid min-w-0 grid-cols-1 opacity-60">
+        <div aria-hidden="true" className="flex h-11 items-center rounded-full bg-ui-soft px-4 text-[13px] text-ui-subtle">
           댓글 달기...
         </div>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-3 pt-[26px] pb-2">
           <OpinionFilterRail label="의견 선택지">
             <Chip disabled selected>전체</Chip>
             {options.map((option, index) => (
@@ -25,9 +25,11 @@ export function LockedOpinionPreview({ options }: Pick<OpinionAreaProps, 'option
             <span>추천순</span>
           </span>
         </div>
-        <div aria-hidden="true" className="pointer-events-none divide-y divide-ui-border border-b border-ui-border blur-[4px]">
+      </div>
+      <div className="relative">
+        <div aria-hidden="true" className="pointer-events-none divide-y divide-ui-border border-b border-ui-border opacity-60 blur-[4px]">
           {PREVIEW_LINES.map((width, index) => (
-            <div key={width} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+            <div key={width} className="box-border grid min-h-[103px] grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-3">
               <div className="grid gap-2.5">
                 <div className="flex items-center gap-1.5">
                   <span className={'h-4 w-4 rounded-sm ' + (index % 2 === 0 ? 'bg-ui-primary-tint' : 'bg-ui-border')} />
@@ -41,6 +43,11 @@ export function LockedOpinionPreview({ options }: Pick<OpinionAreaProps, 'option
               <span className="h-5 w-5 rounded-full border-2 border-ui-disabled" />
             </div>
           ))}
+        </div>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center px-4">
+          <p className="m-0 rounded-[12px] bg-white/95 px-4 py-3 text-center text-[14px]/[22px] font-semibold text-ui-strong shadow-sm">
+            투표를 먼저 진행해주세요.
+          </p>
         </div>
       </div>
     </section>

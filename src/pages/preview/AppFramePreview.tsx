@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { AppFrame } from '../../shared/components/AppFrame'
 import { SearchBox } from '../../shared/components/SearchBox'
 import { SectionHeader } from '../../shared/components/SectionHeader'
-import { StatusBar } from '../../shared/components/StatusBar'
 import { TopBar } from '../../shared/components/TopBar'
 import { TopNav, type TopNavTab } from '../../shared/components/TopNav'
 
@@ -54,7 +53,6 @@ export function AppFramePreview() {
 
   return (
     <AppFrame
-      mobileStatusBar={<StatusBar />}
       header={
         <TopBar>
           <SearchBox

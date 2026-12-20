@@ -94,7 +94,7 @@ export function AppRoutes({ route, request }: AppRoutesProps) {
     case 'signup':
       return <SignupPage request={request} />
     case 'settings':
-      return <AppSettingsPage request={request} />
+      return <AppSettingsPage />
     case 'missing':
       return (
         <div className="grid gap-2 py-6">

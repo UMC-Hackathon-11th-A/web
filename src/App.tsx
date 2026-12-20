@@ -17,7 +17,6 @@ import { ProfileSidebarCard } from './features/mypage/components/ProfileSidebarC
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
-import { StatusBar } from './shared/components/StatusBar'
 import { TitleEarnedToast } from './shared/components/TitleEarnedToast'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
@@ -69,7 +68,6 @@ function App({ request }: { request?: typeof fetch }) {
         isDesktop && 'pl-[var(--sidebar-width)] [--sidebar-width:80px] [--desktop-header-height:88px]',
         isTitlesPage && 'h-dvh min-h-0 flex-none',
       )}
-      mobileStatusBar={<StatusBar />}
       bodyClassName={cn(
         isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
         showProfileSidebar && PROFILE_SIDEBAR_LAYOUT,

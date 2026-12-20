@@ -17,7 +17,6 @@ import { ProfileSidebarCard } from './features/mypage/components/ProfileSidebarC
 import { authFetch } from './shared/api/authFetch'
 import { AppFrame } from './shared/components/AppFrame'
 import { AppLink } from './shared/components/AppLink'
-import { StatusBar } from './shared/components/StatusBar'
 import { TitleEarnedToast } from './shared/components/TitleEarnedToast'
 import { TopBar } from './shared/components/TopBar'
 import { TopNav, type TopNavTab } from './shared/components/TopNav'
@@ -37,7 +36,7 @@ function App({ request }: { request?: typeof fetch }) {
   const { pathname, search } = new URL(path)
   const route = parseRoute(pathname, search)
   const isDesktop = useDesktop()
-  const isMobileEditor = !isDesktop && (route.name === 'write' || route.name === 'profileEdit')
+  const isMobileEditor = !isDesktop && route.name === 'write'
   const showDesktopMy = isDesktop && route.name === 'my'
   const isTitlesPage = route.name === 'myTitles'
   const showProfileSidebar = isDesktop && (route.name === 'home' || route.name === 'categories')
@@ -69,7 +68,6 @@ function App({ request }: { request?: typeof fetch }) {
         isDesktop && 'pl-[var(--sidebar-width)] [--sidebar-width:80px] [--desktop-header-height:88px]',
         isTitlesPage && 'h-dvh min-h-0 flex-none',
       )}
-      mobileStatusBar={<StatusBar />}
       bodyClassName={cn(
         isShorts && 'flex max-w-none flex-col overflow-x-clip px-0',
         showProfileSidebar && PROFILE_SIDEBAR_LAYOUT,

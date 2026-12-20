@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { AuthBrand } from '../../features/auth/components/AuthBrand'
 import { LoginForm } from '../../features/auth/components/LoginForm'
 import { AppFrame } from '../../shared/components/AppFrame'
-import { StatusBar } from '../../shared/components/StatusBar'
 import { useAuth } from '../../shared/hooks/useAuth'
 import { readRedirectPath } from '../../shared/utils/loginRedirect'
 
@@ -18,10 +17,7 @@ export function LoginPage({ request }: { request?: typeof fetch }) {
   }, [status])
 
   return (
-    <AppFrame
-      mobileStatusBar={<StatusBar />}
-      bodyClassName="flex flex-col justify-center gap-8 py-8"
-    >
+    <AppFrame bodyClassName="flex flex-col justify-center gap-8 py-8">
       <AuthBrand />
       <LoginForm request={request} />
     </AppFrame>

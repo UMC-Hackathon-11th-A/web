@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { LogoutMenuRow } from '../../features/auth/components/LogoutMenuRow'
 import { MenuRow } from '../../shared/components/MenuRow'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { navigateTo } from '../../shared/utils/navigation'
@@ -17,11 +16,7 @@ function handleBack() {
 }
 
 /** P-137 앱 설정. 안내 문서는 아직 화면이 없어 "준비 중"을 알린다. */
-export function AppSettingsPage({
-  request,
-}: {
-  request?: typeof fetch
-}) {
+export function AppSettingsPage() {
   const [notice, setNotice] = useState<string | null>(null)
 
   function handlePreparing(menu: string) {
@@ -53,7 +48,6 @@ export function AppSettingsPage({
           >
             버전 정보
           </MenuRow>
-          <LogoutMenuRow request={request} tone="danger" showChevron={false} />
         </div>
         {notice && <StatusMessage>{notice}</StatusMessage>}
       </section>

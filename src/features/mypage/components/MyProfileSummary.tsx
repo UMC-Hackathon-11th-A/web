@@ -4,6 +4,7 @@ import { AppLink } from '../../../shared/components/AppLink'
 import { TitleBadge } from '../../../shared/components/TitleBadge'
 import type { MyProfile, MyStats } from '../types/mypage'
 import { getLevelProgress } from '../utils/levelProgress'
+import { EditableNickname } from './EditableNickname'
 
 const countFormat = new Intl.NumberFormat('ko-KR')
 
@@ -11,9 +12,10 @@ interface MyProfileSummaryProps {
   profile: MyProfile
   stats: MyStats
   variant?: 'my' | 'home'
+  request?: typeof fetch
 }
 
-export function MyProfileSummary({ profile, stats, variant = 'my' }: MyProfileSummaryProps) {
+export function MyProfileSummary({ profile, stats, variant = 'my', request }: MyProfileSummaryProps) {
   const { receivedLikeCount } = stats
   const { nextLevelMinLikes, remaining, progress } = getLevelProgress(stats)
 
@@ -39,7 +41,7 @@ export function MyProfileSummary({ profile, stats, variant = 'my' }: MyProfileSu
               </AppLink>
             </h2>
           ) : (
-            <h1 className="m-0 text-[18px]/[26px] font-bold break-all text-ui-strong">{profile.nickname}</h1>
+            <EditableNickname nickname={profile.nickname} request={request} className="text-[18px]/[26px]" />
           )}
           {profile.featuredTitle && (
             <TitleBadge className="rounded-full bg-white px-2 py-1 text-[12px]">

@@ -1,6 +1,5 @@
 import { SignupForm } from '../../features/auth/components/SignupForm'
 import { AppFrame } from '../../shared/components/AppFrame'
-import { StatusBar } from '../../shared/components/StatusBar'
 import { TopBar } from '../../shared/components/TopBar'
 
 // 이전 화면이 없으면(주소로 바로 들어온 경우) 로그인 화면으로 돌아간다.
@@ -13,7 +12,6 @@ function handleBack() {
 export function SignupPage({ request }: { request?: typeof fetch }) {
   return (
     <AppFrame
-      mobileStatusBar={<StatusBar />}
       header={
         <TopBar
           variant="back"

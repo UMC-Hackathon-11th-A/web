@@ -58,7 +58,15 @@ export function getMyProfile(signal: AbortSignal, request: typeof fetch) {
   return getMyData<MyProfile>('', signal, request)
 }
 
-export async function updateProfile(path: string, body: object, request: typeof fetch) {
+export async function updateNickname(nickname: string, request: typeof fetch) {
+  const session = getResourceSession()
+  await updateProfile('', { nickname }, request)
+  if (session !== getResourceSession()) return
+  myOverviewResource.updateLoaded(request, ([profile, stats]) => [{ ...profile, nickname }, stats])
+  void myOverviewResource.load(request, true)
+}
+
+async function updateProfile(path: string, body: object, request: typeof fetch) {
   const response = await request(apiUrl(MY_API + path), {
     method: path ? 'PUT' : 'PATCH',
     headers: { 'Content-Type': 'application/json' },

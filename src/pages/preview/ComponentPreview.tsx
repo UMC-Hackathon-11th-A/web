@@ -12,7 +12,6 @@ import { SectionHeader } from '../../shared/components/SectionHeader'
 import { ShortformAction } from '../../shared/components/ShortformAction'
 import { SideMark } from '../../shared/components/SideMark'
 import { Sort } from '../../shared/components/Sort'
-import { StatusBar } from '../../shared/components/StatusBar'
 import { TextArea } from '../../shared/components/TextArea'
 import { TextField } from '../../shared/components/TextField'
 import { TitleBadge } from '../../shared/components/TitleBadge'
@@ -63,7 +62,6 @@ function NavigationSamples() {
     <>
       <Sample name="상단 바 · 내비게이션">
         <div className="min-w-0 overflow-hidden rounded-[10px] border border-ui-border">
-          <StatusBar />
           <TopBar onWrite={() => setTab('categories')}>
             <SearchBox
               value={search}

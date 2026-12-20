@@ -57,8 +57,8 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
       {state.status === 'failed' && <RetryMessage onRetry={retry}>내 정보를 불러오지 못했어요.</RetryMessage>}
       {state.status === 'loaded' && profile && (
         isDesktop
-          ? <DesktopProfileHeader profile={profile} stats={state.data[1]} />
-          : <MyProfileSummary profile={profile} stats={state.data[1]} />
+          ? <DesktopProfileHeader profile={profile} stats={state.data[1]} request={request} />
+          : <MyProfileSummary profile={profile} stats={state.data[1]} request={request} />
       )}
       {error && <p role="alert" className="mt-3 text-sm text-ui-danger">{error}</p>}
     </>

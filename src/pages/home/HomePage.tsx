@@ -28,7 +28,7 @@ export function HomePage({ request = fetch }: { request?: typeof fetch }) {
         (feed.trials.length === 0 ? (
           <StatusMessage>아직 인기 게시물이 없어요.</StatusMessage>
         ) : (
-          <ul className="m-0 mt-4 grid list-none gap-2 p-0">
+          <ul className="m-0 mt-4 grid list-none gap-2 p-0 min-[1024px]:gap-0">
             {feed.trials.map((trial) => (
               <li key={trial.trialId}>
                 <TrialCard trial={trial} />

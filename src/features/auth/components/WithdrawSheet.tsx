@@ -30,7 +30,7 @@ export function WithdrawSheet({ open, onClose, request }: WithdrawSheetProps) {
     <BottomSheet open={open} title="정말 탈퇴할까요?" onClose={handleClose} desktopBackdrop="none">
       <div className="grid gap-4">
         <p className="m-0 text-[14px]/[22px] text-ui-muted">
-          회원 탈퇴 시 기존 활동 내역을 되돌릴 수 없어요.
+          탈퇴하면 계정은 되돌릴 수 없어요. 작성한 재판, 투표, 의견, 좋아요는 삭제되지 않고 그대로 남아요.
         </p>
         <Checkbox
           className="py-1.5 text-[14px]/[22px] text-ui-text"

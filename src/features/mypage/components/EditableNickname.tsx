@@ -99,13 +99,13 @@ export function EditableNickname({ nickname, request = authFetch, className, chi
     <div className="grid w-full min-w-0 gap-1">
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
         <form className="min-w-0 max-w-full" aria-busy={isSaving} onBlur={handleBlur} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
-          <div className={cn('flex min-h-11 items-center', isEditing && 'hidden')}>
+          <div className={cn('flex min-h-[26px] items-center gap-1 min-[1024px]:min-h-[34px] min-[1024px]:gap-2', isEditing && 'hidden')}>
             <h1 className={cn('m-0 font-bold break-all text-ui-strong', className)}>{nickname}</h1>
             <button
               ref={editButtonRef}
               type="button"
               aria-label="닉네임 수정"
-              className="grid size-11 shrink-0 cursor-pointer items-center justify-items-start rounded-[10px] border-0 bg-transparent py-0 pr-0 pl-1.5 hover:bg-ui-field focus-visible:outline-2 focus-visible:outline-ui-primary"
+              className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent p-0 hover:bg-ui-field focus-visible:outline-2 focus-visible:outline-ui-primary"
               onClick={() => setDraft(nickname)}
             >
               <img className="size-4 opacity-75 grayscale" src={pencilIcon} alt="" />

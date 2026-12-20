@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import eye from '../../assets/ui/62850f6aab5fac70.svg'
+import eye from '../../assets/ui/9dfb6f2286901d1b.svg'
 import { TrialDetailSkeleton } from '../../features/court/components/TrialDetailSkeleton'
 import { getShortDetail, ShortsRequestError, submitShortVote, type ShortDetail, type ShortOption } from '../../features/feed/api/shortsApi'
 import { authFetch } from '../../shared/api/authFetch'
@@ -92,19 +92,23 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
     <article className="pb-8" aria-label="재판 상세">
       <header className="border-b border-ui-soft pt-4 pb-4">
         <h1 className="m-0 text-[22px]/[30px] font-bold break-words text-ui-strong">{detail.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-ui-subtle">
-          <span>{detail.categoryName}</span><span aria-hidden="true">·</span>
-          <span>{detail.authorNickname}</span>
-          <span className="inline-flex items-center gap-1"><img src={eye} alt="" />조회 {detail.viewCount.toLocaleString('ko-KR')}</span>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]/[18px] text-ui-subtle">
+          <span className="inline-flex items-center gap-1">
+            <span className="font-medium text-ui-muted">{detail.categoryName}</span>
+            <span aria-hidden="true">·</span>
+            {detail.authorNickname}
+          </span>
+          <span className="inline-flex items-center gap-1"><img className="size-4" src={eye} alt="조회" />{detail.viewCount.toLocaleString('ko-KR')}</span>
         </div>
       </header>
-      <p className="my-0 py-5 text-[16px]/[24px] whitespace-pre-wrap break-words">{detail.body}</p>
-      <section aria-label={detail.voted ? '투표 결과' : '투표 선택지'} className="grid gap-2 pb-5">
+      <p className="my-0 pt-4 pb-6 text-[16px]/[24px] whitespace-pre-wrap break-words">{detail.body}</p>
+      <section aria-label={detail.voted ? '투표 결과' : '투표 선택지'} className="grid gap-2 pt-2 pb-6">
         {detail.options.map((option, index) => detail.voted ? (
           <ResultBar key={option.optionId} label={String.fromCharCode(65 + index) + '. ' + option.label}
             percent={option.voteRatio ?? 0} mine={detail.myOptionId === option.optionId} />
         ) : (
           <VoteOption
+            className="gap-1.5 px-4 text-[13px]/[20px] font-bold"
             key={option.optionId}
             marker={String.fromCharCode(65 + index) + '.'}
             disabled={pendingOptionId !== null}
@@ -117,7 +121,7 @@ export function TrialDetailPage({ trialId, request = authFetch, renderOpinions }
         {voteError && <p role="alert" className="m-0 text-sm text-ui-danger">{voteError}</p>}
         {voteError.includes('이미 투표') && <button type="button" className="justify-self-start" onClick={reload}>결과 다시 불러오기</button>}
       </section>
-      <section className="border-t border-ui-soft pt-4" aria-label="의견">
+      <section className="border-t border-ui-soft pt-2.5" aria-label="의견">
         {renderOpinions?.({ trialId, voted: detail.voted, options: detail.options }) ?? (
           detail.voted && <p className="text-sm text-ui-subtle">의견 기능을 준비 중이에요.</p>
         )}

@@ -58,7 +58,7 @@ export function MyActivityPage({
       {!embedded && <PageHeader title={TITLES[activity]} onBack={() => navigateTo(TAB_ROUTES.my)} />}
       {state.status === 'loading' && <ScreenSkeleton screen="feed" label="내 활동 목록 불러오는 중" />}
       {state.status === 'failed' && <RetryMessage onRetry={retry}>목록을 불러오지 못했어요.</RetryMessage>}
-      {state.status === 'loaded' && renderActivity(state.data, handlePageChange)}
+      {state.status === 'loaded' && renderActivity(state.data, handlePageChange, embedded)}
     </section>
   )
 }
@@ -66,6 +66,7 @@ export function MyActivityPage({
 function renderActivity(
   data: Awaited<ReturnType<typeof getMyActivity>>,
   onPageChange: (page: number) => void,
+  embedded: boolean,
 ) {
   return (
     <>
@@ -73,7 +74,7 @@ function renderActivity(
       {data.content.length === 0 ? (
         <StatusMessage>{data.page === 0 ? EMPTY_MESSAGES[data.activity] : '이 페이지에는 항목이 없어요.'}</StatusMessage>
       ) : (
-        <ul className="m-0 mt-2 list-none p-0">
+        <ul className={embedded ? 'm-0 mt-4 grid list-none gap-2 p-0' : 'm-0 mt-2 list-none p-0'}>
           {data.activity === 'trials' || data.activity === 'votes'
             ? data.content.map((trial) => (
               <li key={trial.trialId}><TrialCard trial={trial} showAuthor={data.activity === 'votes'} /></li>

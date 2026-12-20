@@ -41,7 +41,7 @@ export function WriteInput({
       )}
       <div
         className={cn(
-          'flex h-12 items-center gap-2 rounded-[12px] border border-ui-soft bg-ui-field px-4 focus-within:border-ui-primary',
+          'box-border flex h-12 items-center gap-2 rounded-[12px] border border-ui-soft bg-ui-field px-4 focus-within:border-ui-primary',
           error && 'border-ui-danger focus-within:border-ui-danger',
         )}
       >
@@ -55,7 +55,7 @@ export function WriteInput({
         )}
         <input
           id={id}
-          className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px]/[24px] text-ui-text outline-none placeholder:text-ui-subtle"
+          className="inherit-font min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px]/[24px] text-ui-text outline-none placeholder:text-ui-subtle"
           aria-label={label ? undefined : ariaLabel}
           aria-invalid={Boolean(error)}
           value={value}

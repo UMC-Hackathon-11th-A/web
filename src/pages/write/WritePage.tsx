@@ -62,12 +62,14 @@ function WriteScreen({ request }: { request?: typeof fetch }) {
         <TopBar
           variant="close"
           title="글쓰기"
-          className="mx-auto w-full max-w-[600px] gap-2.5 border-b-0 pr-2 pl-3.5 min-[1024px]:px-0"
+          className="w-full gap-4 border-b-0 px-2 min-[1024px]:mt-3 min-[1024px]:min-h-[30px] min-[1024px]:gap-1 min-[1024px]:pr-2 min-[1024px]:pl-1"
+          titleClassName="min-[1024px]:text-[22px]/[30px]"
+          dismissClassName="min-[1024px]:h-[30px] min-[1024px]:justify-items-start"
           onClose={handleClose}
           action={
             <button
               type="button"
-              className="h-11 cursor-pointer border-0 bg-transparent px-2 text-[16px]/[24px] font-bold text-ui-primary disabled:cursor-default disabled:text-ui-disabled"
+              className="h-11 cursor-pointer border-0 bg-transparent px-2 text-[14px]/[22px] font-bold text-ui-primary disabled:cursor-default disabled:text-ui-disabled min-[1024px]:h-[30px] min-[1024px]:px-0"
               disabled={isSubmitDisabled}
               onClick={() => void form.handleSubmit()}
             >

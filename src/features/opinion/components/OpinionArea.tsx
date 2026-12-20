@@ -10,11 +10,7 @@ import { OpinionSkeleton } from './OpinionSkeleton'
 import { OpinionFilterRail } from './OpinionFilterRail'
 import { OpinionReplies } from './OpinionReplies'
 import { OpinionRow } from './OpinionRow'
-
-const SORTS = {
-  recommended: '추천순',
-  latest: '최신순',
-}
+import { OpinionSortToggle } from './OpinionSortToggle'
 
 export function OpinionArea({ voted, ...props }: OpinionAreaProps) {
   if (!voted) return <LockedOpinionPreview options={props.options} />
@@ -149,20 +145,13 @@ function OpinionList({
             </Chip>
           ))}
         </OpinionFilterRail>
-        <button
-          type="button"
-          aria-label={'의견 정렬 ' + SORTS[sort] + ', 누르면 ' + SORTS[sort === 'latest' ? 'recommended' : 'latest'] + '으로 전환'}
-          className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[12px] font-bold text-ui-primary-dark inherit-font focus-visible:outline-2 focus-visible:outline-offset-2"
-          onClick={() => {
-            setSort((current) => current === 'latest' ? 'recommended' : 'latest')
+        <OpinionSortToggle
+          sort={sort}
+          onChange={(nextSort) => {
+            setSort(nextSort)
             changePage(0)
           }}
-        >
-          <span aria-hidden="true" className="grid text-start text-[11px] leading-tight">
-            <span className={sort === 'latest' ? 'text-ui-primary-dark' : 'font-normal text-ui-subtle'}>최신순</span>
-            <span className={sort === 'recommended' ? 'text-ui-primary-dark' : 'font-normal text-ui-subtle'}>추천순</span>
-          </span>
-        </button>
+        />
       </div>
       {!result && <OpinionSkeleton />}
       {result?.status === 'failed' && (

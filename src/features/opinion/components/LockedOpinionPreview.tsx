@@ -1,6 +1,7 @@
 import { Chip } from '../../../shared/components/Chip'
 import type { OpinionAreaProps } from '../types/opinion'
 import { OpinionFilterRail } from './OpinionFilterRail'
+import { OpinionSortToggle } from './OpinionSortToggle'
 
 const PREVIEW_LINES = ['w-11/12', 'w-4/5', 'w-9/12', 'w-10/12']
 
@@ -20,10 +21,7 @@ export function LockedOpinionPreview({ options }: Pick<OpinionAreaProps, 'option
               </Chip>
             ))}
           </OpinionFilterRail>
-          <span aria-hidden="true" className="grid shrink-0 text-[11px] leading-tight text-ui-subtle">
-            <span>최신순</span>
-            <span>추천순</span>
-          </span>
+          <OpinionSortToggle sort="recommended" />
         </div>
       </div>
       <div className="relative">

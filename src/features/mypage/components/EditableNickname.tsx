@@ -98,8 +98,8 @@ export function EditableNickname({ nickname, request = authFetch, className, chi
   return (
     <div className="grid w-full min-w-0 gap-1">
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
-        <form className="relative max-w-full min-w-[min(100%,232px)]" aria-busy={isSaving} onBlur={handleBlur} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
-          <div className={cn('flex min-h-11 items-center', isEditing && 'invisible')}>
+        <form className="min-w-0 max-w-full" aria-busy={isSaving} onBlur={handleBlur} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
+          <div className={cn('flex min-h-11 items-center', isEditing && 'hidden')}>
             <h1 className={cn('m-0 font-bold break-all text-ui-strong', className)}>{nickname}</h1>
             <button
               ref={editButtonRef}
@@ -112,7 +112,7 @@ export function EditableNickname({ nickname, request = authFetch, className, chi
             </button>
           </div>
           {isEditing && (
-            <div className="absolute inset-0 flex items-center gap-1">
+            <div className="flex min-h-11 items-center gap-1">
               <input
                 ref={inputRef}
                 value={draft}

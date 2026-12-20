@@ -1,25 +1,24 @@
-# ⚖️ 도파민 재판소
+# 버드나무 Web
 
 다양한 주제의 재판을 살펴보고, 선택지에 투표한 뒤 의견을 나누는 커뮤니티 서비스입니다.
 
-> 현재 프로젝트 초기 설정 및 기능 개발 단계입니다.
+[배포 서비스 열기](https://birdnamu.vercel.app/)
 
 ## 주요 기능
-
-> 아래 기능은 개발 예정이며, 구현 범위와 세부 정책은 팀 협의에 따라 변경될 수 있습니다.
 
 - **회원**: 회원가입, 로그인 및 계정 관리
 - **재판**: 재판 글 작성, 카테고리별 조회 및 검색
 - **투표**: 선택지 투표 및 투표 후 결과 확인
-- **의견**: 의견 작성·수정·삭제 및 좋아요
-- **피드**: 홈 및 숏폼 형태의 재판 탐색
-- **마이페이지**: 프로필과 내 활동 조회
+- **의견** — 의견·답글 작성, 내 의견 수정·삭제, 좋아요
+- **피드** — 인기 게시물과 미투표 재판 중심의 숏폼 탐색
+- **마이페이지** — 프로필, 내가 쓴 글과 댓글, 좋아요, 내 투표 목록, 대표 칭호
 
 ## 기술 스택
 
 - React
 - TypeScript
 - Vite
+- Tailwind CSS
 - npm
 - Oxlint
 
@@ -27,7 +26,7 @@
 
 ### 1. 사전 준비
 
-Node.js와 npm이 필요합니다.
+Node.js 22.12 이상(22 LTS 권장)과 npm이 필요합니다. Vite는 Node.js 20.19 이상인 20.x에서도 실행할 수 있습니다.
 
 설치 여부와 버전은 다음 명령어로 확인할 수 있습니다.
 
@@ -68,7 +67,7 @@ DEV_API_PROXY_TARGET=http://localhost:8080
 ### 4. 의존성 설치
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 5. 개발 서버 실행
@@ -100,9 +99,9 @@ Vercel 프로젝트 설정은 아래와 같습니다.
 | Framework Preset | Vite |
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
-| Install Command | 기본값(`npm install`) |
+| Install Command | `npm ci` |
 
-Environment Variables에는 `VITE_API_BASE_URL` 하나만 등록합니다. 값은 HTTPS API 주소이고, 끝에 `/api`를 붙이지 않습니다. `VITE_` 변수는 빌드할 때 코드에 들어가므로 값을 바꾼 뒤에는 다시 배포해야 적용됩니다. `DEV_API_PROXY_TARGET`은 로컬 개발 서버 전용이라 등록하지 않습니다.
+Environment Variables에는 `VITE_API_BASE_URL`을 등록합니다. 백엔드 CORS에 실제 배포 사이트 Origin을 등록하고, 프론트와 API가 서로 다른 사이트라면 백엔드의 리프레시 쿠키에 `SameSite=None`, `Secure`를 설정합니다. 값은 HTTPS API 주소이고, 끝에 `/api`를 붙이지 않습니다. `VITE_` 변수는 빌드할 때 코드에 들어가므로 값을 바꾼 뒤에는 다시 배포해야 적용됩니다. `DEV_API_PROXY_TARGET`은 로컬 개발 서버 전용이라 등록하지 않습니다.
 
 이 앱은 브라우저 주소로 화면을 나눕니다. 그래서 저장소 루트의 `vercel.json`이 모든 경로를 `index.html`로 보냅니다. 덕분에 `/login`, `/settings` 같은 주소로 바로 들어가거나 새로고침해도 404가 나지 않습니다. 실제 파일(`/assets/...`)은 그대로 제공됩니다. 운영에서는 브라우저가 API를 직접 호출하므로 `/api` 경로는 따로 설정하지 않습니다.
 
@@ -130,7 +129,6 @@ web/
 │   │   ├── styles/            # 공통 스타일
 │   │   ├── types/             # 공통 타입
 │   │   └── utils/             # 공통 함수
-│   ├── App.css
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
@@ -138,6 +136,7 @@ web/
 ├── README.md
 ├── package.json
 ├── package-lock.json
+├── vercel.json                # 경로 직접 접속을 위한 설정
 └── vite.config.ts
 ```
 
@@ -176,3 +175,4 @@ develop → 작업 브랜치 → PR 및 리뷰 → develop
 ## 관련 저장소
 
 - [백엔드 저장소](https://github.com/UMC-Hackathon-11th-A/server)
+- [배포 Swagger](https://api.umc-dopamine-a.p-e.kr/swagger-ui/index.html)

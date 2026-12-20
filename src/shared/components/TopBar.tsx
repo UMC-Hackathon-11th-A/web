@@ -16,6 +16,8 @@ interface TopBarProps {
   children?: ReactNode
   action?: ReactNode
   className?: string
+  titleClassName?: string
+  dismissClassName?: string
 }
 
 const ICON_BUTTON_CLASS =
@@ -31,6 +33,8 @@ export function TopBar({
   children,
   action,
   className,
+  titleClassName,
+  dismissClassName,
 }: TopBarProps) {
   const hasBack = variant === 'back' && onBack
   const hasClose = variant === 'close' && onClose
@@ -47,7 +51,7 @@ export function TopBar({
       )}
       {(hasBack || hasClose) && (
         <button
-          className={ICON_BUTTON_CLASS}
+          className={cn(ICON_BUTTON_CLASS, dismissClassName)}
           type="button"
           aria-label={hasBack ? '뒤로 가기' : '닫기'}
           onClick={hasBack || hasClose || undefined}
@@ -59,7 +63,7 @@ export function TopBar({
           />
         </button>
       )}
-      <div className="min-w-0 flex-1 text-left text-[18px] leading-[1.3] font-bold">
+      <div className={cn('min-w-0 flex-1 text-left text-[18px] leading-[1.3] font-bold', titleClassName)}>
         {children ?? title}
       </div>
       {action}
@@ -75,7 +79,7 @@ export function TopBar({
       )}
       {onWrite && (
         <button
-          className={ICON_BUTTON_CLASS}
+          className={cn(ICON_BUTTON_CLASS, 'size-11')}
           type="button"
           aria-label="글쓰기"
           onClick={onWrite}

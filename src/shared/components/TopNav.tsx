@@ -27,7 +27,7 @@ export function TopNav({ active, onChange }: TopNavProps) {
           <button
             key={id}
             className={cn(
-              'relative min-h-10 min-w-0 cursor-pointer border-0 bg-transparent px-1 py-0 text-ui-subtle inherit-font font-semibold',
+              'relative h-[39px] min-w-0 cursor-pointer border-0 bg-transparent px-1 py-0 text-ui-subtle inherit-font text-[14px]/[22px] font-bold',
               isActive &&
                 'text-ui-strong after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-ui-primary',
             )}

@@ -11,6 +11,7 @@
 @theme inline {
   --spacing: 4px;
   --font-app: Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --font-brand: Paperlogy, Pretendard, 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
   --color-ui-primary: var(--ui-primary);
   --color-ui-primary-dark: var(--ui-primary-dark);
   --color-ui-primary-pale: var(--ui-primary-pale);
@@ -34,6 +35,14 @@
     src: url('./assets/fonts/PretendardVariable.woff2') format('woff2');
     font-style: normal;
     font-weight: 45 920;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: Paperlogy;
+    src: url('./assets/fonts/Paperlogy-7Bold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
     font-display: swap;
   }
 

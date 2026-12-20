@@ -23,6 +23,7 @@ function OpinionList({
   options,
   request = fetch,
   onOpinionCountChange,
+  hideEmptySubmit,
 }: Omit<OpinionAreaProps, 'voted'>) {
   const [sort, setSort] = useState<OpinionSort>('recommended')
   const [optionId, setOptionId] = useState<number>()
@@ -127,7 +128,7 @@ function OpinionList({
 
   return (
     <section className="grid min-w-0 grid-cols-1 gap-2" aria-label="의견 목록">
-      <OpinionComposer trialId={trialId} request={request} onCreated={refreshOpinions} />
+      <OpinionComposer trialId={trialId} request={request} onCreated={refreshOpinions} hideEmptySubmit={hideEmptySubmit} />
       <div className="flex min-w-0 items-center gap-2">
         <OpinionFilterRail label="선택지 필터">
           <Chip className="shrink-0" selected={optionId === undefined}
@@ -165,7 +166,7 @@ function OpinionList({
       {result?.status === 'loaded' && (
         <>
           {visibleOpinions.length === 0 ? (
-            <p role="status" className="m-0 py-10 text-center text-[14px]/[20px] text-ui-subtle">
+            <p role="status" className="m-0 py-10 text-center text-[14px]/[22px] tracking-normal text-ui-subtle">
               아직 의견이 없어요.
             </p>
           ) : (

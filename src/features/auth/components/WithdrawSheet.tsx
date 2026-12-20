@@ -27,7 +27,7 @@ export function WithdrawSheet({ open, onClose, request }: WithdrawSheetProps) {
   }
 
   return (
-    <BottomSheet open={open} title="정말 탈퇴할까요?" onClose={handleClose} desktopBackdrop="none">
+    <BottomSheet open={open} title="정말 탈퇴할까요?" onClose={handleClose} desktopBackdrop="none" desktopViewportCentered>
       <div className="grid gap-4">
         <p className="m-0 text-[14px]/[22px] text-ui-muted">
           탈퇴하면 계정은 되돌릴 수 없어요. 작성한 재판, 투표, 의견, 좋아요는 삭제되지 않고 그대로 남아요.

@@ -26,6 +26,7 @@ function OpinionList({
   trialId,
   options,
   request = fetch,
+  onOpinionCountChange,
 }: Omit<OpinionAreaProps, 'voted'>) {
   const [sort, setSort] = useState<OpinionSort>('recommended')
   const [optionId, setOptionId] = useState<number>()
@@ -55,6 +56,7 @@ function OpinionList({
       if (page > 0 && value.status === 'loaded' && value.data.content.length === 0) {
         setPage((current) => Math.max(0, current - 1))
       }
+      if (value.status === 'loaded') onOpinionCountChange?.(value.data.totalOpinionCount)
 
       setResponse((previous) => ({
         key,
@@ -65,11 +67,12 @@ function OpinionList({
 
     void load()
     return () => controller.abort()
-  }, [attempt, key, opinionRevision, optionId, page, request, sort, trialId])
+  }, [attempt, key, onOpinionCountChange, opinionRevision, optionId, page, request, sort, trialId])
 
   const updateCounts = useCallback((counts: OpinionListCounts) => {
     setResponse((current) => current && { ...current, counts })
-  }, [])
+    onOpinionCountChange?.(counts.totalOpinionCount)
+  }, [onOpinionCountChange])
 
   if (result?.status === 'locked') return <LockedOpinionPreview options={options} />
   if (result?.status === 'unauthorized') return <StatusMessage>로그인한 뒤 의견을 볼 수 있어요.</StatusMessage>

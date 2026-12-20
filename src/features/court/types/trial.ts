@@ -2,7 +2,7 @@ export interface Category {
   categoryId: number
   name: string
   description: string | null
-  activeTrialCount: number
+  activeTrialCount?: number | null
 }
 
 /** 재판 목록 카드에 필요한 값. 홈·게시판·검색·내가 쓴 재판이 같은 형식을 쓴다. */

@@ -7,9 +7,12 @@ const countFormat = new Intl.NumberFormat('ko-KR')
 
 /** 카테고리 목록 한 줄 (Figma Category row). 아이콘·이름·설명(글 수)·화살표. */
 export function CategoryRow({ category }: { category: Category }) {
+  const count = category.activeTrialCount
   const summary = [
     category.description,
-    '글 ' + countFormat.format(category.activeTrialCount),
+    typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
+      ? '글 ' + countFormat.format(count)
+      : undefined,
   ]
     .filter(Boolean)
     .join(' · ')

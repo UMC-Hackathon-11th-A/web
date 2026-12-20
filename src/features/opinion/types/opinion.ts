@@ -35,5 +35,6 @@ export interface OpinionAreaProps {
   trialId: number
   voted: boolean
   options: readonly { optionId: number; label: string }[]
+  onOpinionCountChange?: (count: number) => void
   request?: typeof fetch
 }

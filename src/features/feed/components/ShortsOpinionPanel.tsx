@@ -43,7 +43,7 @@ export function ShortsOpinionPanel({ trialId, onTarget, onClose }: ShortsOpinion
           <img src={closeIcon} alt="" />
         </button>
       </div>
-      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
+      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-[18px] pb-4 [scrollbar-width:thin]">
         <div ref={onTarget} />
       </div>
     </aside>

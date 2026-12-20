@@ -40,7 +40,7 @@ const ACTIVITY_TABS = [
 ] as const
 
 const PROFILE_ACTION_CLASS =
-  'box-border inline-flex min-h-10 w-auto items-center justify-center gap-2 rounded-[10px] border border-ui-soft bg-white px-3 text-[13px] font-semibold text-ui-text no-underline hover:bg-ui-field focus-visible:outline-ui-primary'
+  'box-border inline-flex min-h-9 w-auto items-center justify-center gap-2 rounded-[10px] border border-ui-soft bg-white px-3 text-[12px]/[18px] font-semibold text-ui-text no-underline hover:bg-ui-field focus-visible:outline-ui-primary'
 
 export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
   const { state, retry } = useTabResource(myOverviewResource, request)
@@ -76,10 +76,10 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
         )}
       >
         <header className={cn(
-          'mx-auto grid w-full max-w-[660px] gap-6 pb-8',
+          'mx-auto grid w-full gap-6 pb-6',
           isTitlesTab && 'shrink-0 [@media(max-height:730px)]:gap-3 [@media(max-height:730px)]:pb-4',
         )}>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="mx-auto flex w-full max-w-[660px] flex-wrap justify-end gap-2">
             <AppLink className={PROFILE_ACTION_CLASS} href={MY_ROUTES.account}>계정</AppLink>
             <AppLink className={PROFILE_ACTION_CLASS} href={MY_ROUTES.settings}>앱 설정</AppLink>
             <LogoutMenuRow request={request} showChevron={false} className={PROFILE_ACTION_CLASS} />
@@ -99,7 +99,7 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
             </button>
           ))}
         </nav>
-        <div className={cn('pt-5', isTitlesTab && 'flex min-h-0 flex-1 flex-col')}>
+        <div className={cn('pt-6', isTitlesTab && 'flex min-h-0 flex-1 flex-col')}>
           {isTitlesTab
             ? <MyTitlesPage request={request} embedded />
             : <MyActivityPage key={activeTab} activity={activeTab} request={request} embedded />}
@@ -112,15 +112,15 @@ export function MyPage({ request = authFetch }: { request?: typeof fetch }) {
     <section aria-label="마이페이지" className="pt-4 pb-5">
       {overview}
       {MENU_GROUPS.map(({ title, links }) => (
-        <section className="mt-7" key={title} aria-label={title}>
-          <h2 className="m-0 mb-2 text-[12px]/[18px] font-bold text-ui-subtle">{title}</h2>
+        <section className="mt-6" key={title} aria-label={title}>
+          <h2 className="m-0 mb-1.5 text-[12px]/[20px] font-bold text-ui-subtle">{title}</h2>
           {links.map(([label, path]) => (
             <MenuRow key={path} className="min-h-13 cursor-pointer" onClick={() => navigateTo(path)}>{label}</MenuRow>
           ))}
         </section>
       ))}
-      <section className="mt-7" aria-label="기타">
-        <h2 className="m-0 mb-2 text-[12px]/[18px] font-bold text-ui-subtle">기타</h2>
+      <section className="mt-6" aria-label="기타">
+        <h2 className="m-0 mb-1.5 text-[12px]/[20px] font-bold text-ui-subtle">기타</h2>
         <LogoutMenuRow request={request} />
       </section>
     </section>

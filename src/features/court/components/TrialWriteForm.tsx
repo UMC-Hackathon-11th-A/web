@@ -32,7 +32,7 @@ export function TrialWriteForm({
   onBlur,
 }: TrialWriteFormProps) {
   return (
-    <div className="grid gap-6 pt-1 pb-2.5">
+    <div className="grid gap-6 pt-1 pb-2.5 min-[1024px]:pt-6">
       <CategorySelect
         categories={categories}
         value={draft.categoryId}

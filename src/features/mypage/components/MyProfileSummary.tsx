@@ -27,7 +27,7 @@ export function MyProfileSummary({ profile, stats, variant = 'my', request }: My
 
   return (
     <>
-      <section aria-label="내 프로필" className="grid gap-2 rounded-[16px] bg-ui-primary-pale p-4">
+      <section aria-label="내 프로필" className="grid gap-2.5 rounded-[16px] bg-ui-primary-pale p-4">
         <div className="grid justify-items-start gap-1">
           {variant === 'home' ? (
             <h2 className="m-0 text-[18px]/[26px] font-bold break-all">
@@ -44,7 +44,7 @@ export function MyProfileSummary({ profile, stats, variant = 'my', request }: My
             <EditableNickname nickname={profile.nickname} request={request} className="text-[18px]/[26px]" />
           )}
           {profile.featuredTitle && (
-            <TitleBadge className="rounded-full bg-white px-2 py-1 text-[12px]">
+            <TitleBadge className="rounded-full bg-white px-1.5 py-px text-[12px]/[18px]">
               {profile.featuredTitle.name}
             </TitleBadge>
           )}
@@ -64,7 +64,7 @@ export function MyProfileSummary({ profile, stats, variant = 'my', request }: My
           <div className="h-full rounded-full bg-ui-primary" style={{ width: progress + '%' }} />
         </div>
         {variant === 'home' && (
-          <p className="m-0 text-[13px]/[20px] text-ui-muted">
+          <p className="m-0 text-[12px]/[18px] text-ui-muted">
             {remaining === null ? '최고 레벨' : (
               <>다음 레벨까지 <strong className="text-ui-primary-dark">공감 {countFormat.format(remaining)}개</strong></>
             )}

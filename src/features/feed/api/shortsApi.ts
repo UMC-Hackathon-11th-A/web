@@ -26,6 +26,7 @@ export interface ShortDetail {
   authorNickname: string
   voteCount: number
   viewCount: number
+  opinionCount?: number
   voted: boolean
   myOptionId: number | null
   options: ShortOption[]

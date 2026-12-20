@@ -48,14 +48,14 @@ export function TextField({
   return (
     <div className={cn('grid gap-2 text-left text-ui-text', className)}>
       <label
-        className={cn('text-[14px] font-semibold', hideLabel && 'sr-only')}
+        className={cn('text-[14px]/[22px] font-bold', hideLabel && 'sr-only')}
         htmlFor={inputId}
       >
         {label}
       </label>
       <div
         className={cn(
-          'flex min-h-12 items-center gap-2 rounded-[8px] border border-ui-border bg-ui-field px-3 py-0 focus-within:border-ui-primary focus-within:bg-white',
+          'box-border flex min-h-12 items-center gap-2 rounded-[12px] border border-ui-border bg-ui-field px-4 py-0 focus-within:border-ui-primary focus-within:bg-white',
           disabled && 'opacity-62',
           state === 'error' &&
             'border-ui-danger focus-within:border-ui-danger',
@@ -64,7 +64,7 @@ export function TextField({
         {leading}
         <input
           {...props}
-          className="min-w-0 flex-1 border-0 bg-transparent px-0 py-2.5 text-inherit inherit-font outline-none placeholder:text-ui-subtle"
+          className="inherit-font min-w-0 flex-1 border-0 bg-transparent px-0 py-2.5 text-[16px]/[24px] text-ui-text outline-none placeholder:text-ui-subtle"
           id={inputId}
           disabled={disabled}
           aria-invalid={state === 'error' || props['aria-invalid']}

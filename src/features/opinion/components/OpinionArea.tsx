@@ -165,7 +165,9 @@ function OpinionList({
       {result?.status === 'loaded' && (
         <>
           {visibleOpinions.length === 0 ? (
-            <StatusMessage>아직 의견이 없어요.</StatusMessage>
+            <p role="status" className="m-0 py-10 text-center text-[14px]/[20px] text-ui-subtle">
+              아직 의견이 없어요.
+            </p>
           ) : (
             <div className="divide-y divide-ui-border border-b border-ui-border">
               {visibleOpinions.map((opinion) => {

@@ -10,7 +10,6 @@ import {
   hasOwnFrame,
   parseRoute,
   TAB_ROUTES,
-  TRIAL_WRITE_PATH,
 } from './app/routes/routes'
 import { TrialSearchField } from './features/court/components/TrialSearchField'
 import { ProfileSidebarCard } from './features/mypage/components/ProfileSidebarCard'
@@ -43,8 +42,6 @@ function App({ request }: { request?: typeof fetch }) {
   const showProfileSidebar = isDesktop && (route.name === 'home' || route.name === 'categories')
   const isSearch = route.name === 'search'
   const isShorts = route.name === 'shorts'
-  const showWriteButton =
-    route.name === 'home' || route.name === 'categories' || route.name === 'board' || isSearch || isShorts
   const warmTab = route.name === 'home' || route.name === 'categories' ||
     route.name === 'shorts' || route.name === 'my' ? route.name : undefined
   const appRequest = request ?? authFetch
@@ -88,7 +85,6 @@ function App({ request }: { request?: typeof fetch }) {
       ) : !isMobileEditor && (
         <MobileTopNavigation key={pathname} active={getActiveTab(route)} onChange={handleTabChange}>
           <TopBar
-            onWrite={showWriteButton ? () => navigateTo(TRIAL_WRITE_PATH) : undefined}
             className={cn('border-b-0', isSearch ? 'gap-1.5 ps-5 pe-2.5' : 'gap-4 px-5')}
           >
             {isSearch ? (

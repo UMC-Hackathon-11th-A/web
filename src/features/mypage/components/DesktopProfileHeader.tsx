@@ -26,8 +26,8 @@ export function DesktopProfileHeader({ profile, stats, request }: {
         {Array.from(profile.nickname.trim())[0]}
       </div>
       <div className="grid min-w-0 gap-3.5">
-        <EditableNickname nickname={profile.nickname} request={request} className="text-[24px]/[34px]">
-          {profile.featuredTitle && <TitleBadge className="rounded-full px-1.5 py-px text-[12px]/[18px]">{profile.featuredTitle.name}</TitleBadge>}
+        <EditableNickname nickname={profile.nickname} request={request} className="text-[24px]/[34px] tracking-[-0.12px]">
+          {profile.featuredTitle && <TitleBadge className="rounded-sm px-1.5 py-px text-[12px]/[18px] tracking-normal">{profile.featuredTitle.name}</TitleBadge>}
         </EditableNickname>
         <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2">
           {counts.map(([label, count]) => (

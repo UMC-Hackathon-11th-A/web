@@ -25,11 +25,13 @@ export function DesktopNavigation({ route }: { route: AppRoute }) {
     >
       <AppLink
         href={TAB_ROUTES.home}
-        className="flex h-16 shrink-0 items-start gap-2.5 px-2 text-[21px] font-extrabold tracking-tight text-ui-strong no-underline focus-visible:outline-ui-primary"
+        className="flex h-16 shrink-0 items-start gap-2.5 px-2 text-ui-strong no-underline focus-visible:outline-ui-primary"
         aria-label="버드나무 홈"
       >
         <img className="block shrink-0" src={logo} alt="" />
-        <span className={LABEL_CLASS}>버드나무</span>
+        <span className={cn(LABEL_CLASS, 'mt-[3px] font-brand text-[18px]/[26px] font-bold tracking-normal')}>
+          버드나무
+        </span>
       </AppLink>
       <div className="flex flex-1 flex-col gap-1">
         {links.map(([name, label, href]) => (
@@ -39,7 +41,7 @@ export function DesktopNavigation({ route }: { route: AppRoute }) {
             aria-label={label}
             aria-current={active === name ? 'page' : undefined}
             className={cn(
-              'flex min-h-12 shrink-0 items-center gap-3 rounded-[14px] px-3 text-[16px] font-medium text-ui-text no-underline transition-colors hover:bg-ui-soft focus-visible:outline-ui-primary',
+              'flex min-h-12 shrink-0 items-center gap-3 rounded-[16px] px-3 text-[16px]/[24px] font-medium tracking-normal text-ui-text no-underline transition-colors hover:bg-ui-soft focus-visible:outline-ui-primary',
               name === 'home' && 'mt-[max(16px,calc(50svh_-_224px))]',
               name === 'settings' && 'mt-auto',
               name === 'write' && 'text-ui-primary-dark',

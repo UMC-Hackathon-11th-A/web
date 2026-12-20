@@ -3,7 +3,6 @@ import { cn } from '../utils/cn'
 import { SHEET_CLASS } from './sheetStyles'
 
 const DESKTOP_FRAME_CLASS = [
-  'min-[1024px]:top-[var(--desktop-header-height,0px)] min-[1024px]:left-[var(--sidebar-width,0px)]',
   'min-[1024px]:my-0 min-[1024px]:h-auto min-[1024px]:max-h-none min-[1024px]:max-w-[600px]',
   'min-[1024px]:open:grid min-[1024px]:place-items-center min-[1024px]:rounded-none',
   'min-[1024px]:p-5 min-[1024px]:shadow-none',
@@ -21,6 +20,7 @@ interface BottomSheetProps {
   onClose: () => void
   children: ReactNode
   desktopBackdrop?: keyof typeof DESKTOP_BACKDROP_CLASS
+  desktopViewportCentered?: boolean
 }
 
 /** 모바일에서는 하단 시트, PC에서는 중앙 확인 창을 표시한다. */
@@ -30,6 +30,7 @@ export function BottomSheet({
   onClose,
   children,
   desktopBackdrop = 'frame',
+  desktopViewportCentered = false,
 }: BottomSheetProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -53,6 +54,9 @@ export function BottomSheet({
       className={cn(
         SHEET_CLASS,
         DESKTOP_FRAME_CLASS,
+        desktopViewportCentered
+          ? 'min-[1024px]:top-0 min-[1024px]:left-0'
+          : 'min-[1024px]:top-[var(--desktop-header-height,0px)] min-[1024px]:left-[var(--sidebar-width,0px)]',
         DESKTOP_BACKDROP_CLASS[desktopBackdrop],
       )}
       aria-labelledby={titleId}
@@ -65,11 +69,17 @@ export function BottomSheet({
       }}
     >
       <div className="px-5 pb-[max(24px,env(safe-area-inset-bottom))] min-[1024px]:box-border min-[1024px]:w-full min-[1024px]:max-w-[448px] min-[1024px]:rounded-[20px] min-[1024px]:bg-white min-[1024px]:p-6 min-[1024px]:shadow-xl">
-        <div className="grid justify-items-center gap-3 pt-2 pb-3 min-[1024px]:justify-items-start min-[1024px]:pt-0">
+        <div className={cn(
+          'grid justify-items-center gap-3 pt-2 pb-3 min-[1024px]:justify-items-start min-[1024px]:pt-0',
+          desktopViewportCentered && 'min-[1024px]:pb-4',
+        )}>
           <span className="h-1 w-9 rounded-full bg-ui-disabled min-[1024px]:hidden" aria-hidden="true" />
           <h2
             id={titleId}
-            className="m-0 text-[18px]/[26px] font-bold text-ui-text"
+            className={cn(
+              'm-0 text-[18px]/[26px] font-bold text-ui-text',
+              desktopViewportCentered && 'min-[1024px]:text-[22px]/[30px] min-[1024px]:tracking-[-0.11px]',
+            )}
           >
             {title}
           </h2>

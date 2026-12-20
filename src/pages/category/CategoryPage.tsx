@@ -1,7 +1,5 @@
-import { TRIAL_WRITE_PATH } from '../../app/routes/routes'
 import { CategoryRow } from '../../features/court/components/CategoryRow'
 import { useCategories } from '../../features/court/hooks/useCategories'
-import { AppLink } from '../../shared/components/AppLink'
 import { ScreenSkeleton } from '../../shared/components/ScreenSkeleton'
 import { SectionHeader } from '../../shared/components/SectionHeader'
 import {
@@ -15,15 +13,7 @@ export function CategoryPage({ request }: { request?: typeof fetch }) {
 
   return (
     <section className="pt-6 pb-2.5" aria-label="카테고리">
-      <div className="flex items-center justify-between gap-3">
-        <SectionHeader>카테고리</SectionHeader>
-        <AppLink
-          className="text-[14px]/[22px] font-bold text-ui-primary-dark no-underline focus-visible:outline-ui-primary min-[1024px]:hidden"
-          href={TRIAL_WRITE_PATH}
-        >
-          글쓰기
-        </AppLink>
-      </div>
+      <SectionHeader>카테고리</SectionHeader>
       <div className="mt-4">
         {state.status === 'loading' && <ScreenSkeleton screen="categories" />}
         {state.status === 'unauthorized' && (

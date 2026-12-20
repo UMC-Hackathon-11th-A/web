@@ -12,8 +12,7 @@ import type {
 
 /*
  * 인증 API 호출 모음.
- * 리프레시 쿠키를 주고받는 요청(로그인·로그아웃·탈퇴)은 운영에서 API가 다른 도메인이므로
- * credentials: 'include'로 보낸다. 로컬 프록시(같은 출처)에서도 그대로 동작한다.
+ * 로그인 등 리프레시 쿠키를 주고받는 요청은 credentials: 'include'로 보낸다.
  */
 async function send<T>(
   path: string,

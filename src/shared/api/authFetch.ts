@@ -60,7 +60,7 @@ export const authFetch: typeof fetch = async (input, init) => {
   return nextToken ? fetch(withAuth(base, nextToken)) : response
 }
 
-// 토큰과 쿠키를 붙인 요청을 만든다. 운영은 API가 다른 도메인이라 credentials가 필요하다.
+// 토큰과 쿠키를 붙인 요청을 만든다.
 function withAuth(request: Request, token: string | null) {
   const headers = new Headers(request.headers)
   if (token) headers.set('Authorization', 'Bearer ' + token)

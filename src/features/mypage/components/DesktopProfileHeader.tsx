@@ -1,10 +1,15 @@
 import { TitleBadge } from '../../../shared/components/TitleBadge'
 import type { MyProfile, MyStats } from '../types/mypage'
 import { getLevelProgress } from '../utils/levelProgress'
+import { EditableNickname } from './EditableNickname'
 
 const numberFormat = new Intl.NumberFormat('ko-KR')
 
-export function DesktopProfileHeader({ profile, stats }: { profile: MyProfile; stats: MyStats }) {
+export function DesktopProfileHeader({ profile, stats, request }: {
+  profile: MyProfile
+  stats: MyStats
+  request: typeof fetch
+}) {
   const { remaining, progress } = getLevelProgress(stats)
   const counts = [
     ['작성 글', stats.trialCount],
@@ -21,10 +26,9 @@ export function DesktopProfileHeader({ profile, stats }: { profile: MyProfile; s
         {Array.from(profile.nickname.trim())[0]}
       </div>
       <div className="grid min-w-0 gap-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="m-0 text-[28px]/[36px] font-extrabold break-all text-ui-strong">{profile.nickname}</h1>
+        <EditableNickname nickname={profile.nickname} request={request} className="text-[28px]/[36px] font-extrabold">
           {profile.featuredTitle && <TitleBadge className="rounded-full px-2.5 py-1">{profile.featuredTitle.name}</TitleBadge>}
-        </div>
+        </EditableNickname>
         <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2">
           {counts.map(([label, count]) => (
             <div key={label} className="flex items-baseline gap-2">

@@ -36,7 +36,7 @@ function App({ request }: { request?: typeof fetch }) {
   const { pathname, search } = new URL(path)
   const route = parseRoute(pathname, search)
   const isDesktop = useDesktop()
-  const isMobileEditor = !isDesktop && (route.name === 'write' || route.name === 'profileEdit')
+  const isMobileEditor = !isDesktop && route.name === 'write'
   const showDesktopMy = isDesktop && route.name === 'my'
   const isTitlesPage = route.name === 'myTitles'
   const showProfileSidebar = isDesktop && (route.name === 'home' || route.name === 'categories')

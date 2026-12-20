@@ -17,6 +17,7 @@ export interface TabResource<T> {
   read: (request: typeof fetch) => TabState<T>
   subscribe: (request: typeof fetch, listener: () => void) => () => void
   load: (request: typeof fetch, force?: boolean) => Promise<TabState<T>>
+  updateLoaded: (request: typeof fetch, update: (data: T) => T) => void
 }
 
 const FRESH_FOR_MS = 30_000
@@ -97,6 +98,12 @@ export function createTabResource<T>(
   return {
     load,
     read: (request) => entryFor(request).state,
+    updateLoaded(request, update) {
+      const entry = entryFor(request)
+      if (entry.state.status !== 'loaded') return
+      entry.state = { status: 'loaded', data: update(entry.state.data) }
+      entry.listeners.forEach((listener) => listener())
+    },
     subscribe(request, listener) {
       const { listeners } = entryFor(request)
       listeners.add(listener)

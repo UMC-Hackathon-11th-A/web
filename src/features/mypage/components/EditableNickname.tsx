@@ -1,0 +1,139 @@
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import pencilIcon from '../../../assets/ui/b2d77fb4c619e3b7.svg'
+import { authFetch } from '../../../shared/api/authFetch'
+import { cn } from '../../../shared/utils/cn'
+import { updateNickname } from '../api/myApi'
+
+const NICKNAME_PATTERN = /^[가-힣A-Za-z0-9]{2,10}$/
+
+interface EditableNicknameProps {
+  nickname: string
+  request?: typeof fetch
+  className?: string
+  children?: ReactNode
+}
+
+export function EditableNickname({ nickname, request = authFetch, className, children }: EditableNicknameProps) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const saving = useRef(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const editButtonRef = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+  const errorId = useId()
+  const isEditing = draft !== null
+
+  useEffect(() => {
+    if (isEditing) {
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false
+      editButtonRef.current?.focus()
+    }
+  }, [isEditing])
+
+  function handleClose() {
+    restoreFocus.current = true
+    setError('')
+    setDraft(null)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+    if (event.key === 'Escape' && !saving.current) {
+      event.preventDefault()
+      handleClose()
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (draft === null || saving.current) return
+
+    const nextNickname = draft.trim()
+    if (nextNickname === nickname) {
+      handleClose()
+      return
+    }
+    if (!NICKNAME_PATTERN.test(nextNickname)) {
+      setError('닉네임은 한글·영문·숫자 2~10자로 입력해 주세요.')
+      inputRef.current?.focus()
+      return
+    }
+
+    saving.current = true
+    setIsSaving(true)
+    setError('')
+    try {
+      await updateNickname(nextNickname, request)
+      handleClose()
+    } catch (error) {
+      setError(error instanceof Error && !(error instanceof TypeError)
+        ? error.message
+        : '닉네임을 변경하지 못했어요. 다시 시도해 주세요.')
+      inputRef.current?.focus()
+    } finally {
+      saving.current = false
+      setIsSaving(false)
+    }
+  }
+
+  if (draft === null) {
+    return (
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+        <div className="inline-flex min-w-0 max-w-full items-center">
+          <h1 className={cn('m-0 font-bold break-all text-ui-strong', className)}>{nickname}</h1>
+          <button
+            ref={editButtonRef}
+            type="button"
+            aria-label="닉네임 수정"
+            className="grid size-11 shrink-0 cursor-pointer items-center justify-items-start rounded-[10px] border-0 bg-transparent py-0 pr-0 pl-1.5 hover:bg-ui-field focus-visible:outline-2 focus-visible:outline-ui-primary"
+            onClick={() => setDraft(nickname)}
+          >
+            <img className="size-4 opacity-75 grayscale" src={pencilIcon} alt="" />
+          </button>
+        </div>
+        {children}
+      </div>
+    )
+  }
+
+  return (
+    <form className="grid w-full min-w-0 gap-1" aria-busy={isSaving} onSubmit={handleSubmit}>
+      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-2">
+        <div className={cn('relative mr-11 min-w-0 font-bold text-ui-strong', className)}>
+          <span aria-hidden="true" className="invisible block whitespace-pre pr-0.5">
+            {draft || '가'}
+          </span>
+          <input
+            ref={inputRef}
+            value={draft}
+            maxLength={10}
+            autoComplete="nickname"
+            enterKeyHint="done"
+            aria-label="닉네임"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            readOnly={isSaving}
+            className="inherit-font absolute inset-0 m-0 size-full min-w-0 border-0 bg-transparent p-0 text-ui-strong outline-none selection:bg-ui-primary-tint selection:text-ui-primary-dark"
+            onChange={(event) => {
+              setDraft(event.currentTarget.value)
+              setError('')
+            }}
+            onKeyDown={handleKeyDown}
+            onBlur={() => {
+              if (!saving.current) {
+                setDraft(null)
+                setError('')
+              }
+            }}
+          />
+        </div>
+        {children}
+      </div>
+      {error && <p id={errorId} role="alert" className="m-0 text-[13px] text-ui-danger">{error}</p>}
+    </form>
+  )
+}

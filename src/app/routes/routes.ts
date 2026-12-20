@@ -15,7 +15,6 @@ export const MY_ROUTES = {
   votes: '/my/votes',
   titles: '/my/titles',
   account: '/my/account',
-  profileEdit: '/my/account/profile',
   settings: '/settings',
 } as const
 
@@ -31,7 +30,6 @@ export type AppRoute =
   | { name: 'myActivity'; activity: MyActivity }
   | { name: 'myTitles' }
   | { name: 'myAccount' }
-  | { name: 'profileEdit' }
   | { name: 'search'; keyword: string; sort: string | null }
   | { name: 'login' }
   | { name: 'signup' }
@@ -51,14 +49,13 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (boardMatch) return { name: 'board', categoryId: Number(boardMatch[1]) }
   if (trialMatch) return { name: 'trialDetail', trialId: Number(trialMatch[1]) }
   if (path === '/shorts') return { name: 'shorts' }
-  if (path === TAB_ROUTES.my) return { name: 'my' }
+  if (path === TAB_ROUTES.my || path === '/my/account/profile') return { name: 'my' }
   if (path === MY_ROUTES.trials) return { name: 'myActivity', activity: 'trials' }
   if (path === MY_ROUTES.opinions) return { name: 'myActivity', activity: 'opinions' }
   if (path === MY_ROUTES.likedOpinions) return { name: 'myActivity', activity: 'liked-opinions' }
   if (path === MY_ROUTES.votes) return { name: 'myActivity', activity: 'votes' }
   if (path === MY_ROUTES.titles) return { name: 'myTitles' }
   if (path === MY_ROUTES.account) return { name: 'myAccount' }
-  if (path === MY_ROUTES.profileEdit) return { name: 'profileEdit' }
   if (path === '/login') return { name: 'login' }
   if (path === '/signup') return { name: 'signup' }
   if (path === TRIAL_WRITE_PATH) return { name: 'write' }
@@ -84,7 +81,6 @@ export function getActiveTab(route: AppRoute): TopNavTab | undefined {
     route.name === 'myActivity' ||
     route.name === 'myTitles' ||
     route.name === 'myAccount' ||
-    route.name === 'profileEdit' ||
     route.name === 'settings'
   ) return 'my'
   return 'home'

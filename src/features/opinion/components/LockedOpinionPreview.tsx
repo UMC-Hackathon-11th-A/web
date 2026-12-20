@@ -44,11 +44,9 @@ export function LockedOpinionPreview({ options }: Pick<OpinionAreaProps, 'option
             </div>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-0 grid place-items-center px-4">
-          <p className="m-0 rounded-[12px] bg-white/95 px-4 py-3 text-center text-[14px]/[22px] font-semibold text-ui-strong shadow-sm">
-            투표를 먼저 진행해주세요.
-          </p>
-        </div>
+        <p className="pointer-events-none absolute inset-x-0 top-[125px] m-0 text-center text-[16px]/[24px] font-bold text-ui-strong">
+          투표를 먼저 진행해주세요.
+        </p>
       </div>
     </section>
   )

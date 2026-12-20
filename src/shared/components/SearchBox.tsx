@@ -10,6 +10,8 @@ interface SearchBoxProps {
   placeholder?: string
   disabled?: boolean
   autoFocus?: boolean
+  /** 입력할 수 있는 최대 글자 수. 서버 검색어 제한과 맞출 때 쓴다. */
+  maxLength?: number
   /** topBar: 상단 바 안의 검색 입력 (Figma Top bar - Search box). 테두리 없이 16px 글자, 20px 아이콘 */
   variant?: 'default' | 'topBar'
 }
@@ -36,6 +38,7 @@ export function SearchBox({
   placeholder = '재판을 검색해 보세요',
   disabled,
   autoFocus,
+  maxLength,
   variant = 'default',
 }: SearchBoxProps) {
   const variantClass = VARIANT_CLASS[variant]
@@ -78,6 +81,7 @@ export function SearchBox({
         placeholder={placeholder}
         disabled={disabled}
         autoFocus={autoFocus}
+        maxLength={maxLength}
         onChange={(event) => onChange(event.currentTarget.value)}
       />
       {value && (

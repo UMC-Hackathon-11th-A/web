@@ -322,7 +322,7 @@ export function ComponentPreview() {
         className={`${GROUP_WIDTH_CLASS} border-b border-ui-border pt-[clamp(28px,6vw,60px)] pb-7`}
       >
         <p className="text-[14px] font-bold text-ui-primary-dark">
-          도파민 재판소
+          버드나무
         </p>
         <h1 className="mt-1 mb-[18px] font-app text-[clamp(28px,5vw,46px)]/[1.14] font-[750] tracking-[-0.05em] text-ui-strong">
           공용 컴포넌트

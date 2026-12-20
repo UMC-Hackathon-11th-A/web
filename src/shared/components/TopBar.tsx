@@ -43,7 +43,7 @@ export function TopBar({
       )}
     >
       {variant === 'brand' && (
-        <img className="block flex-none" src={logo} alt="도파민 재판소" />
+        <img className="block flex-none" src={logo} alt="버드나무" />
       )}
       {(hasBack || hasClose) && (
         <button

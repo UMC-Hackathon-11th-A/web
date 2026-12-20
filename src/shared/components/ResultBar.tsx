@@ -20,7 +20,7 @@ export function ResultBar({
   return (
     <div
       className={cn(
-        'relative isolate box-border flex min-h-10 items-center justify-between gap-2 overflow-hidden rounded-[8px] bg-ui-soft px-3 py-2 text-left text-[14px] text-ui-text',
+        'relative isolate box-border flex min-h-10 items-center justify-between gap-1.5 overflow-hidden rounded-[8px] bg-ui-soft px-3 py-2 text-left text-[14px]/[22px] tracking-normal text-ui-text',
         mine && 'bg-ui-primary-pale',
       )}
     >
@@ -35,12 +35,12 @@ export function ResultBar({
       <span className="flex flex-wrap items-center gap-1.5 wrap-anywhere">
         {label}
         {mine && (
-          <span className="rounded-[4px] bg-ui-primary-pale px-[5px] py-0.5 text-[11px] font-bold whitespace-nowrap text-ui-primary-dark">
+          <span className="rounded-[4px] bg-ui-primary-pale px-[5px] py-0.5 text-[12px]/[18px] font-bold whitespace-nowrap text-ui-primary-dark">
             내 선택
           </span>
         )}
       </span>
-      <span className="flex-none font-bold">
+      <span className="flex-none text-[13px]/[20px] font-bold">
         {Math.round(value)}%
         {count !== undefined && (
           <small className="ml-[5px] text-[11px] font-medium">{count}표</small>

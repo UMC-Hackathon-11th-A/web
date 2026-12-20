@@ -8,12 +8,14 @@ export function OpinionComposer({
   trialId,
   request,
   onCreated,
+  hideEmptySubmit,
   replyTo,
   onCancelReply,
 }: {
   trialId: number
   request: typeof fetch
   onCreated: () => void
+  hideEmptySubmit?: boolean
   replyTo?: { opinionId: number; authorNickname: string }
   onCancelReply?: () => void
 }) {
@@ -81,6 +83,7 @@ export function OpinionComposer({
         placeholder={replyTo ? "답글 달기..." : "댓글 달기..."}
         maxLength={MAX_LENGTH}
         submitting={submitting}
+        hideEmptySubmit={hideEmptySubmit}
         variant="inline"
       />
       <div className="flex items-start justify-between gap-2 text-[12px] text-ui-muted">

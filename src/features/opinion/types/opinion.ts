@@ -34,6 +34,7 @@ export type OpinionListCounts = Pick<OpinionPage, 'totalOpinionCount' | 'optionO
 export interface OpinionAreaProps {
   trialId: number
   voted: boolean
+  hideEmptySubmit?: boolean
   options: readonly { optionId: number; label: string }[]
   onOpinionCountChange?: (count: number) => void
   request?: typeof fetch

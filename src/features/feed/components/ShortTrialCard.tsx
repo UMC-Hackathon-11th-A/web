@@ -271,7 +271,6 @@ export function ShortTrialCard({
             selectedIndex={selectedIndex}
             disabled={voting}
             onVote={(index) => void handleVote(options[index].optionId)}
-            className="min-h-[112px] rounded-[12px]"
           />
         ) : detail && options.length > 0 ? (
           <VoteRows

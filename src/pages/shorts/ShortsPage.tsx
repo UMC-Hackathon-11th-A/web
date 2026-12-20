@@ -164,7 +164,7 @@ export function ShortsPage({
             opinionTarget={opinionTarget}
             onTogglePanel={isDesktop ? () => setPanelOpen((open) => !open) : undefined}
             renderOpinions={renderOpinions ?? ((context) => (
-              <OpinionArea {...context} request={request} />
+              <OpinionArea {...context} request={request} hideEmptySubmit />
             ))}
           />
         </div>

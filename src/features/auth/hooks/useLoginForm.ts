@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { setAccessToken } from '../../../shared/api/authSession'
-import { readRedirectPath } from '../../../shared/utils/loginRedirect'
 import { login } from '../api/authApi'
 
 // 서버 오류 코드별 안내 문구. 어느 칸이 틀렸는지는 알려 주지 않는다(명세).
@@ -41,8 +40,6 @@ export function useLoginForm(request: typeof fetch = fetch) {
 
     if (result.status === 'ok' && result.data?.accessToken) {
       setAccessToken(result.data.accessToken)
-      // 로그인 전에 보던 화면으로 돌아간다. 없으면 홈.
-      window.location.assign(readRedirectPath(window.location.search))
       return
     }
 

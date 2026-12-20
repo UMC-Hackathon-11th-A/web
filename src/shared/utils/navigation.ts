@@ -13,10 +13,11 @@ export function subscribeLocation(listener: () => void) {
   }
 }
 
-export function navigateTo(path: string) {
+export function navigateTo(path: string, { replace = false } = {}) {
   const next = new URL(path, window.location.origin)
   if (next.origin !== window.location.origin || next.href === window.location.href) return
-  window.history.pushState(null, '', path)
+  if (replace) window.history.replaceState(null, '', path)
+  else window.history.pushState(null, '', path)
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   window.dispatchEvent(new Event(NAVIGATION_EVENT))
 }

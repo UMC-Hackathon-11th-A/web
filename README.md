@@ -59,10 +59,10 @@ DEV_API_PROXY_TARGET=http://localhost:8080
 
 | 변수 | 쓰는 곳 | 설명 |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | 브라우저 | API 기본 주소. 끝에 `/api`를 붙이지 않습니다. 로컬 프록시를 쓰면 비웁니다. |
+| `VITE_API_BASE_URL` | 개발 중 브라우저 | API 직접 요청용 주소. 로컬 프록시를 쓰면 비웁니다. 운영 빌드는 같은 출처의 /api를 요청합니다. |
 | `DEV_API_PROXY_TARGET` | 로컬 개발 서버 | `/api` 요청을 넘길 백엔드 주소. 운영 빌드에는 쓰이지 않습니다. |
 
-환경 변수를 수정한 뒤에는 Vite 개발 서버를 다시 실행합니다. Vercel 배포는 프록시 없이 브라우저가 API를 직접 호출하므로, 프로젝트 설정의 Environment Variables에 `VITE_API_BASE_URL`(HTTPS API 주소, 예: `https://api.umc-dopamine-a.p-e.kr`)을 등록합니다. 로그인 쿠키가 다른 도메인으로 오가므로 인증 요청은 `credentials: 'include'`로 보냅니다(`shared/api/authFetch`). `VITE_` 변수는 브라우저에 전달되므로 비밀 값은 넣지 않습니다. 실제 서버 주소는 저장소에 올리지 않는 `.env.local`에만 적습니다.
+환경 변수를 수정한 뒤에는 로컬 개발 서버를 다시 실행합니다. 운영 요청 경로는 아래 배포 기준을 따릅니다.
 
 ### 4. 의존성 설치
 
@@ -101,9 +101,9 @@ Vercel 프로젝트 설정은 아래와 같습니다.
 | Output Directory | `dist` |
 | Install Command | `npm ci` |
 
-Environment Variables에는 `VITE_API_BASE_URL`을 등록합니다. 백엔드 CORS에 실제 배포 사이트 Origin을 등록하고, 프론트와 API가 서로 다른 사이트라면 백엔드의 리프레시 쿠키에 `SameSite=None`, `Secure`를 설정합니다. 값은 HTTPS API 주소이고, 끝에 `/api`를 붙이지 않습니다. `VITE_` 변수는 빌드할 때 코드에 들어가므로 값을 바꾼 뒤에는 다시 배포해야 적용됩니다. `DEV_API_PROXY_TARGET`은 로컬 개발 서버 전용이라 등록하지 않습니다.
+Vercel 배포에서는 브라우저가 웹과 같은 출처의 `/api`를 호출합니다. Vercel은 이를 HTTPS 백엔드로 전달합니다. 이전에 등록한 `VITE_API_BASE_URL`은 운영 빌드에서 쓰지 않습니다. `DEV_API_PROXY_TARGET`은 로컬 개발 서버에서만 사용합니다.
 
-이 앱은 브라우저 주소로 화면을 나눕니다. 그래서 저장소 루트의 `vercel.json`이 모든 경로를 `index.html`로 보냅니다. 덕분에 `/login`, `/settings` 같은 주소로 바로 들어가거나 새로고침해도 404가 나지 않습니다. 실제 파일(`/assets/...`)은 그대로 제공됩니다. 운영에서는 브라우저가 API를 직접 호출하므로 `/api` 경로는 따로 설정하지 않습니다.
+저장소 루트의 `vercel.json`에는 API 전달 규칙이 화면 경로보다 먼저 적용됩니다. `/api/...`는 백엔드로 전달하며 Vercel CDN에서 캐시하지 않습니다. `/login`, `/settings` 같은 웹 경로는 `index.html`로 열고 정적 파일은 그대로 제공됩니다. 배포 후에는 모바일에서 로그인 직후 이동과 새로고침 뒤의 `POST /api/auth/refresh`를 확인합니다.
 
 ## 폴더 구조
 

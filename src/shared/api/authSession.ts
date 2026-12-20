@@ -70,7 +70,7 @@ async function requestRefresh(request: typeof fetch): Promise<RefreshResult> {
   // 재발급을 기다리는 사이 로그인해 새 토큰이 생기면, 늦게 온 401이 그 토큰을 지우지 않게 한다.
   const tokenAtStart = accessToken
   try {
-    // 액세스 토큰 없이 쿠키만으로 요청한다. 운영은 다른 도메인이라 credentials가 필요하다.
+    // 액세스 토큰 없이 리프레시 쿠키로 재발급을 요청한다.
     const response = await request(apiUrl('/api/auth/refresh'), {
       method: 'POST',
       credentials: 'include',
